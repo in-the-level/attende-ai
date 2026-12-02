@@ -139,7 +139,7 @@ Na página de agendamento, um campo opcional "Criar lead em" escolhe quadro e et
 Por padrão, o JSYNQ só mostra a cada pessoa os próprios eventos (`enforceCalendarAcl`). O nível de compartilhamento entre colegas começa em `none`.
 
 **Como fica no Attende:**
-- **Ligar o compartilhamento:** ao abrir a Agenda, o Attende põe o compartilhamento padrão de cada membro da empresa em "completo", usando a rota de compartilhamento que já existe (`CalendarShareController`).
+- **Ligar o compartilhamento:** ao abrir a Agenda, o Attende põe o compartilhamento padrão do calendário principal de cada membro em "detalhes" (`details`, o nível mais alto do padrão no JSYNQ), com `PATCH /api/meetings/calendar-books/:bookId {defaultAccessLevel}`. Só muda quem está em `none`.
   - A chamada usa o token de cada membro, gerado no servidor com `AUTH_SECRET`, como o worker já faz para o dono.
   - Vale para quem ainda não tem um nível escolhido e é refeito quando entra um membro novo.
 - **Ver os eventos:** a tela lista com `collaboratorIds` igual a todos os membros e tem um filtro por membro.
