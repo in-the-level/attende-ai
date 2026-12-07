@@ -11,6 +11,11 @@ import { TIER_SLUGS, TIER_TITLES, TRIAL_DAYS, TRIAL_OUTBOUND_CAP, normalizeTierS
  * Stripe cannot change a subscription's currency, so the BRL prices are kept here, marked `inUse: false`, for when the
  * subscription is created another way (see RUNBOOK.md, "Currency"). Switching is then a change of `BILLING_CURRENCY`
  * plus `inUse` here.
+ *
+ * Price changes: Stripe prices are immutable, so a new amount is a new price. The old one is archived in Stripe
+ * (`active: false`, so JSYNQ's `PlanPricingResolver` no longer picks it for new subscriptions) and kept here with
+ * `inUse: false`, so subscriptions already on it (grandfathered) still map to their tier. USD went from
+ * 39 / 79 / 199 to 49 / 99 / 249 on 2026-12-07.
  */
 export const BILLING_CURRENCY = 'usd' as const;
 
@@ -23,7 +28,8 @@ export const ATTENDE_PLANS: Record<TierSlug, CatalogEntry> = {
     title: TIER_TITLES['attende-essencial'],
     productId: 'prod_VWo46LlixRkvXw',
     prices: [
-      { id: 'price_1UVkc4DZMOxX7DKD5psGhUN1', currency: 'usd', interval: 'month', amount: 3900, inUse: true },
+      { id: 'price_1Uk4fvDZMOxX7DKDwR9rukGU', currency: 'usd', interval: 'month', amount: 4900, inUse: true },
+      { id: 'price_1UVkc4DZMOxX7DKD5psGhUN1', currency: 'usd', interval: 'month', amount: 3900, inUse: false },
       { id: 'price_1UVkc4DZMOxX7DKDf85txFzh', currency: 'brl', interval: 'month', amount: 19700, inUse: false },
     ],
   },
@@ -32,7 +38,8 @@ export const ATTENDE_PLANS: Record<TierSlug, CatalogEntry> = {
     title: TIER_TITLES['attende-profissional'],
     productId: 'prod_VWo4SemrEPKGHT',
     prices: [
-      { id: 'price_1UVkc5DZMOxX7DKDF18TucA3', currency: 'usd', interval: 'month', amount: 7900, inUse: true },
+      { id: 'price_1Uk4g2DZMOxX7DKDtUaKaU9r', currency: 'usd', interval: 'month', amount: 9900, inUse: true },
+      { id: 'price_1UVkc5DZMOxX7DKDF18TucA3', currency: 'usd', interval: 'month', amount: 7900, inUse: false },
       { id: 'price_1UVkc5DZMOxX7DKDLJgWBG1L', currency: 'brl', interval: 'month', amount: 39700, inUse: false },
     ],
   },
@@ -41,7 +48,8 @@ export const ATTENDE_PLANS: Record<TierSlug, CatalogEntry> = {
     title: TIER_TITLES['attende-escala'],
     productId: 'prod_VWo4vpmUQ2yCIN',
     prices: [
-      { id: 'price_1UVkc6DZMOxX7DKDZZfY4XJ7', currency: 'usd', interval: 'month', amount: 19900, inUse: true },
+      { id: 'price_1Uk4g2DZMOxX7DKDV4A1Bm55', currency: 'usd', interval: 'month', amount: 24900, inUse: true },
+      { id: 'price_1UVkc6DZMOxX7DKDZZfY4XJ7', currency: 'usd', interval: 'month', amount: 19900, inUse: false },
       { id: 'price_1UVkc6DZMOxX7DKD4XTGjJJN', currency: 'brl', interval: 'month', amount: 99700, inUse: false },
     ],
   },
@@ -79,7 +87,8 @@ export async function listCatalog(): Promise<PlanCatalog> {
 export function priceFor(slug: string, currency: string = BILLING_CURRENCY): CatalogPrice | null {
   const tier = normalizeTierSlug(slug);
   if (!tier) return null;
-  return ATTENDE_PLANS[tier].prices.find((p) => p.currency === currency.toLowerCase()) ?? null;
+  const inCurrency = ATTENDE_PLANS[tier].prices.filter((p) => p.currency === currency.toLowerCase());
+  return inCurrency.find((p) => p.inUse) ?? inCurrency[0] ?? null;
 }
 
 /** The tier and catalog price of a Stripe price id (in use or not). Null for any price that is not Attende's. */

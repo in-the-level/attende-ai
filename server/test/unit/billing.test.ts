@@ -111,7 +111,8 @@ describe('agentsMustPause (replaces the JSYNQ limits validUntil / suspended)', (
 });
 
 describe('catalog', () => {
-  const USD = { 'attende-essencial': 3900, 'attende-profissional': 7900, 'attende-escala': 19900 };
+  const USD = { 'attende-essencial': 4900, 'attende-profissional': 9900, 'attende-escala': 24900 };
+  const OLD_USD = { 'attende-essencial': 3900, 'attende-profissional': 7900, 'attende-escala': 19900 };
   const BRL = { 'attende-essencial': 19700, 'attende-profissional': 39700, 'attende-escala': 99700 };
 
   it('bills in USD: the public catalog shows only the USD flat prices, in tier order', async () => {
@@ -131,9 +132,20 @@ describe('catalog', () => {
     }
   });
 
+  it('keeps the replaced USD prices (grandfathered subscriptions), not in use', () => {
+    for (const [slug, amount] of Object.entries(OLD_USD)) {
+      const old = ATTENDE_PLANS[slug as keyof typeof OLD_USD].prices.find((p) => p.currency === 'usd' && !p.inUse)!;
+      expect(old.amount).toBe(amount);
+      expect(tierOfPrice(old.id)).toMatchObject({ slug, price: { amount, inUse: false } });
+      expect(priceFor(slug)?.id).not.toBe(old.id);
+    }
+  });
+
   it('price ids map back to their tier; other prices are not Attende', () => {
-    expect(priceFor('profissional')?.id).toBe('price_1UVkc5DZMOxX7DKDF18TucA3');
-    expect(tierOfPrice('price_1UVkc6DZMOxX7DKDZZfY4XJ7')).toMatchObject({ slug: 'attende-escala', price: { currency: 'usd', amount: 19900 } });
+    expect(priceFor('profissional')).toMatchObject({ id: 'price_1Uk4g2DZMOxX7DKDtUaKaU9r', amount: 9900, inUse: true });
+    expect(priceFor('escala', 'brl')?.id).toBe('price_1UVkc6DZMOxX7DKD4XTGjJJN');
+    expect(tierOfPrice('price_1Uk4g2DZMOxX7DKDV4A1Bm55')).toMatchObject({ slug: 'attende-escala', price: { currency: 'usd', amount: 24900 } });
+    expect(tierOfPrice('price_1UVkc6DZMOxX7DKDZZfY4XJ7')).toMatchObject({ slug: 'attende-escala', price: { currency: 'usd', amount: 19900, inUse: false } });
     expect(tierOfPrice('price_jsynq_pro')).toBeNull();
     expect(tierOfPrice(null)).toBeNull();
   });

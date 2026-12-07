@@ -190,9 +190,15 @@ Attende bills through **JSYNQ's own subscriptions**, on JSYNQ's live Stripe acco
 Attende and nothing changes in JSYNQ.
 
 1. **Plans already exist in JSYNQ production:** `attende-essencial`, `attende-profissional`, `attende-escala` (hidden
-   from JSYNQ's catalog), each with two live flat prices (USD 39 / 79 / 199, BRL 197 / 397 / 997; tiered volume with
+   from JSYNQ's catalog), each with live flat prices (USD 49 / 99 / 249, BRL 197 / 397 / 997; tiered volume with
    one tier, so the member count JSYNQ sets as quantity never changes the price). Their ids are in
-   `server/modules/billing/catalog.ts`. A price change is a new Stripe price plus a change of that file.
+   `server/modules/billing/catalog.ts`. A price change is a new Stripe price (same product, same tier shape, move
+   the `attende_<tier>_monthly_usd_flat` lookup key with `transfer_lookup_key`), archiving the old price
+   (`active: false`: JSYNQ's `PlanPricingResolver` takes the first *active* USD price, and the webhook appends new
+   prices after the old ones), plus a change of that file (old price kept with `inUse: false`, so grandfathered
+   subscriptions keep their price and tier). JSYNQ's Stripe webhook (`price.created` / `price.updated`) updates the
+   plan's `stripe.prices` by itself; `plans-sync` only knows free / starter / pro and does not cover these plans.
+   The USD prices of before 2026-12-07 (39 / 79 / 199) are archived that way.
 2. **Keys:** `STRIPE_SECRET_KEY` = JSYNQ's live secret key (server only), `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` =
    JSYNQ's live publishable key. **Recommended next step: replace the secret key with a restricted key** limited to
    what Attende calls: Subscriptions write, Payment Methods read, Customer portal write (and nothing else). Attende

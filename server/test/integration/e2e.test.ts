@@ -29,7 +29,7 @@ const sdrForm = {
 
 const STARTER_LIMITS = { lines: 1, agents: 1, aiRepliesPerMonth: 1000, seats: 2, docs: 20 };
 const DAY_MS = 86_400_000;
-const usdPrice = (slug: keyof typeof ATTENDE_PLANS) => ATTENDE_PLANS[slug].prices.find((p) => p.currency === 'usd')!.id;
+const usdPrice = (slug: keyof typeof ATTENDE_PLANS) => ATTENDE_PLANS[slug].prices.find((p) => p.currency === 'usd' && p.inUse)!.id;
 const CRON = { Authorization: 'Bearer test-cron-secret-0123456789' };
 
 /** Each signup from its own address: the per-IP signup rate limit lives for the whole file. */
@@ -156,7 +156,7 @@ describe('E2E on JSYNQ staging routes and JSYNQ Stripe: signup -> trial -> agent
     expect(ent.body).toMatchObject({
       entitlements: { status: 'trialing', trialDaysLeft: 7, source: 'attende', tier: 'attende-profissional' },
       access: { allowed: true },
-      subscription: { source: 'attende', planSlug: 'attende-profissional', status: 'trialing', price: { amount: 79, currency: 'usd', interval: 'month' }, cancelAtPeriodEnd: false, ended: false },
+      subscription: { source: 'attende', planSlug: 'attende-profissional', status: 'trialing', price: { amount: 99, currency: 'usd', interval: 'month' }, cancelAtPeriodEnd: false, ended: false },
     });
     // JSYNQ's own seeded default agent is not an Attende agent.
     expect(ent.body.usage).toMatchObject({ aiReplies: { used: 0, limit: 5000 }, agents: { used: 0, limit: 3 }, lines: { used: 0, limit: 3 }, docs: { used: 0, limit: 100 }, trialOutbound: { used: 0, cap: 50 } });
@@ -306,7 +306,7 @@ describe('E2E on JSYNQ staging routes and JSYNQ Stripe: signup -> trial -> agent
     const jsub = jsynq.subscriptionOf(paid.body.workspaceId)!;
     expect(jsub).toMatchObject({ planSlug: 'attende-essencial', status: 'active' });
     expect(stripe.writes().at(-1)).toMatchObject({ op: 'subscriptions.update', id: jsub.stripeSubscriptionId, update: { trialEnd: 'now', prorationBehavior: 'none', paymentBehavior: 'error_if_incomplete' } });
-    expect(stripe.invoices.get(jsub.stripeSubscriptionId!)?.[0]).toMatchObject({ amountPaid: 3900, currency: 'usd' });
+    expect(stripe.invoices.get(jsub.stripeSubscriptionId!)?.[0]).toMatchObject({ amountPaid: 4900, currency: 'usd' });
     // No trial claim was taken for it.
     expect(await TrialClaimModel.countDocuments({ userId: verified.body.id })).toBe(0);
   });
@@ -323,9 +323,9 @@ describe('E2E on JSYNQ staging routes and JSYNQ Stripe: signup -> trial -> agent
     const catalog = await request(app).get('/api/attende/signup/plans').set('x-forwarded-for', ip()).expect(200);
     expect(catalog.body.currency).toBe('usd');
     expect(catalog.body.plans.map((p: { prices: Array<{ currency: string; amount: number }> }) => p.prices)).toEqual([
-      [{ currency: 'usd', interval: 'month', amount: 3900 }],
-      [{ currency: 'usd', interval: 'month', amount: 7900 }],
-      [{ currency: 'usd', interval: 'month', amount: 19900 }],
+      [{ currency: 'usd', interval: 'month', amount: 4900 }],
+      [{ currency: 'usd', interval: 'month', amount: 9900 }],
+      [{ currency: 'usd', interval: 'month', amount: 24900 }],
     ]);
   });
 
@@ -415,7 +415,7 @@ describe('E2E on JSYNQ staging routes and JSYNQ Stripe: signup -> trial -> agent
     expect(none.body).toEqual({ success: true, data: { invoices: [] } });
 
     const { subId, auth } = await trialOwner('rita@loja.com', 'pm_rita');
-    const invoice = (n: number) => ({ id: `in_${n}`, number: `A-${n}`, created: 1792700000 - n * 86_400, amountPaid: 7900, currency: 'usd', status: 'paid', hostedInvoiceUrl: `https://invoice.stripe.test/${n}`, invoicePdf: null });
+    const invoice = (n: number) => ({ id: `in_${n}`, number: `A-${n}`, created: 1792700000 - n * 86_400, amountPaid: 9900, currency: 'usd', status: 'paid', hostedInvoiceUrl: `https://invoice.stripe.test/${n}`, invoicePdf: null });
     stripe.invoices.set(subId, [invoice(3), invoice(1), invoice(2)]);
     const all = await request(app).get('/api/attende/billing/invoices').set(auth).expect(200);
     expect(all.body.data.invoices).toEqual([invoice(1), invoice(2), invoice(3)]);

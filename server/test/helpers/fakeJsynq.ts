@@ -55,10 +55,17 @@ type JSub = {
 };
 
 /** JSYNQ's plans as far as these tests go: free, one paid JSYNQ plan and the three hidden Attende plans (USD + BRL). */
-const PLANS: Array<{ slug: string; prices: Array<{ id: string; currency: string }> }> = [
-  { slug: 'free', prices: [{ id: 'price_jsynq_free', currency: 'usd' }] },
-  { slug: 'pro', prices: [{ id: 'price_jsynq_pro_usd', currency: 'usd' }] },
-  ...Object.values(ATTENDE_PLANS).map((p) => ({ slug: p.slug, prices: p.prices.map((x) => ({ id: x.id, currency: x.currency })) })),
+/** `active` mirrors Stripe: the replaced USD prices are archived (kept for grandfathered subscriptions); BRL ones stay active. */
+const PLANS: Array<{ slug: string; prices: Array<{ id: string; currency: string; active: boolean }> }> = [
+  { slug: 'free', prices: [{ id: 'price_jsynq_free', currency: 'usd', active: true }] },
+  { slug: 'pro', prices: [{ id: 'price_jsynq_pro_usd', currency: 'usd', active: true }] },
+  ...Object.values(ATTENDE_PLANS).map((p) => ({
+    slug: p.slug,
+    // Archived first, like JSYNQ's plan doc (the webhook appends new prices): only `active` makes the resolver skip them.
+    prices: [...p.prices]
+      .sort((x, y) => Number(x.inUse) - Number(y.inUse))
+      .map((x) => ({ id: x.id, currency: x.currency, active: x.inUse || x.currency !== 'usd' })),
+  })),
 ];
 const planOfPrice = (priceId: string) => PLANS.find((p) => p.prices.some((x) => x.id === priceId)) ?? null;
 
@@ -205,7 +212,7 @@ export class FakeJsynq {
   /** Puts a workspace on a JSYNQ plan directly (a customer of JSYNQ itself, billed by JSYNQ). */
   setPlan(workspaceId: string, planSlug: string, status = 'active') {
     const plan = PLANS.find((p) => p.slug === planSlug)!;
-    return this.newSubscription(workspaceId, { planSlug, stripePriceId: plan.prices[0]!.id, status, stripeSubscriptionId: `sub_jsynq_${oid().slice(0, 8)}` });
+    return this.newSubscription(workspaceId, { planSlug, stripePriceId: plan.prices.find((p) => p.active)!.id, status, stripeSubscriptionId: `sub_jsynq_${oid().slice(0, 8)}` });
   }
 
   private populated(doc: JSub) {
@@ -490,8 +497,9 @@ export class FakeJsynq {
       }
       const owner = userOf(ws.owner);
       const customer = customerOf(owner);
-      // `PlanPricingResolver.resolve(plan, {currency: 'usd', interval: 'monthly'})`.
-      const price = plan.prices.find((p) => p.currency === 'usd') ?? plan.prices[0]!;
+      // `PlanPricingResolver.resolve(plan, {currency: 'usd', interval: 'monthly'})`: active prices only.
+      const active = plan.prices.filter((p) => p.active);
+      const price = active.find((p) => p.currency === 'usd') ?? active[0]!;
       const pm = paymentMethodId ? this.stripe!.paymentMethods.get(paymentMethodId) : undefined;
       const verified = pm && pm.customerId === customer ? paymentMethodId : null;
       if (current.stripeSubscriptionId) void this.stripe!.cancelSubscriptionNow(current.stripeSubscriptionId).catch(() => undefined);

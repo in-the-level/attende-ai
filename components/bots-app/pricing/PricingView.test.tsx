@@ -62,9 +62,9 @@ describe("PricingView without prices", () => {
 
 describe("PricingView with prices", () => {
   it("shows a formatted price only for the tiers that have one", () => {
-    render(<PricingView plans={[{ slug: "attende-essencial", tier: "essencial", name: "Essencial", limits: {}, prices: [{ currency: "usd", interval: "month", amount: 3900 }] }]} />)
+    render(<PricingView plans={[{ slug: "attende-essencial", tier: "essencial", name: "Essencial", limits: {}, prices: [{ currency: "usd", interval: "month", amount: 4900 }] }]} />)
     const starter = screen.getByTestId("price-essencial")
-    expect(starter.textContent).toMatch(/\$39/)
+    expect(starter.textContent).toMatch(/\$49/)
     expect(starter.textContent).toContain("/ month")
     expect(within(screen.getByTestId("price-profissional")).getByText("Price shown at checkout")).toBeInTheDocument()
   })
