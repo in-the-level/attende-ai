@@ -67,8 +67,9 @@ Decisions:
 ### Billing (`server/modules/billing`): JSYNQ's subscriptions, on JSYNQ's Stripe account
 
 The Attende tiers are JSYNQ plans, hidden from JSYNQ's own catalog: `attende-essencial`, `attende-profissional`,
-`attende-escala`. Each has two live flat prices (tiered volume, one tier with `flat_amount`, `unit_amount 0`): USD
-39 / 79 / 199 and BRL 197 / 397 / 997. The ids are in `server/modules/billing/catalog.ts` (not secret). **Everyone is
+`attende-escala`. Each has live flat prices (tiered volume, one tier with `flat_amount`, `unit_amount 0`): USD
+49 / 99 / 249 and BRL 197 / 397 / 997 (the USD 39 / 79 / 199 prices of before 2026-12-07 are archived in Stripe and
+kept in the catalog with `inUse: false` for grandfathered subscriptions). The ids are in `server/modules/billing/catalog.ts` (not secret). **Everyone is
 billed in USD for now**: `upgrade-to-trial` always picks the USD price (`PlanPricingResolver`, currency `usd`) and
 Stripe cannot change a subscription's currency; the BRL ids are kept, marked not in use (RUNBOOK.md, "Currency").
 
