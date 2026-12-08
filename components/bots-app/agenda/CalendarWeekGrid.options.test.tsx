@@ -47,9 +47,19 @@ const setup = (over: Partial<CalendarWeekGridProps> = {}) => {
   return { props, fc: captured.props! }
 }
 
-const moveInfo = (source: AgendaEvent, start: Date, end: Date | null, allDay = false) => ({
+const moveInfo = (
+  source: AgendaEvent,
+  start: Date,
+  end: Date | null,
+  allDay = false,
+  oldEvent: { start: Date; end: Date; allDay: boolean } = {
+    start: new Date(2026, 11, 9, 10, 0),
+    end: new Date(2026, 11, 9, 11, 0),
+    allDay: false,
+  }
+) => ({
   event: { start, end, allDay, extendedProps: { event: source } },
-  oldEvent: { start: new Date(2026, 11, 9, 10, 0), end: new Date(2026, 11, 9, 11, 0) },
+  oldEvent,
   revert: jest.fn(),
 })
 
@@ -109,11 +119,55 @@ describe("CalendarWeekGrid options", () => {
     expect(b.revert).toHaveBeenCalled()
   })
 
-  it("moves into the all-day row with a one-day exclusive end when FullCalendar gives none", async () => {
+  it("moves into the all-day row with the day only (end ignored)", async () => {
     const source = ev()
     const { props, fc } = setup({ events: [source] })
-    await act(async () => fc.eventDrop(moveInfo(source, new Date(2026, 11, 11), null, true)))
-    expect(props.onMove).toHaveBeenCalledWith(source, new Date(2026, 11, 11), new Date(2026, 11, 12), true)
+    const info = moveInfo(source, new Date(2026, 11, 11), new Date(2026, 11, 12), true)
+    await act(async () => fc.eventDrop(info))
+    expect(props.onMove).toHaveBeenCalledWith(source, new Date(2026, 11, 11), null, true)
+    expect(info.revert).not.toHaveBeenCalled()
+  })
+
+  it("reverts an all-day move that fails", async () => {
+    const source = ev({ allDay: true, start: "2026-12-09T00:00:00.000Z", end: null })
+    const { fc } = setup({ events: [source], onMove: jest.fn().mockResolvedValue(false) })
+    const info = moveInfo(source, new Date(2026, 11, 11), null, true)
+    await act(async () => fc.eventDrop(info))
+    expect(info.revert).toHaveBeenCalled()
+  })
+
+  it("gives an all-day event dropped into the time grid one hour, not its old day-long span", async () => {
+    const source = ev({ allDay: true, start: "2026-12-09T00:00:00.000Z", end: null })
+    const { props, fc } = setup({ events: [source] })
+    const info = moveInfo(source, new Date(2026, 11, 10, 14, 0), null, false, {
+      start: new Date(2026, 11, 9),
+      end: new Date(2026, 11, 10),
+      allDay: true,
+    })
+    await act(async () => fc.eventDrop(info))
+    expect(props.onMove).toHaveBeenCalledWith(
+      source,
+      new Date(2026, 11, 10, 14, 0),
+      new Date(2026, 11, 10, 15, 0),
+      false
+    )
+  })
+
+  it("keeps the old length of a timed event when FullCalendar gives no end", async () => {
+    const source = ev()
+    const { props, fc } = setup({ events: [source] })
+    const info = moveInfo(source, new Date(2026, 11, 10, 9, 0), null, false, {
+      start: new Date(2026, 11, 9, 10, 0),
+      end: new Date(2026, 11, 9, 11, 30),
+      allDay: false,
+    })
+    await act(async () => fc.eventDrop(info))
+    expect(props.onMove).toHaveBeenCalledWith(
+      source,
+      new Date(2026, 11, 10, 9, 0),
+      new Date(2026, 11, 10, 10, 30),
+      false
+    )
   })
 
   it("never moves an event that is not editable", async () => {

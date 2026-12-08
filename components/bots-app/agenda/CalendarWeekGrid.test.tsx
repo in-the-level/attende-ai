@@ -84,4 +84,15 @@ describe("CalendarWeekGrid (FullCalendar)", () => {
     await userEvent.click(cell.querySelector('button[aria-label="New event"]')!)
     expect(props.onCreate).toHaveBeenCalledWith(new Date(2026, 11, 16), new Date(2026, 11, 17), true)
   })
+
+  it("keeps the month '+' pointer events away from FullCalendar's day click", async () => {
+    await setup({ view: "month" })
+    const cell = document.querySelector('.fc-daygrid-day[data-date="2026-12-16"]') as HTMLElement
+    const seen = jest.fn()
+    for (const type of ["mousedown", "pointerdown", "touchstart", "dblclick"]) cell.addEventListener(type, seen)
+    const plus = cell.querySelector('button[aria-label="New event"]')!
+    for (const type of ["mousedown", "pointerdown", "touchstart", "dblclick"])
+      plus.dispatchEvent(new Event(type, { bubbles: true }))
+    expect(seen).not.toHaveBeenCalled()
+  })
 })

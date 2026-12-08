@@ -73,6 +73,8 @@ export function toCalendarEvents(
       end,
       allDay: e.allDay,
       editable: e.editable && !e.busyOnly,
+      // The server stores all-day events as one day: they move, but never stretch.
+      ...(e.allDay ? { durationEditable: false } : {}),
       ...(e.busyOnly ? busyChipColors(color) : calendarChipColors(color)),
       classNames: [
         "cal-event",

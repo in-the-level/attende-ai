@@ -58,6 +58,13 @@ describe("toCalendarEvents", () => {
     expect(inDayEnd!.end).toEqual(new Date(2026, 11, 12))
   })
 
+  it("lets all-day events move but not stretch (the server keeps them to one day)", () => {
+    const [allDay, timed] = map([ev({ allDay: true, start: "2026-12-09T00:00:00.000Z", end: null }), ev({ id: "t" })])
+    expect(allDay!.durationEditable).toBe(false)
+    expect(allDay!.editable).toBe(true)
+    expect(timed!.durationEditable).toBeUndefined()
+  })
+
   it("never makes an all-day event shorter than one day", () => {
     const [out] = map([ev({ allDay: true, start: "2026-12-09T00:00:00.000Z", end: "2026-12-09T00:00:00.000Z" })])
     expect(out!.end).toEqual(new Date(2026, 11, 10))

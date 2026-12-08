@@ -81,6 +81,29 @@ describe("useAgendaData", () => {
     expect(result.current.events.map((e) => e.id)).toEqual(["b"])
   })
 
+  it("treats a thrown action as a failed load", async () => {
+    load.mockRejectedValueOnce(new Error("network"))
+    const { result } = renderHook(() => useAgendaData({ from: "F", to: "T" }))
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(result.current.failed).toBe(true)
+    expect(result.current.events).toEqual([])
+  })
+
+  it("ignores an older request that rejects after a newer one succeeded", async () => {
+    let rejectOld!: (e: Error) => void
+    load
+      .mockReturnValueOnce(new Promise((_, reject) => (rejectOld = reject)))
+      .mockResolvedValueOnce({ success: true, data: [ev("new")] })
+    const { rerender, result } = renderHook((range: { from: string }) => useAgendaData({ from: range.from, to: "T" }), {
+      initialProps: { from: "old" },
+    })
+    rerender({ from: "new" })
+    await waitFor(() => expect(result.current.events.map((e) => e.id)).toEqual(["new"]))
+    await act(async () => rejectOld(new Error("late")))
+    expect(result.current.failed).toBe(false)
+    expect(result.current.loading).toBe(false)
+  })
+
   it("replaces one event by id", async () => {
     load.mockResolvedValue({ success: true, data: [ev("a"), ev("b")] })
     const { result } = renderHook(() => useAgendaData({ from: "F", to: "T" }))

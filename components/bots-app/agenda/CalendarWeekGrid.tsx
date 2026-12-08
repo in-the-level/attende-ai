@@ -68,10 +68,10 @@ export type CalendarWeekGridProps = {
   onOpen: (event: AgendaEvent) => void
   /**
    * Drag or resize of an event. Resolve `false` (or reject) to snap it back. Timed instants are
-   * rounded to 15 minutes; `allDay` = dropped in the all-day row, `start`/`end` are then local
-   * midnights with `end` exclusive.
+   * rounded to 15 minutes. `allDay` = dropped in the all-day row: `start` is then the local midnight
+   * of the day and `end` is `null` (ignored: the server stores all-day events as a single day).
    */
-  onMove: (event: AgendaEvent, start: Date, end: Date, allDay: boolean) => Promise<boolean | void>
+  onMove: (event: AgendaEvent, start: Date, end: Date | null, allDay: boolean) => Promise<boolean | void>
 }
 
 const QUARTER_MS = 15 * 60_000
@@ -84,6 +84,18 @@ function scrollTimeNear(now: Date): string {
 
 function sourceOf(arg: { event: { extendedProps: Record<string, unknown> } }): AgendaEvent | undefined {
   return (arg.event.extendedProps as Partial<CalendarEventProps>).event
+}
+
+/**
+ * FullCalendar listens to native pointer events on its own elements (dateClick, selection), which
+ * React's synthetic `stopPropagation` cannot stop: block them natively on the month cell "+".
+ */
+const GRID_POINTER_EVENTS = ["mousedown", "pointerdown", "touchstart", "dblclick"] as const
+const stopNative = (e: Event) => e.stopPropagation()
+function stopGridPointer(el: HTMLButtonElement | null) {
+  if (!el || el.dataset.gridStop) return
+  el.dataset.gridStop = "1"
+  for (const type of GRID_POINTER_EVENTS) el.addEventListener(type, stopNative)
 }
 
 function useIsMobile() {
@@ -200,15 +212,19 @@ function CalendarWeekGridImpl(props: CalendarWeekGridProps) {
       info.revert()
       return
     }
-    const fallbackMs = event.allDay
-      ? 86_400_000
-      : oldEvent.start && oldEvent.end
-      ? oldEvent.end.getTime() - oldEvent.start.getTime()
-      : 3600_000
+    // All-day results carry the day only (single-day events on the server).
+    if (event.allDay) {
+      const ok = await latest.current.onMove(source, event.start, null, true).catch(() => false)
+      if (ok === false) info.revert()
+      return
+    }
+    // No end from FullCalendar: keep the old timed length; an all-day event dropped in the time grid gets 1 hour.
+    const fallbackMs =
+      !oldEvent.allDay && oldEvent.start && oldEvent.end ? oldEvent.end.getTime() - oldEvent.start.getTime() : 3600_000
     const endRaw = event.end ?? new Date(event.start.getTime() + fallbackMs)
-    const start = event.allDay ? event.start : roundToQuarterHour(event.start)
-    const end = event.allDay ? endRaw : roundToQuarterHour(endRaw)
-    const ok = await latest.current.onMove(source, start, end, event.allDay).catch(() => false)
+    const start = roundToQuarterHour(event.start)
+    const end = roundToQuarterHour(endRaw)
+    const ok = await latest.current.onMove(source, start, end, false).catch(() => false)
     if (ok === false) info.revert()
   }, [])
   const handleEventDrop = useCallback((info: EventDropArg) => void commitMove(info), [commitMove])
@@ -287,6 +303,7 @@ function CalendarWeekGridImpl(props: CalendarWeekGridProps) {
           <button
             type="button"
             aria-label={t("agendaNewEvent")}
+            ref={stopGridPointer}
             onClick={(e) => {
               e.stopPropagation()
               const start = new Date(arg.date.getFullYear(), arg.date.getMonth(), arg.date.getDate())

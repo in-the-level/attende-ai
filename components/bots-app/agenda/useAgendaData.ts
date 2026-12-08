@@ -21,7 +21,10 @@ export function useAgendaData({ from, to, memberIds }: AgendaDataQuery) {
   const reload = useCallback(async () => {
     const id = ++latest.current
     setLoading(true)
-    const res = await loadAgendaEventsAction(from, to, membersKey ? membersKey.split(",") : undefined)
+    // A thrown or rejected action counts as a failed load.
+    const res = await loadAgendaEventsAction(from, to, membersKey ? membersKey.split(",") : undefined).catch(() => ({
+      success: false as const,
+    }))
     if (id !== latest.current) return
     setLoading(false)
     setFailed(!res.success)
