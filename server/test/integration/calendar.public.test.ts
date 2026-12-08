@@ -36,7 +36,7 @@ describe('public booking API', () => {
     ip = `10.9.${Math.floor(ipSeq / 250)}.${ipSeq % 250}`;
     jsynq.addUser('me@x.com', { id: me });
     workspaceId = jsynq.addWorkspace(me);
-    Object.assign(jsynq.workspaces.get(workspaceId)!, { name: 'ws-name', companyName: 'Acme Dental', logoUrl: 'https://cdn.test/acme.png' });
+    Object.assign(jsynq.workspaces.get(workspaceId)!, { name: 'ws-name', companyName: 'Acme Dental', logo: 'https://cdn.test/acme.png' });
     await SubscriptionModel.collection.insertOne({ workspaceId, userId: me });
     jsynq.calendar.pages.push({
       _id: 'p'.repeat(24),
@@ -91,7 +91,7 @@ describe('public booking API', () => {
   });
 
   it('falls back to the page title and avatar without a company', async () => {
-    Object.assign(jsynq.workspaces.get(workspaceId)!, { companyName: undefined, name: undefined, logoUrl: undefined });
+    Object.assign(jsynq.workspaces.get(workspaceId)!, { companyName: undefined, name: undefined, logoUrl: undefined, logo: undefined });
     jsynq.calendar.pages[0]!.avatarUrl = 'https://cdn.test/avatar.png';
     const res = await get(TOKEN);
     expect(res.body.data.page.company).toEqual({ name: 'Intro call', logoUrl: 'https://cdn.test/avatar.png' });

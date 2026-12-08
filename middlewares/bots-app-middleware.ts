@@ -32,6 +32,7 @@ const PROTECTED_PREFIXES = [
   "/start",
   "/inbox",
   "/funnel",
+  "/agenda",
   "/ai-agents",
   "/reports",
   "/team",

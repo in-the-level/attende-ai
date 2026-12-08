@@ -76,7 +76,7 @@ async function companyOf(deps: PublicDeps, workspaceId: string): Promise<{ name:
     const client = await workspaceClient(deps, workspaceId);
     const ws = client ? await client.getWorkspace(workspaceId) : null;
     const name = (ws?.companyName ?? ws?.name ?? '').trim();
-    if (ws && name) company = { name, logoUrl: ws.logoUrl || null };
+    if (ws && name) company = { name, logoUrl: ws.logo || ws.logoUrl || null };
   } catch (error) {
     // The page still works with its own title; do not cache a failure.
     log.warn('calendar.public.company_failed', { workspaceId, error: error instanceof Error ? error.message : String(error) });
@@ -89,7 +89,8 @@ async function companyOf(deps: PublicDeps, workspaceId: string): Promise<{ name:
 export async function getPublicPage(deps: PublicDeps, token: string): Promise<{ page: PublicPage }> {
   const reg = await registeredPage(token);
   const page = await viaPublic(() => deps.publicBooking.getPage(token));
-  const company = (await companyOf(deps, reg.workspaceId)) ?? { name: page.title, logoUrl: page.avatarUrl || null };
+  const found = await companyOf(deps, reg.workspaceId);
+  const company = found ? { name: found.name, logoUrl: found.logoUrl ?? (page.avatarUrl || null) } : { name: page.title, logoUrl: page.avatarUrl || null };
   return {
     page: {
       title: page.title,

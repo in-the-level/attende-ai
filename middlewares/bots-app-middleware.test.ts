@@ -22,6 +22,19 @@ describe("classifyBotsAppPath", () => {
 
   it.each(["/agendar/abc123", "/agendar/x"])("public (visitor booking page): %s", (p) => expect(classifyBotsAppPath(p)).toBe("public"))
 
+  it("/agenda is protected and /agendar stays a separate public route", () => {
+    expect(classifyBotsAppPath("/agenda")).toBe("protected")
+    expect(classifyBotsAppPath("/agenda/pages")).toBe("protected")
+  })
+
+  it("/agenda and /agenda?tab=pages still need a session", async () => {
+    mockGetToken.mockResolvedValue(null)
+    for (const p of ["/agenda", "/agenda?tab=pages"]) {
+      const res = await handleBotsAppRequest(req(p))
+      expect(res.status).toBe(307)
+    }
+  })
+
   it("middleware lets /agendar/x through without session", async () => {
     mockGetToken.mockResolvedValue(null)
     const res = await handleBotsAppRequest(req("/agendar/x"))
@@ -30,7 +43,7 @@ describe("classifyBotsAppPath", () => {
     expect(mockGetToken).not.toHaveBeenCalled()
   })
 
-  it.each(["/workspaces", "/bots", "/bots/new", "/bots/abc/stats", "/lines", "/lines/whatsapp", "/me", "/not-entitled", "/start", "/inbox", "/inbox/abc", "/funnel", "/ai-agents", "/ai-agents/new", "/ai-agents/abc/knowledge", "/reports", "/team", "/billing", "/billing/plans", "/settings", "/setup", "/setup/step-2"])("protected: %s", (p) =>
+  it.each(["/workspaces", "/bots", "/bots/new", "/bots/abc/stats", "/lines", "/lines/whatsapp", "/me", "/not-entitled", "/start", "/inbox", "/inbox/abc", "/funnel", "/agenda", "/ai-agents", "/ai-agents/new", "/ai-agents/abc/knowledge", "/reports", "/team", "/billing", "/billing/plans", "/settings", "/setup", "/setup/step-2"])("protected: %s", (p) =>
     expect(classifyBotsAppPath(p)).toBe("protected")
   )
 

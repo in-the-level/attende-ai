@@ -2,6 +2,7 @@ import type { ShellEntry } from "./shellTranslator"
 
 /** Public booking page (/agendar/<token>), seen by anonymous visitors. No product branding here. */
 export const publicBookingEntries = {
+  pbTitle: { en: "Book a time", pt: "Agendar horário", es: "Reservar horario" },
   pbDuration: { en: "{minutes} min", pt: "{minutes} min", es: "{minutes} min" },
   pbPickDay: { en: "Choose a day", pt: "Escolha um dia", es: "Elige un día" },
   pbPickTime: { en: "Choose a time", pt: "Escolha um horário", es: "Elige un horario" },
