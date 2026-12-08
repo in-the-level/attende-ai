@@ -240,9 +240,19 @@ New signups need no operator step: their channels unlock with the trial.
 - **Meet must stay on in the 3 Attende plans** (JSYNQ plan features): the Agenda creates meetings and JSYNQ video
   rooms through JSYNQ's Meet.
 - **JSYNQ routes needed:** `/api/meetings`, `/api/meetings/calendar-books`, `/api/booking-pages`,
-  `/api/public/booking-pages/*` and `PATCH /api/agents/:id {calendarAccess}`. They are currently on JSYNQ `staging`
-  only; they must reach JSYNQ production before the Agenda works there. Full list and rate limits:
+  `/api/public/booking-pages/*` and `PATCH /api/agents/:id {calendarAccess}` (with `bookingPage` mode,
+  `defaultAccessLevel`, `collaboratorIds` and the slots range cap). They are on JSYNQ `main` (and `staging`); the
+  JSYNQ **production deploy must include them** before the Agenda works there. Full list and rate limits:
   [`docs/jsynq-apis-used.md`](docs/jsynq-apis-used.md#agenda-agenda-agendartoken-agent-booking).
+- **JSYNQ branding visitors see:** the video rooms are JSYNQ Meet rooms, and the visitor's confirmation e-mail comes
+  from JSYNQ with the subject "JSYNQ — Booking Confirmed: <title>". Neither can be changed from the Attende.
+- **Agent bookings are not marked "Agent"** in the Agenda: JSYNQ books them through the page without an agent
+  marker, so they show as "Link" or "Team". Known JSYNQ limit, not a bug here.
+- **Switching a booking page off or deleting it** turns scheduling off on the agents that use it (otherwise JSYNQ
+  would book straight on the owner's calendar). A failure is logged as `calendar.page_agent_release_failed`: open the
+  agent, which then warns about the page, and turn scheduling off or pick another page.
+- **Booking pages ask for a WhatsApp number** (required). Pages created before this release (staging tests) have no phone field; edit
+  them in JSYNQ or recreate them to collect it.
 
 ## 6. Smoke checklist after a deploy
 
@@ -290,7 +300,7 @@ this deploy:
   for an unlinked conversation, handoff assignment by role.
 - **Outbound cap** only covers what this app sends; **plan limits** are checked before JSYNQ actions, not inside
   JSYNQ (the JSYNQ web app or API can go over them).
-- **Signup code e-mail** has JSYNQ's branding.
+- **Signup code e-mail** has JSYNQ's branding; so do the booking confirmation e-mail and the Agenda's video rooms.
 - **No per-agent tool restriction** in JSYNQ: it relies on the binding policy and the prompt.
 - **Workspace deletion** is a soft delete in JSYNQ; what JSYNQ created with it stays.
 - **Server-minted tokens act as the signup owner:** if that person leaves the workspace, pauses fail

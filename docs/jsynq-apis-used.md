@@ -289,29 +289,49 @@ Known limits:
 
 ### Agenda (`/agenda`, `/agendar/[token]`, agent booking)
 
-Added 2026-12 with the team calendar. All routes exist on JSYNQ `origin/staging`; nothing in JSYNQ changes. The
-Attende keeps no copy of events and never writes to the JSYNQ database.
+Added 2026-12 with the team calendar. All routes exist on JSYNQ `origin/staging` and `origin/main` (checked
+2026-12-07: `bookingPage` agent mode, `defaultAccessLevel`, `collaboratorIds`, the slots range cap); nothing in JSYNQ
+changes. The Attende keeps no copy of events and never writes to the JSYNQ database.
 
 | Use | JSYNQ endpoint | Credential |
 | --- | --- | --- |
 | List, create events | `GET /api/meetings`, `POST /api/meetings` | user JWT |
 | Read, edit, cancel one event | `GET/PUT/DELETE /api/meetings/:meetingId` | user JWT |
 | Members' calendar books (company calendar) | `GET /api/meetings/calendar-books` | user JWT |
-| Share a member's book once (`defaultAccessLevel: 'details'`, only when it is `'none'`) | `PATCH /api/meetings/calendar-books/:bookId` `{defaultAccessLevel}` | user JWT |
-| Booking pages | `GET /api/booking-pages`, `POST /api/booking-pages`, `GET/PUT/DELETE /api/booking-pages/:id` | user JWT |
+| Share a member's book once (`defaultAccessLevel: 'details'`, only when it is `'none'`) | `GET /api/meetings/calendar-books` then `PATCH /api/meetings/calendar-books/:bookId` `{defaultAccessLevel}` | **per-member service token**, minted server side with `AUTH_SECRET` for that member (`serviceToken`, `events.ts`): a book can only be changed by its owner. Never the signed-in user's JWT |
+| Workspace members (filter, names on events) | `GET /api/users/workspaces/:workspaceId` | user JWT |
+| Booking pages | `GET /api/booking-pages`, `POST /api/booking-pages` (always with `fields`: full name, e-mail, required `phone` "WhatsApp"), `GET/PUT/DELETE /api/booking-pages/:id` | user JWT |
+| Company name and logo on the public page | `GET /api/workspaces/:workspaceId` (`companyName`/`name`, `logo`/`logoUrl`; cached 5 min) | the workspace owner's server-minted token (`workspaceClient`) |
 | Public page data | `GET /api/public/booking-pages/:token` | none |
 | Public free slots | `GET /api/public/booking-pages/:token/slots` | none |
 | Public booking | `POST /api/public/booking-pages/:token/book` | none |
-| Agent scheduling on/off | `PATCH /api/agents/:id` `{calendarAccess}` (`null` = off) | user JWT |
+| Agent scheduling on/off | `PATCH /api/agents/:id` `{calendarAccess}` (`null` = off); before turning it on, `GET /api/booking-pages/:id` must say `isActive` | user JWT |
 
 Limits and retries:
 
 - Public booking reads (`/:token`, `/:token/slots`) are **not retried on 429**.
 - JSYNQ caps **all public bookings at 8 per minute in total**, because every Attende call comes from one server IP
-  set, and public reads at **90 per minute per IP**.
+  set, and public reads at **90 per minute per IP**, which for the same reason is effectively **90 reads per minute
+  shared by every visitor of every Attende page**.
+- `GET /api/meetings` keeps only the first **50 `collaboratorIds`**; the Attende sends at most 50 and logs
+  `calendar.members_capped` above that. JSYNQ always adds the requester, so with a member filter the Attende drops
+  meetings that are not owned by (or visible for) the chosen members.
+- The public slots route ignores `timeZone` (slots are UTC instants); the Attende forwards only `from`/`to`.
 - The Attende limits each visitor IP to **5 bookings per minute** and **60 reads per minute**. A JSYNQ 429 on a
   booking becomes 429 `BOOKING_BUSY`.
 - Meetings and the public page run server side only; the visitor's browser never calls JSYNQ.
+
+JSYNQ limits of the Agenda (cannot be fixed in the Attende):
+
+- **Agent bookings show as "Link" or "Team", never "Agent".** In `bookingPage` mode JSYNQ books through
+  `CreateBookingService` without an `agentThreadId`, and the Attende writes a booking record only for bookings made
+  through its own public route. An agent's booking therefore has no agent marker; it is not faked.
+- **An inactive or deleted page makes JSYNQ book straight on the owner's calendar** (`loadAgentBookingPage` requires
+  `isActive` and falls back to direct scheduling, without the page's hours). The Attende refuses an inactive page
+  (`BOOKING_PAGE_INACTIVE`) and turns scheduling off on the agents of a page that is switched off or deleted; if that
+  JSYNQ call fails it is logged (`calendar.page_agent_release_failed`) and the agent editor warns about the page.
+- **The visitor's confirmation e-mail is JSYNQ-branded** (subject `JSYNQ — Booking Confirmed: <title>`,
+  `SendBookingConfirmationEmailsService`), like the JSYNQ video rooms the Agenda creates.
 
 ### Removed (partner-only)
 
@@ -480,7 +500,8 @@ Known limits of the pack:
   automation is not counted or refused.
 - **Limits are checked before, not inside, JSYNQ.** Someone calling JSYNQ directly (JSYNQ web app, API token) can add
   channels, members or documents over the Attende plan; the next check refuses further additions, nothing is removed.
-- **Branding of the signup code e-mail** is JSYNQ's.
+- **Branding of the signup code e-mail** is JSYNQ's; so are the booking confirmation e-mail and the video rooms of the
+  Agenda (see the Agenda section).
 - **Tool restriction.** `knowledgeTrust` and per-agent `toolNames` do not exist; JSYNQ injects its platform tools per
   run. The restriction relies on the binding policy gate and the prompt.
 - **Handoff assignee** is not a binding field; the worker assigns after the handoff (up to a minute later).
