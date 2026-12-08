@@ -11,10 +11,25 @@ jest.mock("app/utils/showToast", () => ({ showToast: jest.fn() }))
 let mockSession: { data: { user: { id?: string; name?: string; email?: string } } | null; status: string }
 jest.mock("next-auth/react", () => ({ useSession: () => mockSession }))
 jest.mock("./BookingPageEditor", () => ({ BookingPageEditor: () => <div data-testid="page-editor" /> }))
+const mockDialogResult = jest.fn()
+const mockCreate = jest.fn()
+const mockCancel = jest.fn()
 jest.mock("./EventDialog", () => ({
-  EventDialog: (p: { event: AgendaEvent | null; initialStart?: Date; initialMemberIds?: string[] }) => (
+  EventDialog: (p: {
+    event: AgendaEvent | null
+    initialStart?: Date
+    initialMemberIds?: string[]
+    onSave: (input: { title: string; start: string }, id?: string) => Promise<string | null>
+    onCancelEvent: (id: string) => Promise<string | null>
+  }) => (
     <div data-testid="event-dialog" data-members={p.initialMemberIds?.join(",")}>
       {p.event ? p.event.title : `new ${p.initialStart?.toISOString()}`}
+      <button type="button" onClick={async () => mockDialogResult(await p.onSave({ title: "x", start: "2026-12-09T10:00:00.000Z" }))}>
+        dialog save
+      </button>
+      <button type="button" onClick={async () => mockDialogResult(await p.onCancelEvent("e1"))}>
+        dialog cancel
+      </button>
     </div>
   ),
 }))
@@ -51,9 +66,9 @@ const mockLoadPages = jest.fn()
 jest.mock("actions/attende/calendar", () => ({
   loadAgendaEventsAction: (...a: unknown[]) => mockLoad(...a),
   loadAgendaMembersAction: async () => ({ success: true, data: mockMembers }),
-  createAgendaEventAction: jest.fn(),
+  createAgendaEventAction: (...a: unknown[]) => mockCreate(...a),
   updateAgendaEventAction: (...a: unknown[]) => mockUpdate(...a),
-  cancelAgendaEventAction: jest.fn(),
+  cancelAgendaEventAction: (...a: unknown[]) => mockCancel(...a),
   loadBookingPagesAction: (...a: unknown[]) => mockLoadPages(...a),
   createBookingPageAction: jest.fn(),
   updateBookingPageAction: jest.fn(),
@@ -352,5 +367,25 @@ describe("AgendaView", () => {
       await toDay()
       expect(screen.getByTestId("by-person")).toBeInTheDocument()
     })
+  })
+
+  it("a rejected save turns into the generic save error", async () => {
+    mockCreate.mockRejectedValue(new Error("network"))
+    mockDialogResult.mockClear()
+    await renderView(<AgendaView />)
+    await userEvent.click(screen.getByRole("button", { name: /New event/ }))
+    await userEvent.click(await screen.findByRole("button", { name: "dialog save" }))
+    await waitFor(() => expect(mockDialogResult).toHaveBeenCalledWith("agendaSaveError"))
+  })
+
+  it("a refused cancel shows its error once, inline, with no toast", async () => {
+    mockCancel.mockResolvedValue({ success: false, status: 500, reference: "X" })
+    mockDialogResult.mockClear()
+    ;(showToast as jest.Mock).mockClear()
+    await renderView(<AgendaView />)
+    await userEvent.click(screen.getByRole("button", { name: /New event/ }))
+    await userEvent.click(await screen.findByRole("button", { name: "dialog cancel" }))
+    await waitFor(() => expect(mockDialogResult).toHaveBeenCalledWith("agendaCancelError"))
+    expect(showToast).not.toHaveBeenCalled()
   })
 })

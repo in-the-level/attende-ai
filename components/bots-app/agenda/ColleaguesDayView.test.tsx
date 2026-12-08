@@ -99,4 +99,13 @@ describe("ColleaguesDayView", () => {
       jest.useRealTimers()
     }
   })
+
+  it("marks agent and booking-page blocks with an accessible badge", () => {
+    renderView({
+      events: [event("a", "me1", [8, 0], [9, 0], { origin: "agent" }), event("b", "u2", [10, 0], [11, 0], { origin: "booking_page" }), event("c", "u2", [12, 0], [13, 0])],
+    })
+    expect(screen.getByRole("img", { name: "Agent" })).toBeInTheDocument()
+    expect(screen.getByRole("img", { name: "Link" })).toBeInTheDocument()
+    expect(screen.getAllByTestId("origin-badge")).toHaveLength(2)
+  })
 })

@@ -278,7 +278,7 @@ function CalendarWeekGridImpl(props: CalendarWeekGridProps) {
 
   // ---- Rendering --------------------------------------------------------------------------------
 
-  const labels = useMemo(() => ({ newEvent: t("agendaNewEvent"), untitled: t("agendaUntitled") }), [t])
+  const labels = useMemo(() => ({ newEvent: t("agendaNewEvent"), untitled: t("agendaUntitled"), badgeAgent: t("agendaBadgeAgent"), badgeLink: t("agendaBadgeLink") }), [t])
   const eventContent = useCallback((arg: EventContentArg) => renderGridEventContent(arg, labels), [labels])
   // Today's key; re-checked every minute so the header highlight moves at midnight.
   const [todayKey, setTodayKey] = useState(() => format(new Date(), "yyyy-MM-dd"))

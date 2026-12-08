@@ -4,8 +4,6 @@ import type { ShellEntry } from "./shellTranslator"
 export const publicBookingEntries = {
   pbTitle: { en: "Book a time", pt: "Agendar horário", es: "Reservar horario" },
   pbDuration: { en: "{minutes} min", pt: "{minutes} min", es: "{minutes} min" },
-  pbPickDay: { en: "Choose a day", pt: "Escolha um dia", es: "Elige un día" },
-  pbPickTime: { en: "Choose a time", pt: "Escolha um horário", es: "Elige un horario" },
   pbTimesIn: { en: "Times shown in {zone}", pt: "Horários exibidos em {zone}", es: "Horarios mostrados en {zone}" },
   pbLoading: { en: "Loading available times...", pt: "Carregando horários disponíveis...", es: "Cargando horarios disponibles..." },
   pbNoSlots: { en: "No times available right now.", pt: "Nenhum horário disponível no momento.", es: "No hay horarios disponibles por ahora." },
@@ -13,7 +11,6 @@ export const publicBookingEntries = {
   pbLoadError: { en: "We could not load the available times.", pt: "Não foi possível carregar os horários.", es: "No pudimos cargar los horarios." },
   pbRetry: { en: "Try again", pt: "Tentar novamente", es: "Intentar de nuevo" },
   pbYourDetails: { en: "Your details", pt: "Seus dados", es: "Tus datos" },
-  pbSelected: { en: "Selected time: {when}", pt: "Horário escolhido: {when}", es: "Horario elegido: {when}" },
   pbName: { en: "Name", pt: "Nome", es: "Nombre" },
   pbEmail: { en: "Email", pt: "E-mail", es: "Correo" },
   pbPhone: { en: "WhatsApp", pt: "WhatsApp", es: "WhatsApp" },

@@ -168,7 +168,7 @@ function Body({ onOpenChange, event, initialStart, initialEnd, initialAllDay, in
       ...(event === null && memberIds.length ? { memberIds } : {}),
     }
     setBusy(true)
-    const error = await onSave(input, event?.id)
+    const error = await onSave(input, event?.id).catch((): AgendaTranslationKey => "agendaSaveError")
     setBusy(false)
     if (error) setErrorKey(error)
     else close()
@@ -177,7 +177,7 @@ function Body({ onOpenChange, event, initialStart, initialEnd, initialAllDay, in
   const cancel = async () => {
     if (!event) return
     setBusy(true)
-    const error = await onCancelEvent(event.id)
+    const error = await onCancelEvent(event.id).catch((): AgendaTranslationKey => "agendaCancelError")
     setBusy(false)
     if (error) {
       setConfirming(false)

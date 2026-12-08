@@ -85,15 +85,7 @@ export function utcToZonedTime(utcDate: Date, timeZone: string): Date {
   return new Date(f.year, f.month, f.day, f.hour, f.minute, f.second, ms)
 }
 
-/**
- * FullCalendar stays in local mode; to show the grid "in" another zone we feed it wall-clock
- * dates: a Date whose local getters read as that zone's civil time. `null` = the user's own zone.
- */
-export function toViewZone(date: Date, viewTimeZone: string | null): Date {
-  return viewTimeZone ? utcToZonedTime(date, viewTimeZone) : date
-}
-
-/** Inverse of `toViewZone`. */
+/** Converts a wall-clock date in `viewTimeZone` back to the UTC instant. `null` = the user's own zone. */
 export function fromViewZone(date: Date, viewTimeZone: string | null): Date {
   return viewTimeZone ? zonedTimeToUtc(date, viewTimeZone) : date
 }

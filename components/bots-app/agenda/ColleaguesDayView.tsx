@@ -1,6 +1,6 @@
 "use client"
 
-import { X } from "lucide-react"
+import { Bot, Link2, X } from "lucide-react"
 import { type CSSProperties, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { colleagueColor } from "lib/attende/calendar/colleagueColors"
 import { dayHourRange, layoutDayColumn } from "lib/attende/calendar/colleaguesDay"
@@ -38,6 +38,17 @@ const BUSY_HATCH: CSSProperties = {
   borderStyle: "dashed",
   borderLeftStyle: "solid",
   backgroundImage: "repeating-linear-gradient(45deg, transparent 0 5px, rgb(255 255 255 / 0.65) 5px 8px)",
+}
+
+function originBadge(event: AgendaEvent, t: ReturnType<typeof useAgendaT>["t"]) {
+  if (event.origin !== "agent" && event.origin !== "booking_page") return null
+  const label = event.origin === "agent" ? t("agendaBadgeAgent") : t("agendaBadgeLink")
+  const Glyph = event.origin === "agent" ? Bot : Link2
+  return (
+    <Glyph size={11} className="ml-1 inline shrink-0" role="img" aria-label={label} data-testid="origin-badge">
+      <title>{label}</title>
+    </Glyph>
+  )
 }
 
 export type ColleaguesDayPerson = CalendarMember & { me: boolean }
@@ -245,6 +256,7 @@ function ColleaguesDayViewImpl({ date, people, events, onOpen, onCreate, onHideP
                       style={{ ...block.colors, ...(block.busy && BUSY_HATCH) }}
                     >
                       {block.title}
+                      {originBadge(block.event, t)}
                     </button>
                   ))}
                 </div>
@@ -313,7 +325,10 @@ function ColleaguesDayViewImpl({ date, people, events, onOpen, onCreate, onHideP
                         ...(block.busy && BUSY_HATCH),
                       }}
                     >
-                      <span className="truncate font-semibold">{block.title}</span>
+                      <span className="flex min-w-0 items-center gap-1">
+                        <span className="truncate font-semibold">{block.title}</span>
+                        {originBadge(block.event, t)}
+                      </span>
                       {place.height >= 32 && <span className="truncate opacity-80">{time}</span>}
                     </button>
                   )

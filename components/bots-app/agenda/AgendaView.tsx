@@ -178,26 +178,35 @@ export function AgendaView({ initialTab = "calendar" }: { initialTab?: AgendaTab
   )
 
   const saveEvent = async (input: AgendaEventInput, id?: string): Promise<AgendaTranslationKey | null> => {
-    const res = id ? await updateAgendaEventAction(id, input) : await createAgendaEventAction(input)
-    if (!res.success) return errorKeyOf(res)
-    await reload()
-    return null
+    try {
+      const res = id ? await updateAgendaEventAction(id, input) : await createAgendaEventAction(input)
+      if (!res.success) return errorKeyOf(res)
+      await reload()
+      return null
+    } catch {
+      return "agendaSaveError"
+    }
   }
+  // The error shows once, inline in the dialog (no toast).
   const cancelEvent = async (id: string): Promise<AgendaTranslationKey | null> => {
-    const res = await cancelAgendaEventAction(id)
-    if (!res.success) {
-      if (res.reference === "EVENT_NOT_EDITABLE") return "agendaNotEditable"
-      showToast("error", t("agendaCancelError"))
+    try {
+      const res = await cancelAgendaEventAction(id)
+      if (!res.success) return res.reference === "EVENT_NOT_EDITABLE" ? "agendaNotEditable" : "agendaCancelError"
+      await reload()
+      return null
+    } catch {
       return "agendaCancelError"
     }
-    await reload()
-    return null
   }
   const savePage = async (input: BookingPageInput, id?: string): Promise<AgendaTranslationKey | null> => {
-    const res = id ? await updateBookingPageAction(id, input) : await createBookingPageAction(input)
-    if (!res.success) return pageErrorKeyOf(res)
-    await bookings.reload()
-    return null
+    try {
+      const res = id ? await updateBookingPageAction(id, input) : await createBookingPageAction(input)
+      if (!res.success) return pageErrorKeyOf(res)
+      await bookings.reload()
+      return null
+    } catch {
+      return "agendaPageSaveError"
+    }
   }
 
   const togglePanel = useCallback(() => setPanelOpen((o) => !o), [])

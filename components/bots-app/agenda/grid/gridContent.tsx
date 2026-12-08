@@ -4,6 +4,7 @@ import type { DayHeaderContentArg, EventContentArg } from "@fullcalendar/core"
 import { format } from "date-fns"
 import type { Locale } from "date-fns"
 import { Lock1 } from "iconsax-react"
+import { Bot, Link2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { CalendarEventProps } from "lib/attende/calendar/toCalendarEvents"
 
@@ -16,7 +17,7 @@ function durationLabel(start: Date, end: Date): string {
 }
 
 /** Event chip: title + time (timed, when tall enough), title (all day), duration (drag mirror). */
-export function renderGridEventContent(arg: EventContentArg, labels: { newEvent: string; untitled: string }) {
+export function renderGridEventContent(arg: EventContentArg, labels: { newEvent: string; untitled: string; badgeAgent: string; badgeLink: string }) {
   const { event } = arg
   if (arg.isMirror && event.start && event.end && !event.extendedProps.event) {
     return (
@@ -31,6 +32,9 @@ export function renderGridEventContent(arg: EventContentArg, labels: { newEvent:
   const title = event.title || labels.untitled
   const locked = Boolean(source && !source.editable && !source.busyOnly)
   const Icon = locked ? Lock1 : null
+  const badge = source?.origin === "agent" ? { Glyph: Bot, label: labels.badgeAgent } : source?.origin === "booking_page" ? { Glyph: Link2, label: labels.badgeLink } : null
+  const badgeEl = (size: number) =>
+    badge && <badge.Glyph size={size} className="shrink-0" role="img" aria-label={badge.label} data-testid="origin-badge"><title>{badge.label}</title></badge.Glyph>
 
   if (event.allDay || arg.view.type === "dayGridMonth") {
     return (
@@ -40,6 +44,7 @@ export function renderGridEventContent(arg: EventContentArg, labels: { newEvent:
           <span className="shrink-0 text-body-10 tabular-nums opacity-80">{arg.timeText}</span>
         )}
         <span className="truncate text-body-11 font-semibold">{title}</span>
+        {badgeEl(11)}
       </div>
     )
   }
@@ -53,6 +58,7 @@ export function renderGridEventContent(arg: EventContentArg, labels: { newEvent:
           <span className="shrink-0 text-body-10 tabular-nums opacity-80">{arg.timeText}</span>
         )}
         <span className="truncate text-body-11 font-semibold leading-tight">{title}</span>
+        {badgeEl(11)}
       </span>
       {!isShort && arg.timeText && (
         <span className="truncate text-body-10 tabular-nums leading-tight opacity-85">{arg.timeText}</span>

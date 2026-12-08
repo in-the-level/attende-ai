@@ -96,4 +96,17 @@ describe("CalendarWeekGrid (FullCalendar)", () => {
       plus.dispatchEvent(new Event(type, { bubbles: true }))
     expect(seen).not.toHaveBeenCalled()
   })
+
+  it("shows an accessible origin badge on agent and booking-page chips only", async () => {
+    const { container } = await setup({
+      events: [
+        ev({ id: "a1", title: "By agent", origin: "agent" }),
+        ev({ id: "b1", title: "By link", origin: "booking_page", start: new Date(2026, 11, 9, 14, 0).toISOString(), end: new Date(2026, 11, 9, 15, 0).toISOString() }),
+        ev({ id: "t1", title: "Plain", start: new Date(2026, 11, 9, 16, 0).toISOString(), end: new Date(2026, 11, 9, 17, 0).toISOString() }),
+      ],
+    })
+    expect(container.querySelector('[aria-label="Agent"]')).not.toBeNull()
+    expect(container.querySelector('[aria-label="Link"]')).not.toBeNull()
+    expect(screen.getAllByTestId("origin-badge")).toHaveLength(2)
+  })
 })

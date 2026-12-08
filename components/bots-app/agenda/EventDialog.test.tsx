@@ -240,4 +240,13 @@ describe("EventDialog", () => {
     expect(screen.getByRole("heading", { name: "Busy" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument()
   })
+
+  it("a rejected save resets the busy state and shows the generic save error", async () => {
+    const { onSave } = setup()
+    onSave.mockRejectedValueOnce(new Error("boom"))
+    await userEvent.type(screen.getByLabelText("Title"), "Demo")
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(await screen.findByText("We could not save the event. Try again.")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled()
+  })
 })
