@@ -29,6 +29,15 @@ export const publicBookingEntries = {
   pbErrRejected: { en: "The booking could not be completed, check your details and try again", pt: "Não foi possível concluir o agendamento, confira seus dados e tente novamente", es: "No se pudo completar la reserva, revisa tus datos e intenta de nuevo" },
   pbErrUnavailable: { en: "Booking is temporarily unavailable, try again", pt: "O agendamento está indisponível no momento, tente novamente", es: "La reserva no está disponible por ahora, intenta de nuevo" },
   pbErrGeneric: { en: "Something went wrong, try again", pt: "Algo deu errado, tente novamente", es: "Algo salió mal, intenta de nuevo" },
+  pbSelectDay: { en: "Select a day", pt: "Selecione um dia", es: "Selecciona un día" },
+  pbPickDate: { en: "Pick a date on the calendar", pt: "Escolha uma data no calendário", es: "Elige una fecha en el calendario" },
+  pbPrevMonth: { en: "Previous month", pt: "Mês anterior", es: "Mes anterior" },
+  pbNextMonth: { en: "Next month", pt: "Próximo mês", es: "Mes siguiente" },
+  pbNext: { en: "Next", pt: "Próximo", es: "Siguiente" },
+  pbBack: { en: "Back", pt: "Voltar", es: "Volver" },
+  pbUnavailableHint: { en: "Check back later or contact the company directly.", pt: "Volte mais tarde ou fale diretamente com a empresa.", es: "Vuelve más tarde o contacta directamente a la empresa." },
+  pbConfirmedHint: { en: "A confirmation email with the details has been sent to", pt: "Um e-mail de confirmação com os detalhes foi enviado para", es: "Se envió un correo de confirmación con los detalles a" },
+  pbVideoInfoHint: { en: "The video call link will be added after booking.", pt: "O link da videochamada será adicionado após o agendamento.", es: "El enlace de la videollamada se agregará después de la reserva." },
 } satisfies Record<string, ShellEntry>
 
 export type PublicBookingKey = keyof typeof publicBookingEntries

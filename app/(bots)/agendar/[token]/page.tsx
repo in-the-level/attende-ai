@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 import { headers } from "next/headers"
 import { notFound } from "next/navigation"
+import { BookingUnavailableState } from "components/bots-app/public-booking/BookingUnavailableState"
 import { PublicBookingView } from "components/bots-app/public-booking/PublicBookingView"
 import { languageFromAcceptLanguage } from "lib/attende/calendar/acceptLanguage"
 import { loadPublicPage } from "lib/attende/calendar/loadPublicPage"
@@ -32,8 +33,8 @@ export default async function PublicBookingPageRoute({ params }: Props) {
   if (loaded.kind === "not_found") notFound()
   if (loaded.kind === "unavailable") {
     return (
-      <main className="mx-auto flex min-h-screen max-w-xl items-center justify-center px-4 text-center">
-        <p className="text-body-14 text-neutral-700">{text("pbErrUnavailable")}</p>
+      <main>
+        <BookingUnavailableState title={text("pbErrUnavailable")} />
       </main>
     )
   }
