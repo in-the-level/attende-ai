@@ -1,6 +1,7 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useSession } from "next-auth/react"
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react"
 import {
   cancelAgendaEventAction,
   createAgendaEventAction,
@@ -20,22 +21,26 @@ import { CalendarPageHeader } from "./CalendarPageHeader"
 import { CalendarToolbar } from "./CalendarToolbar"
 import { CalendarWeekGrid } from "./CalendarWeekGrid"
 import { EventDialog } from "./EventDialog"
+import { PeopleTab } from "./panel/PeopleTab"
 import { useAgendaData } from "./useAgendaData"
 import { useAgendaT } from "./useAgendaT"
 import { useBookingPages } from "./useBookingPages"
+import { usePeopleSelection } from "./usePeopleSelection"
 
-const useIsNarrow = () => {
-  const [narrow, setNarrow] = useState(false)
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return
-    const mq = window.matchMedia("(max-width: 767px)")
-    const update = () => setNarrow(mq.matches)
-    update()
-    mq.addEventListener("change", update)
-    return () => mq.removeEventListener("change", update)
-  }, [])
-  return narrow
+const NARROW_QUERY = "(max-width: 767px)"
+const subscribeNarrow = (onChange: () => void) => {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return () => undefined
+  const mq = window.matchMedia(NARROW_QUERY)
+  mq.addEventListener("change", onChange)
+  return () => mq.removeEventListener("change", onChange)
 }
+const narrowNow = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(NARROW_QUERY).matches
+
+/**
+ * Phone width, read from `matchMedia` on the first client render (so a phone never starts on the week
+ * view). The server snapshot is "wide"; after hydration React re-reads the real width.
+ */
+const useIsNarrow = () => useSyncExternalStore(subscribeNarrow, narrowNow, () => false)
 
 const errorKeyOf = (res: { reference?: string }): AgendaTranslationKey =>
   res.reference === "EVENT_NOT_EDITABLE" ? "agendaNotEditable" : res.reference === "LOCATION_INVALID" ? "agendaLocationInvalid" : "agendaSaveError"
@@ -65,9 +70,22 @@ export function AgendaView({ initialTab = "calendar" }: { initialTab?: AgendaTab
   const [dialog, setDialog] = useState<DialogState | null>(null)
   const [pageEditor, setPageEditor] = useState<{ page: AgendaBookingPage | null } | null>(null)
 
+  const { data: session, status: sessionStatus } = useSession()
+  const myId = session?.user?.id ? String(session.user.id) : null
+  // Before the session is known nothing is read; without a user id the selection is kept under "me".
+  const sessionKnown = sessionStatus !== "loading"
+  const people = usePeopleSelection(sessionKnown ? (myId ?? "me") : null)
+
   const { from, to } = useMemo(() => rangeOf(view, date), [view, date])
-  // The people filter arrives with the People tab; until then the API default.
-  const { events, loading, failed, reload, replaceEvent } = useAgendaData({ from, to })
+  // Me + the people shown in the People tab. The API reads no filter as everyone's events, so without
+  // my id there is no filter. The first load waits for the saved selection (and the phone width).
+  const memberIds = useMemo(() => (myId ? [myId, ...people.selection.shown.filter((id) => id !== myId)] : undefined), [myId, people.selection.shown])
+  const { events, loading, failed, reload, replaceEvent } = useAgendaData({ from, to, memberIds, enabled: people.loaded })
+  const me = useMemo<CalendarMember | null>(() => {
+    if (!myId) return null
+    const user = session?.user
+    return members.find((m) => m.id === myId) ?? { id: myId, name: user?.name ?? "", email: user?.email ?? "", image: user?.image ?? null }
+  }, [members, myId, session?.user])
   const bookings = useBookingPages()
 
   useEffect(() => {
@@ -151,7 +169,7 @@ export function AgendaView({ initialTab = "calendar" }: { initialTab?: AgendaTab
 
   const leftContent: LeftPanelContentProps = {
     monthProps: { date, view, onSelectDate: selectDate },
-    peopleSlot: <p className="px-1 text-body-12 text-neutral-500">{t("agendaPeopleAll")}</p>,
+    peopleSlot: <PeopleTab me={me} members={members} selection={people.selection} onChange={people.update} />,
     bookingProps: {
       pages: bookings.pages,
       status: bookings.status,

@@ -8,6 +8,8 @@ import type { CalendarWeekGridProps } from "./CalendarWeekGrid"
 
 jest.mock("context/UserLanguageContext", () => ({ useUserLanguage: () => ({ userLanguage: "english" }) }))
 jest.mock("app/utils/showToast", () => ({ showToast: jest.fn() }))
+let mockSession: { data: { user: { id?: string; name?: string; email?: string } } | null; status: string }
+jest.mock("next-auth/react", () => ({ useSession: () => mockSession }))
 jest.mock("./BookingPageEditor", () => ({ BookingPageEditor: () => <div data-testid="page-editor" /> }))
 jest.mock("./EventDialog", () => ({
   EventDialog: (p: { event: AgendaEvent | null; initialStart?: Date }) => (
@@ -28,11 +30,16 @@ jest.mock("./CalendarWeekGrid", () => ({
   },
 }))
 const mockLoad = jest.fn()
+const ME = ["me1"]
+const mockMembers = [
+  { id: "me1", name: "Ana Souza", email: "ana@acme.test", image: null },
+  { id: "u2", name: "Bruno Lima", email: "bruno@acme.test", image: null },
+]
 const mockUpdate = jest.fn()
 const mockLoadPages = jest.fn()
 jest.mock("actions/attende/calendar", () => ({
   loadAgendaEventsAction: (...a: unknown[]) => mockLoad(...a),
-  loadAgendaMembersAction: async () => ({ success: true, data: [] }),
+  loadAgendaMembersAction: async () => ({ success: true, data: mockMembers }),
   createAgendaEventAction: jest.fn(),
   updateAgendaEventAction: (...a: unknown[]) => mockUpdate(...a),
   cancelAgendaEventAction: jest.fn(),
@@ -98,6 +105,8 @@ const setNarrow = (narrow: boolean) => {
 
 beforeEach(() => {
   jest.clearAllMocks()
+  window.localStorage.clear()
+  mockSession = { data: { user: { id: "me1", name: "Ana Souza", email: "ana@acme.test" } }, status: "authenticated" }
   setNarrow(false)
   mockLoad.mockResolvedValue({ success: true, data: [] })
   mockLoadPages.mockResolvedValue({ success: true, data: [page] })
@@ -113,7 +122,7 @@ describe("AgendaView", () => {
     expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument()
     expect(screen.getByRole("note", { name: /Time zone:/ })).toBeInTheDocument()
     const week = rangeOf("week", new Date())
-    await waitFor(() => expect(mockLoad).toHaveBeenCalledWith(week.from, week.to, undefined))
+    await waitFor(() => expect(mockLoad).toHaveBeenCalledWith(week.from, week.to, ME))
     expect(lastGrid().view).toBe("week")
   })
 
@@ -122,23 +131,23 @@ describe("AgendaView", () => {
     const views = screen.getByRole("group", { name: "Calendar view" })
     await userEvent.click(within(views).getByRole("button", { name: "Month" }))
     const month = rangeOf("month", new Date())
-    await waitFor(() => expect(mockLoad).toHaveBeenLastCalledWith(month.from, month.to, undefined))
+    await waitFor(() => expect(mockLoad).toHaveBeenLastCalledWith(month.from, month.to, ME))
     expect(lastGrid().view).toBe("month")
     expect(within(views).getByRole("button", { name: "Month" })).toHaveAttribute("aria-pressed", "true")
 
     await userEvent.click(within(views).getByRole("button", { name: "Day" }))
     const day = rangeOf("day", new Date())
-    await waitFor(() => expect(mockLoad).toHaveBeenLastCalledWith(day.from, day.to, undefined))
+    await waitFor(() => expect(mockLoad).toHaveBeenLastCalledWith(day.from, day.to, ME))
   })
 
   it("prev/next move by the view and Today comes back", async () => {
     await renderView(<AgendaView />)
     await userEvent.click(screen.getByRole("button", { name: "Next" }))
     const next = rangeOf("week", addDays(new Date(), 7))
-    await waitFor(() => expect(mockLoad).toHaveBeenLastCalledWith(next.from, next.to, undefined))
+    await waitFor(() => expect(mockLoad).toHaveBeenLastCalledWith(next.from, next.to, ME))
     await userEvent.click(screen.getByRole("button", { name: "Today" }))
     const week = rangeOf("week", new Date())
-    await waitFor(() => expect(mockLoad).toHaveBeenLastCalledWith(week.from, week.to, undefined))
+    await waitFor(() => expect(mockLoad).toHaveBeenLastCalledWith(week.from, week.to, ME))
   })
 
   it("ignores a stale load that resolves after a newer one", async () => {
@@ -161,7 +170,7 @@ describe("AgendaView", () => {
     const picked = lastGrid().date
     expect(picked.getDate()).toBe(15)
     const range = rangeOf("week", picked)
-    await waitFor(() => expect(mockLoad).toHaveBeenLastCalledWith(range.from, range.to, undefined))
+    await waitFor(() => expect(mockLoad).toHaveBeenLastCalledWith(range.from, range.to, ME))
   })
 
   it("collapses and reopens the left panel", async () => {
@@ -233,11 +242,52 @@ describe("AgendaView", () => {
     await renderView(<AgendaView />)
     await waitFor(() => expect(lastGrid().view).toBe("day"))
     const day = rangeOf("day", new Date())
-    await waitFor(() => expect(mockLoad).toHaveBeenLastCalledWith(day.from, day.to, undefined))
+    await waitFor(() => expect(mockLoad).toHaveBeenLastCalledWith(day.from, day.to, ME))
     expect(screen.queryByRole("group", { name: "Calendar view" })).not.toBeInTheDocument()
     expect(screen.queryByRole("complementary", { name: "Calendar panel" })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Open panel" }))
     const sheet = await screen.findByRole("dialog")
     expect(within(sheet).getByRole("tab", { name: "Month" })).toHaveAttribute("aria-selected", "true")
+  })
+  it("phones never load the week range first", async () => {
+    setNarrow(true)
+    await renderView(<AgendaView />)
+    const day = rangeOf("day", new Date())
+    await waitFor(() => expect(mockLoad).toHaveBeenCalledWith(day.from, day.to, ME))
+    const week = rangeOf("week", new Date())
+    expect(mockLoad).not.toHaveBeenCalledWith(week.from, week.to, expect.anything())
+  })
+
+  it("loads me plus the people saved as shown, and nothing before the session is known", async () => {
+    window.localStorage.setItem("attende.agenda.people.me1", JSON.stringify({ pinned: ["u2"], shown: ["u2"] }))
+    mockSession = { data: null, status: "loading" }
+    const { rerender } = render(<AgendaView />)
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(mockLoad).not.toHaveBeenCalled()
+    mockSession = { data: { user: { id: "me1" } }, status: "authenticated" }
+    rerender(<AgendaView />)
+    const week = rangeOf("week", new Date())
+    await waitFor(() => expect(mockLoad).toHaveBeenCalledWith(week.from, week.to, ["me1", "u2"]))
+    expect(mockLoad).toHaveBeenCalledTimes(1)
+  })
+
+  it("without a user id there is no filter (everyone's events)", async () => {
+    mockSession = { data: { user: {} }, status: "authenticated" }
+    await renderView(<AgendaView />)
+    const week = rangeOf("week", new Date())
+    await waitFor(() => expect(mockLoad).toHaveBeenCalledWith(week.from, week.to, undefined))
+  })
+
+  it("showing a person in the People tab reloads with their id", async () => {
+    window.localStorage.setItem("attende.agenda.people.me1", JSON.stringify({ pinned: ["u2"], shown: [] }))
+    await renderView(<AgendaView />)
+    const week = rangeOf("week", new Date())
+    await waitFor(() => expect(mockLoad).toHaveBeenLastCalledWith(week.from, week.to, ME))
+    await userEvent.click(screen.getByRole("tab", { name: "People" }))
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Show Bruno Lima on the calendar" }))
+    await waitFor(() => expect(mockLoad).toHaveBeenLastCalledWith(week.from, week.to, ["me1", "u2"]))
+    expect(JSON.parse(window.localStorage.getItem("attende.agenda.people.me1")!)).toEqual({ pinned: ["u2"], shown: ["u2"] })
   })
 })

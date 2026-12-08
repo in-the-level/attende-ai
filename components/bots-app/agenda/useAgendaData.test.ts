@@ -29,6 +29,21 @@ const deferred = <T>() => {
 beforeEach(() => load.mockReset())
 
 describe("useAgendaData", () => {
+  it("holds the load while disabled, then loads once enabled", async () => {
+    load.mockResolvedValue({ success: true, data: [] })
+    const { result, rerender } = renderHook((p: { enabled: boolean }) => useAgendaData({ from: "F", to: "T", enabled: p.enabled }), {
+      initialProps: { enabled: false },
+    })
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(load).not.toHaveBeenCalled()
+    expect(result.current.loading).toBe(true)
+    rerender({ enabled: true })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(load).toHaveBeenCalledTimes(1)
+  })
+
   it("loads the range with the member filter and exposes the events", async () => {
     load.mockResolvedValue({ success: true, data: [ev("a")] })
     const { result } = renderHook(() => useAgendaData({ from: "F", to: "T", memberIds: ["m1", "m2"] }))

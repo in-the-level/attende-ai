@@ -1,6 +1,7 @@
 "use client"
 
 import { format } from "date-fns"
+import { enUS } from "date-fns/locale"
 import { ArrowLeft2, ArrowRight2, Global, Refresh2, SidebarRight } from "iconsax-react"
 import { memo, useMemo } from "react"
 import { cn } from "@/lib/utils"
@@ -8,6 +9,7 @@ import { addDays, startOfWeek } from "lib/attende/calendar/model"
 import { timeZoneCity, timeZoneOffset } from "lib/attende/calendar/timeZoneLabels"
 import type { AgendaView } from "lib/attende/calendar/types"
 import type { AgendaTranslationKey } from "lib/i18n/translations/attende/agenda"
+import type { Language } from "lib/i18n/translations/profile"
 import { DATE_FNS_LOCALE } from "./panel/MonthTab"
 import { useAgendaT } from "./useAgendaT"
 
@@ -31,15 +33,28 @@ const VIEW_LABEL: Record<AgendaView, AgendaTranslationKey> = { day: "agendaViewD
 
 const capitalizeFirst = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1)
 
-/** "December 2026", "Tue, 8 Dec", "7 – 13 Dec" / "28 Dec – 3 Jan" (weeks start on Monday, like the grid). */
-export function rangeTitle(view: AgendaView, date: Date, locale: Parameters<typeof format>[2]): string {
+type RangePatterns = { day: string; sameMonth: [string, string]; dayMonth: string; dayMonthYear: string }
+
+/** English puts the month first ("Dec 8 – 14"); Portuguese and Spanish the day ("8 – 14 dez."). */
+const RANGE_PATTERNS: Record<"english" | "other", RangePatterns> = {
+  english: { day: "EEE, MMM d", sameMonth: ["MMM d", "d"], dayMonth: "MMM d", dayMonthYear: "MMM d, yyyy" },
+  other: { day: "EEE, d MMM", sameMonth: ["d", "d MMM"], dayMonth: "d MMM", dayMonthYear: "d MMM yyyy" },
+}
+
+/**
+ * "December 2026"; "Tue, Dec 8" / "Ter, 8 dez."; "Dec 7 – 13" / "7 – 13 dez."; across months "Dec 28 – Jan 3";
+ * across years both ends carry the year (weeks start on Monday, like the grid).
+ */
+export function rangeTitle(view: AgendaView, date: Date, language: Language): string {
+  const locale = { locale: DATE_FNS_LOCALE[language] ?? enUS }
+  const p = RANGE_PATTERNS[language === "english" ? "english" : "other"]
   if (view === "month") return capitalizeFirst(format(date, "LLLL yyyy", locale))
-  if (view === "day") return capitalizeFirst(format(date, "EEE, d MMM", locale))
+  if (view === "day") return capitalizeFirst(format(date, p.day, locale))
   const start = startOfWeek(date)
   const end = addDays(start, 6)
-  return start.getMonth() === end.getMonth()
-    ? `${format(start, "d", locale)} – ${format(end, "d MMM", locale)}`
-    : `${format(start, "d MMM", locale)} – ${format(end, "d MMM", locale)}`
+  if (start.getFullYear() !== end.getFullYear()) return `${format(start, p.dayMonthYear, locale)} – ${format(end, p.dayMonthYear, locale)}`
+  if (start.getMonth() === end.getMonth()) return `${format(start, p.sameMonth[0], locale)} – ${format(end, p.sameMonth[1], locale)}`
+  return `${format(start, p.dayMonth, locale)} – ${format(end, p.dayMonth, locale)}`
 }
 
 const browserZone = () => {
@@ -67,7 +82,6 @@ function CalendarToolbarImpl({
   onOpenPanel,
 }: CalendarToolbarProps) {
   const { t, language } = useAgendaT()
-  const locale = useMemo(() => ({ locale: DATE_FNS_LOCALE[language] }), [language])
   const { city, gmt } = useMemo(() => {
     const zone = browserZone()
     return { city: timeZoneCity(zone), gmt: timeZoneOffset(zone) }
@@ -95,7 +109,7 @@ function CalendarToolbarImpl({
           <ArrowRight2 size={14} aria-hidden />
         </button>
         <span className="ml-1 truncate text-body-16 font-semibold text-neutral-800" data-testid="agenda-range-title">
-          {rangeTitle(view, date, locale)}
+          {rangeTitle(view, date, language)}
         </span>
       </div>
 
