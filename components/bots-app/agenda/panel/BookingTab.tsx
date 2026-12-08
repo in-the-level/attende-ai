@@ -1,6 +1,5 @@
 "use client"
 
-import { Add } from "iconsax-react"
 import { Loader2 } from "lucide-react"
 import { memo, useEffect } from "react"
 import type { AgendaBookingPage } from "lib/attende/calendar/types"
@@ -19,7 +18,7 @@ export type BookingTabProps = {
   onUpdated: (page: AgendaBookingPage) => void
 }
 
-/** "Booking" tab: booking page cards; loads the list the first time it is shown. */
+/** "Booking" tab: booking page cards and "New booking page"; loads the list the first time it is shown. */
 function BookingTabImpl({ pages, status, ensureLoaded, reload, onEdit, onUpdated }: BookingTabProps) {
   const { t } = useAgendaT()
   useEffect(() => ensureLoaded(), [ensureLoaded])
@@ -34,14 +33,6 @@ function BookingTabImpl({ pages, status, ensureLoaded, reload, onEdit, onUpdated
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => onEdit(null)}
-        className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-neutral-50 bg-white text-body-13 font-semibold text-neutral-700 transition-colors hover:bg-neutral-10"
-      >
-        <Add size={16} aria-hidden />
-        {t("agendaPageNew")}
-      </button>
       {status === "error" && (
         <p role="alert" className="flex items-center justify-between gap-2 px-1 text-body-12 text-error-dark">
           {t("agendaPagesLoadError")}
