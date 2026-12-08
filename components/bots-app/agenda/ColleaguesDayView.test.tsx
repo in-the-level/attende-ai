@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react"
+import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { AgendaEvent } from "lib/attende/calendar/types"
 import { ColleaguesDayView, type ColleaguesDayPerson } from "./ColleaguesDayView"
@@ -16,6 +16,7 @@ const event = (id: string, ownerId: string, from: [number, number], to: [number,
   allDay: false,
   location: null,
   ownerId,
+  memberIds: [ownerId],
   guests: [],
   origin: "team",
   editable: true,
@@ -66,5 +67,36 @@ describe("ColleaguesDayView", () => {
     expect(props.onOpen).toHaveBeenCalledWith(events[0])
     await userEvent.click(screen.getByRole("button", { name: "Hide Bruno Lima" }))
     expect(props.onHidePerson).toHaveBeenCalledWith("u2")
+  })
+
+  it("puts an event in every member's column, so invitees are busy too", () => {
+    const shared = event("s", "me1", [12, 0], [13, 0], { memberIds: ["me1", "u2"] })
+    renderView({ events: [...events, shared] })
+    expect(within(screen.getByRole("group", { name: "Bruno Lima's agenda" })).getByRole("button", { name: /Meeting s/ })).toBeInTheDocument()
+    expect(within(screen.getByRole("group", { name: "My agenda" })).getByRole("button", { name: /Meeting s/ })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /^Free for everyone/ })).not.toBeInTheDocument()
+  })
+
+  it("an event whose owner and members have no column goes in my column", () => {
+    const other = event("x", "u9", [15, 0], [16, 0], { memberIds: ["u9"] })
+    renderView({ events: [other] })
+    expect(within(screen.getByRole("group", { name: "My agenda" })).getByRole("button", { name: /Meeting x/ })).toBeInTheDocument()
+  })
+
+  it("refreshes now every minute: windows that started drop off", () => {
+    jest.useFakeTimers()
+    try {
+      jest.setSystemTime(new Date(2099, 2, 10, 17, 0))
+      renderView({ events: [] })
+      expect(screen.getByRole("button", { name: /^Free for everyone/ })).toBeInTheDocument()
+      act(() => {
+        jest.setSystemTime(new Date(2099, 2, 10, 17, 40))
+        jest.advanceTimersByTime(60_000)
+      })
+      // 17:45–18:00 is shorter than 30 minutes: no window left.
+      expect(screen.queryByRole("button", { name: /^Free for everyone/ })).not.toBeInTheDocument()
+    } finally {
+      jest.useRealTimers()
+    }
   })
 })

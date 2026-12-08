@@ -83,6 +83,7 @@ const nextWeekEvent = (id: string, title: string): AgendaEvent => ({
   allDay: false,
   location: null,
   ownerId: "u1",
+  memberIds: ["u1"],
   guests: [],
   origin: "team",
   editable: true,
@@ -333,7 +334,7 @@ describe("AgendaView", () => {
       expect(screen.queryByRole("button", { name: "By person" })).not.toBeInTheDocument()
     })
 
-    it("shows the columns (me first), creates with the people preselected, and resets off day view", async () => {
+    it("shows the columns (me first), creates with the people preselected, and gives way to the grid off day view", async () => {
       window.localStorage.setItem("attende.agenda.people.me1", JSON.stringify({ pinned: ["u2"], shown: ["u2"] }))
       await renderView(<AgendaView />)
       await toDay()
@@ -347,9 +348,9 @@ describe("AgendaView", () => {
       const views = screen.getByRole("group", { name: "Calendar view" })
       await userEvent.click(within(views).getByRole("button", { name: "Week" }))
       expect(screen.getByTestId("grid")).toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: "By person" })).not.toBeInTheDocument()
       await toDay()
-      expect(screen.getByTestId("grid")).toBeInTheDocument()
-      expect(screen.getByRole("button", { name: "By person" })).toHaveAttribute("aria-pressed", "false")
+      expect(screen.getByTestId("by-person")).toBeInTheDocument()
     })
   })
 })

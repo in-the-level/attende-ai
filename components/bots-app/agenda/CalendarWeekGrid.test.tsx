@@ -15,6 +15,7 @@ const ev = (over: Partial<AgendaEvent>): AgendaEvent => ({
   allDay: false,
   location: null,
   ownerId: "u1",
+  memberIds: ["u1"],
   guests: [],
   origin: "team",
   cardId: "",

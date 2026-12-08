@@ -100,12 +100,9 @@ export function AgendaView({ initialTab = "calendar" }: { initialTab?: AgendaTab
       .map((m) => ({ ...m, me: false }))
     return [{ id: me.id, name: me.name, email: me.email, image: me.image, me: true }, ...others]
   }, [me, members, people.selection.shown])
-  // The toggle exists in day view with 2+ people shown (not on phones); losing that condition resets it.
+  // The toggle exists in day view with 2+ people shown (not on phones); without that, the normal grid.
   const canByPerson = !narrow && view === "day" && columnPeople.length >= 2
   const [byPersonChoice, setByPersonChoice] = useState(false)
-  useEffect(() => {
-    if (!canByPerson) setByPersonChoice(false)
-  }, [canByPerson])
   const byPerson = canByPerson && byPersonChoice
 
   // Once the members are known, drop saved people who left the workspace so they do not count toward the caps.

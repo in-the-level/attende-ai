@@ -23,6 +23,8 @@ export interface AgendaEvent {
   location: CalendarLocation | null;
   ownerId: string;
   ownerName?: string;
+  /** Everyone whose agenda holds the event: the owner plus JSYNQ `visibleFor` (deduped). */
+  memberIds: string[];
   guests: { name?: string; email?: string }[];
   origin: 'team' | 'booking_page' | 'agent';
   cardId?: string;

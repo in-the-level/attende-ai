@@ -1,7 +1,7 @@
 "use client"
 
 import { X } from "lucide-react"
-import { type CSSProperties, memo, useLayoutEffect, useMemo, useRef } from "react"
+import { type CSSProperties, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { colleagueColor } from "lib/attende/calendar/colleagueColors"
 import { dayHourRange, layoutDayColumn } from "lib/attende/calendar/colleaguesDay"
 import { type BusyInterval, commonFreeWindows } from "lib/attende/calendar/commonFreeSlots"
@@ -47,7 +47,10 @@ export type ColleaguesDayViewProps = {
   date: Date
   /** The columns, in order: me first, then the shown people. */
   people: ColleaguesDayPerson[]
-  /** Everyone's events in the loaded range; each goes in its owner's column. */
+  /**
+   * Everyone's events in the loaded range; each goes in the column of its owner and of every member
+   * (`memberIds`). One with none of them in a column is mine (loaded through my id): my column.
+   */
   events: AgendaEvent[]
   onOpen: (event: AgendaEvent) => void
   /** A free-for-everyone band: a new event there with the other people as members. */
@@ -63,7 +66,18 @@ type Column = ColleaguesDayPerson & {
   busy: BusyInterval[]
 }
 
-const minutesBetween = (from: Date, to: Date) => (to.getTime() - from.getTime()) / 60000
+/** Wall-clock minutes of the day (so a DST day lines up with the hour labels). */
+const wallMinutes = (d: Date) => d.getHours() * 60 + d.getMinutes()
+
+/** The current time, refreshed every minute while mounted. */
+function useMinuteNow(): number {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000)
+    return () => clearInterval(timer)
+  }, [])
+  return now
+}
 
 const browserZone = () => {
   try {
@@ -101,13 +115,20 @@ function ColleaguesDayViewImpl({ date, people, events, onOpen, onCreate, onHideP
   const busyTitle = t("agendaBusy")
   const untitled = t("agendaUntitled")
   const columns: Column[] = useMemo(() => {
-    const byOwner = new Map<string, AgendaEvent[]>()
-    for (const event of events) byOwner.set(event.ownerId, [...(byOwner.get(event.ownerId) ?? []), event])
+    const columnIds = new Set(people.map((p) => p.id))
+    const meId = people.find((p) => p.me)?.id
+    const byPerson = new Map<string, AgendaEvent[]>()
+    const place = (id: string, event: AgendaEvent) => byPerson.set(id, [...(byPerson.get(id) ?? []), event])
+    for (const event of events) {
+      const ids = [...new Set([event.ownerId, ...(event.memberIds ?? [])])].filter((id) => columnIds.has(id))
+      if (ids.length > 0) ids.forEach((id) => place(id, event))
+      else if (meId) place(meId, event)
+    }
     return people.map((person) => {
       const allDay: Block[] = []
       const timed: Column["timed"] = []
       const busy: BusyInterval[] = []
-      for (const input of toCalendarEvents(byOwner.get(person.id) ?? [], { busyTitle })) {
+      for (const input of toCalendarEvents(byPerson.get(person.id) ?? [], { busyTitle })) {
         const event = (input.extendedProps as { event: AgendaEvent }).event
         const start = input.start as Date
         const end = input.end as Date
@@ -126,8 +147,8 @@ function ColleaguesDayViewImpl({ date, people, events, onOpen, onCreate, onHideP
           allDay.push(block)
           continue
         }
-        const startMin = Math.max(0, minutesBetween(midnight, start))
-        const endMin = Math.min(24 * 60, minutesBetween(midnight, end))
+        const startMin = start <= midnight ? 0 : wallMinutes(start)
+        const endMin = end >= nextMidnight ? 24 * 60 : Math.max(startMin, wallMinutes(end))
         timed.push({ ...block, startMin, endMin })
         busy.push({ start, end })
       }
@@ -151,6 +172,7 @@ function ColleaguesDayViewImpl({ date, people, events, onOpen, onCreate, onHideP
 
   // ---- Free for everyone (never before now: today starts from the current time) ------------------
 
+  const nowMs = useMinuteNow()
   const freeWindows = useMemo(() => {
     if (columns.length < 2) return []
     const busyByUser = Object.fromEntries(columns.map((c) => [c.id, c.busy]))
@@ -162,9 +184,9 @@ function ColleaguesDayViewImpl({ date, people, events, onOpen, onCreate, onHideP
       FREE_MIN_MINUTES,
       FREE_FROM,
       FREE_TO,
-      new Date()
+      new Date(nowMs)
     )
-  }, [columns, midnight, zone])
+  }, [columns, midnight, zone, nowMs])
 
   const scheduleWindow = (window: { start: Date; end: Date }) => {
     const end = new Date(Math.min(window.end.getTime(), window.start.getTime() + SCHEDULE_MINUTES * 60000))
@@ -192,7 +214,7 @@ function ColleaguesDayViewImpl({ date, people, events, onOpen, onCreate, onHideP
   const gridTemplateColumns = `${RULER_PX}px repeat(${columns.length}, minmax(${COLUMN_MIN_PX}px, 1fr))`
   const hours = Array.from({ length: toHour - fromHour }, (_, i) => fromHour + i)
   const bodyRow = hasAllDay ? 3 : 2
-  const isPast = nextMidnight.getTime() <= Date.now()
+  const isPast = nextMidnight.getTime() <= nowMs
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-white" data-testid="colleagues-day-view">
@@ -305,8 +327,8 @@ function ColleaguesDayViewImpl({ date, people, events, onOpen, onCreate, onHideP
               part of the band when the columns scroll sideways. */}
           <div className="pointer-events-none relative z-[5]" style={{ gridRow: bodyRow, gridColumn: "2 / -1", height: bodyHeight }}>
             {freeWindows.map((window) => {
-              const top = (minutesBetween(midnight, window.start) - fromHour * 60) * (HOUR_PX / 60)
-              const height = minutesBetween(window.start, window.end) * (HOUR_PX / 60)
+              const top = (wallMinutes(window.start) - fromHour * 60) * (HOUR_PX / 60)
+              const height = (wallMinutes(window.end) - wallMinutes(window.start)) * (HOUR_PX / 60)
               const range = `${formats.time.format(window.start)}–${formats.time.format(window.end)}`
               return (
                 <button

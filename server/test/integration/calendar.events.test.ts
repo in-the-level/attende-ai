@@ -102,6 +102,18 @@ describe('company calendar events', () => {
     expect(typeof e.title).toBe('string');
   });
 
+  it('lists the owner and visibleFor as memberIds, deduped', async () => {
+    meeting({ createdBy: me, visibleFor: [me, ana, ana, caio] });
+    const [e] = (await list()).body.data.events;
+    expect(e.memberIds).toEqual([me, ana, caio]);
+  });
+
+  it('a redacted meeting keeps its owner in memberIds', async () => {
+    meeting({ createdBy: ana, isRedacted: true, title: undefined });
+    const [e] = (await list()).body.data.events;
+    expect(e.memberIds).toEqual([ana]);
+  });
+
   it('maps an all-day meeting', async () => {
     meeting({ startTime: '2026-12-03T00:00:00.000Z', endTime: 'All day' });
     const [e] = (await list()).body.data.events;

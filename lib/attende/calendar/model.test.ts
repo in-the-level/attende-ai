@@ -3,7 +3,7 @@ import { layoutDay } from "./model"
 
 const day = new Date(2026, 11, 9)
 const at = (h: number, m = 0) => new Date(2026, 11, 9, h, m).toISOString()
-const ev = (id: string, start: string, end: string): AgendaEvent => ({ id, title: id, start, end, allDay: false, location: null, ownerId: "u", guests: [], origin: "team", editable: true, busyOnly: false })
+const ev = (id: string, start: string, end: string): AgendaEvent => ({ id, title: id, start, end, allDay: false, location: null, ownerId: "u", memberIds: ["u"], guests: [], origin: "team", editable: true, busyOnly: false })
 
 describe("layoutDay", () => {
   it("gives overlapping events their own columns, per cluster", () => {

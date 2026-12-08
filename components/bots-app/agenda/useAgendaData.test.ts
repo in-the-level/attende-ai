@@ -14,6 +14,7 @@ const ev = (id: string, title = id): AgendaEvent => ({
   allDay: false,
   location: null,
   ownerId: "u1",
+  memberIds: ["u1"],
   guests: [],
   origin: "team",
   editable: true,
