@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { badRequest } from '../../lib/errors';
+import { codedError } from '../../lib/errors';
+import { CALENDAR_ERROR_CODES } from './types';
 
 export type CalendarLocation =
   | { kind: 'in_person'; address: string }
@@ -43,9 +44,11 @@ const locationSchema = z.discriminatedUnion('kind', [
 export const parseLocation = (input: unknown): CalendarLocation => {
   const r = locationSchema.safeParse(input);
   if (!r.success) {
-    throw badRequest('Location is not valid: use an address, JSYNQ video, or an https link up to 500 characters', {
-      code: 'LOCATION_INVALID',
-    });
+    throw codedError(
+      400,
+      CALENDAR_ERROR_CODES.LOCATION_INVALID,
+      'Location is not valid: use an address, JSYNQ video, or an https link up to 500 characters'
+    );
   }
   return r.data;
 };

@@ -32,7 +32,10 @@ describe('calendar location', () => {
       try {
         parseLocation(input);
       } catch (e) {
-        return (e as { details?: { code?: string }; status?: number }).details?.code;
+        const err = e as { reference?: string; status?: number; details?: { code?: string } };
+        expect(err.status).toBe(400);
+        expect(err.details?.code).toBe(err.reference);
+        return err.reference;
       }
       return undefined;
     };

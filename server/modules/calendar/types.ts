@@ -2,6 +2,11 @@ import type { CalendarLocation } from './location';
 
 export type { CalendarLocation };
 
+/** Machine codes for calendar errors (wire: `details.code` and `reference`). Later tasks add the rest. */
+export const CALENDAR_ERROR_CODES = {
+  LOCATION_INVALID: 'LOCATION_INVALID',
+} as const;
+
 export interface AgendaEvent {
   id: string;
   title: string;
