@@ -1,6 +1,6 @@
 "use server"
 
-import type { AgendaEvent, AgendaEventInput, CalendarMember } from "lib/attende/calendar/types"
+import type { AgendaBookingPage, AgendaEvent, AgendaEventInput, BookingPageInput, CalendarMember } from "lib/attende/calendar/types"
 import type { AttendeActionResult } from "lib/attende/result"
 import { apiRequest, attendeGet, attendePatch, attendePost } from "lib/attende/serverApi"
 
@@ -36,4 +36,26 @@ export async function cancelAgendaEventAction(id: string): Promise<AttendeAction
 export async function loadAgendaMembersAction(): Promise<AttendeActionResult<CalendarMember[]>> {
   const res = await attendeGet<{ members: CalendarMember[] }>("/attende/calendar/members")
   return res.success ? { success: true, data: res.data?.members ?? [] } : res
+}
+
+export async function loadBookingPagesAction(): Promise<AttendeActionResult<AgendaBookingPage[]>> {
+  const res = await attendeGet<{ pages: AgendaBookingPage[] }>("/attende/calendar/pages")
+  return res.success ? { success: true, data: res.data?.pages ?? [] } : res
+}
+
+export async function createBookingPageAction(input: BookingPageInput): Promise<AttendeActionResult<AgendaBookingPage>> {
+  const res = await attendePost<{ page: AgendaBookingPage }>("/attende/calendar/pages", input)
+  return res.success ? { success: true, data: res.data.page } : res
+}
+
+export async function updateBookingPageAction(id: string, input: BookingPageInput): Promise<AttendeActionResult<AgendaBookingPage>> {
+  if (!ID_RE.test(id)) return invalid("PAGE_INVALID")
+  const res = await attendePatch<{ page: AgendaBookingPage }>(`/attende/calendar/pages/${id}`, input)
+  return res.success ? { success: true, data: res.data.page } : res
+}
+
+export async function deleteBookingPageAction(id: string): Promise<AttendeActionResult<null>> {
+  if (!ID_RE.test(id)) return invalid("PAGE_INVALID")
+  const res = await apiRequest<null>("attende", "DELETE", `/attende/calendar/pages/${id}`)
+  return res.success ? { success: true, data: null } : res
 }

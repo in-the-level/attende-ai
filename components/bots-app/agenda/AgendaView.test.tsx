@@ -7,6 +7,7 @@ import { AgendaView } from "./AgendaView"
 jest.mock("context/UserLanguageContext", () => ({ useUserLanguage: () => ({ userLanguage: "english" }) }))
 jest.mock("app/utils/showToast", () => ({ showToast: jest.fn() }))
 const mockLoad = jest.fn()
+jest.mock("./BookingPagesList", () => ({ BookingPagesList: () => <div data-testid="pages" /> }))
 jest.mock("actions/attende/calendar", () => ({
   loadAgendaEventsAction: (...a: unknown[]) => mockLoad(...a),
   loadAgendaMembersAction: async () => ({ success: true, data: [] }),

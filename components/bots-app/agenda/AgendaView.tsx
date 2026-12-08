@@ -8,6 +8,7 @@ import type { AgendaEvent, AgendaEventInput, AgendaView as View, CalendarMember 
 import type { AgendaTranslationKey } from "lib/i18n/translations/attende/agenda"
 import { PageLayout } from "../ui/PageLayout"
 import { actionClass } from "../ui/actionStyles"
+import { BookingPagesList } from "./BookingPagesList"
 import { CalendarGrid } from "./CalendarGrid"
 import { EventDialog } from "./EventDialog"
 import { useAgendaT } from "./useAgendaT"
@@ -28,9 +29,12 @@ const useIsNarrow = () => {
 const errorKeyOf = (res: { status: number; reference?: string }): AgendaTranslationKey =>
   res.reference === "EVENT_NOT_EDITABLE" ? "agendaNotEditable" : res.reference === "LOCATION_INVALID" ? "agendaLocationInvalid" : "agendaSaveError"
 
-export function AgendaView() {
+export type AgendaTab = "calendar" | "pages"
+
+export function AgendaView({ initialTab = "calendar" }: { initialTab?: AgendaTab }) {
   const { t, language } = useAgendaT()
   const narrow = useIsNarrow()
+  const [tab, setTab] = useState<AgendaTab>(initialTab)
   const [choice, setChoice] = useState<"week" | "month" | "day">("week")
   const view: View = narrow ? "day" : choice
   const [anchor, setAnchor] = useState(() => new Date())
@@ -91,11 +95,24 @@ export function AgendaView() {
       title={t("agendaTitle")}
       subtitle={t("agendaSubtitle")}
       actions={
-        <button type="button" onClick={() => setDialog({ event: null, start: new Date() })} className={actionClass({ variant: "primary", size: "md" })}>
-          {t("agendaNewEvent")}
-        </button>
+        tab === "calendar" ? (
+          <button type="button" onClick={() => setDialog({ event: null, start: new Date() })} className={actionClass({ variant: "primary", size: "md" })}>
+            {t("agendaNewEvent")}
+          </button>
+        ) : undefined
       }
     >
+      <div role="group" aria-label={t("agendaTabsLabel")} className="mb-4 flex gap-1">
+        <button type="button" aria-pressed={tab === "calendar"} onClick={() => setTab("calendar")} className={chip(tab === "calendar")}>
+          {t("agendaTabCalendar")}
+        </button>
+        <button type="button" aria-pressed={tab === "pages"} onClick={() => setTab("pages")} className={chip(tab === "pages")}>
+          {t("agendaTabPages")}
+        </button>
+      </div>
+      {tab === "pages" ? (
+        <BookingPagesList members={members} />
+      ) : (
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" aria-label={t("agendaPrev")} onClick={() => step(-1)} className={actionClass({ variant: "secondary", size: "sm" })}>
@@ -143,6 +160,7 @@ export function AgendaView() {
           <CalendarGrid events={events} view={view} anchor={anchor} onEventClick={(event) => setDialog({ event })} onSlotClick={(start) => setDialog({ event: null, start })} onDayOpen={(day) => { setAnchor(day); setChoice("day") }} />
         </div>
       </div>
+      )}
       {dialog && <EventDialog open onOpenChange={(open) => !open && setDialog(null)} event={dialog.event} initialStart={dialog.start} members={members} onSave={save} onCancelEvent={cancel} />}
     </PageLayout>
   )

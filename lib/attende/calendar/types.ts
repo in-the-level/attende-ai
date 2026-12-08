@@ -17,4 +17,20 @@ export type AgendaEventInput = {
   memberIds?: string[]
 }
 
+/** Body of POST/PATCH `/api/attende/calendar/pages`. */
+export type BookingPageInput = {
+  title?: string
+  durationMinutes?: number
+  timezone?: string
+  availability?: AgendaBookingPage["availability"]
+  bufferMinutes?: number
+  maxBookingsPerDay?: number | null
+  maxAdvance?: { value: number; unit: "days" }
+  location?: CalendarLocation
+  ownerId?: string
+  memberIds?: string[]
+  crm?: AgendaBookingPage["crm"]
+  isActive?: boolean
+}
+
 export type AgendaView = "week" | "month" | "day"
