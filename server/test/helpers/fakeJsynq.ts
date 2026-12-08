@@ -6,6 +6,7 @@ import multer from 'multer';
 import { WebSocket, WebSocketServer } from 'ws';
 import { ATTENDE_PLANS } from '../../modules/billing/catalog';
 import type { BillingSubscription } from '../../modules/billing/stripeGateway';
+import { FakeCalendar } from './fakeJsynqCalendar';
 import { FakeCrm } from './fakeJsynqCrm';
 import type { FakeStripe } from './fakeStripe';
 import { AUTH_SECRET } from './tokens';
@@ -100,6 +101,8 @@ export class FakeJsynq {
   failUpgradeWithStripe: string | null = null;
   /** CRM boards, cards, contacts and the inbox (funnel and reports). */
   crm = new FakeCrm();
+  /** Meetings, calendar books, booking pages and public bookings (the Agenda). */
+  calendar = new FakeCalendar();
   calls: string[] = [];
   /** Make the next matching call fail: `{ 'POST /api/workspaces': 500 }`. */
   failures: Record<string, number> = {};
@@ -158,6 +161,7 @@ export class FakeJsynq {
     this.projects = [];
     this.sessions = [];
     this.crm.reset();
+    this.calendar.reset();
     this.calls = [];
     this.failures = {};
     this.muteSockets = false;
@@ -269,6 +273,7 @@ export class FakeJsynq {
       return next();
     });
     app.use(express.json());
+    this.calendar.installPublic(app);
     this.publicRoutes(app);
     this.userRoutes(app);
     await new Promise<void>((resolve) => {
@@ -642,6 +647,7 @@ export class FakeJsynq {
       return res.json({ message: 'Document deleted successfully' });
     });
     this.crm.install(r, scoped);
+    this.calendar.install(r, scoped);
     app.use('/api', r);
   }
 }

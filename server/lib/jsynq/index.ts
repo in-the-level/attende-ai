@@ -5,3 +5,5 @@ export { accountsClient, type AccountsClient } from './accountsClient';
 export { serviceToken } from './serviceToken';
 export * from './types';
 export { mapJsynqError, viaJsynq } from './mapError';
+export { publicBookingClient, type PublicBookingClient } from './publicBookingClient';
+export * from './calendarTypes';
