@@ -19,9 +19,14 @@ beforeEach(() => {
 })
 
 describe("nav items", () => {
-  it("lists the nine sections in order, each with its own route and group", () => {
-    expect(NAV_ITEMS.map((i) => i.href)).toEqual(["/start", "/inbox", "/funnel", "/ai-agents", "/lines", "/bots", "/reports", "/team", "/billing"])
-    expect(NAV_GROUPS.map((g) => NAV_ITEMS.filter((i) => i.group === g).length)).toEqual([4, 5])
+  it("nav has agenda after funnel", () => {
+    const ids = NAV_ITEMS.map((i) => i.id)
+    expect(ids[ids.indexOf("funnel") + 1]).toBe("agenda")
+    expect(NAV_ITEMS.find((i) => i.id === "agenda")).toMatchObject({ href: "/agenda", labelKey: "navAgenda", group: "main" })
+  })
+  it("lists the ten sections in order, each with its own route and group", () => {
+    expect(NAV_ITEMS.map((i) => i.href)).toEqual(["/start", "/inbox", "/funnel", "/agenda", "/ai-agents", "/lines", "/bots", "/reports", "/team", "/billing"])
+    expect(NAV_GROUPS.map((g) => NAV_ITEMS.filter((i) => i.group === g).length)).toEqual([5, 5])
   })
   it("treats a section as active for itself and its children only", () => {
     expect(isNavActive("/bots", "/bots")).toBe(true)
@@ -35,7 +40,7 @@ describe("PrimaryNav", () => {
   it("shows every section and marks exactly the current one", () => {
     pathname = "/ai-agents/abc/knowledge"
     render(<PrimaryNav />)
-    expect(screen.getAllByRole("link")).toHaveLength(9)
+    expect(screen.getAllByRole("link")).toHaveLength(10)
     const current = screen.getAllByRole("link").filter((l) => l.getAttribute("aria-current") === "page")
     expect(current).toHaveLength(1)
     expect(current[0]).toHaveTextContent("AI agents")
@@ -51,7 +56,7 @@ describe("PrimaryNav", () => {
   it("translates the labels", () => {
     language = "portuguese"
     render(<PrimaryNav />)
-    for (const label of ["Início", "Conversas", "Funil", "Agentes de IA", "Canais", "Relatórios", "Equipe", "Cobrança"]) {
+    for (const label of ["Início", "Conversas", "Funil", "Agenda", "Agentes de IA", "Canais", "Relatórios", "Equipe", "Cobrança"]) {
       expect(screen.getByRole("link", { name: label })).toBeInTheDocument()
     }
   })
@@ -73,7 +78,7 @@ describe("MobileNav", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Open menu" }))
     const sheet = await screen.findByRole("dialog")
-    expect(within(within(sheet).getByRole("navigation")).getAllByRole("link")).toHaveLength(9)
+    expect(within(within(sheet).getByRole("navigation")).getAllByRole("link")).toHaveLength(10)
     expect(screen.getByRole("link", { name: "Book a demo or training" })).toHaveAttribute("href", "https://app.jsynq.com/book/uUcE1FEPp94")
     expect(screen.getByText("usage")).toBeInTheDocument()
   })

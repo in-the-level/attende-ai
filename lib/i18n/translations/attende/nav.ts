@@ -6,6 +6,7 @@ export const navEntries = {
   navHome: { en: "Home", pt: "Início", es: "Inicio" },
   navInbox: { en: "Conversations", pt: "Conversas", es: "Conversaciones" },
   navFunnel: { en: "Funnel", pt: "Funil", es: "Embudo" },
+  navAgenda: { en: "Agenda", pt: "Agenda", es: "Agenda" },
   navAgents: { en: "AI agents", pt: "Agentes de IA", es: "Agentes de IA" },
   navLines: { en: "Channels", pt: "Canais", es: "Canales" },
   navBots: { en: "Automations", pt: "Automações", es: "Automatizaciones" },

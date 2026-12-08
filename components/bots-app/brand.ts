@@ -20,6 +20,7 @@ export const BOTS_ROUTES = {
   start: "/start",
   inbox: "/inbox",
   funnel: "/funnel",
+  agenda: "/agenda",
   agents: "/ai-agents",
   reports: "/reports",
   team: "/team",

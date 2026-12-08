@@ -21,6 +21,7 @@ import { WorkspaceSwitcher } from "./WorkspaceSwitcher"
 export const EDGE_TO_EDGE_ROUTES: readonly string[] = [
   BOTS_ROUTES.inbox,
   BOTS_ROUTES.funnel,
+  BOTS_ROUTES.agenda,
   BOTS_ROUTES.lines,
   BOTS_ROUTES.reports,
   BOTS_ROUTES.team,
