@@ -27,3 +27,15 @@ export const splitEmails = (text: string): string[] =>
     .split(/[\s,;]+/)
     .map((s) => s.trim())
     .filter(Boolean)
+
+/** Adds `text`'s emails to `emails`, skipping ones already there (case-insensitive). */
+export function addEmails(emails: string[], text: string): string[] {
+  const seen = new Set(emails.map((e) => e.toLowerCase()))
+  const out = [...emails]
+  for (const email of splitEmails(text)) {
+    if (seen.has(email.toLowerCase())) continue
+    seen.add(email.toLowerCase())
+    out.push(email)
+  }
+  return out
+}

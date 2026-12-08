@@ -4,7 +4,7 @@ import { X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAgendaT } from "../useAgendaT"
 import { FieldLabel } from "./fields"
-import { isEmail, splitEmails } from "./time"
+import { addEmails, isEmail } from "./time"
 
 type Props = {
   emails: string[]
@@ -12,18 +12,6 @@ type Props = {
   /** Text typed but not yet turned into a chip; the submit reads it too. */
   draft: string
   onDraftChange: (next: string) => void
-}
-
-/** Adds `text`'s emails to `emails`, skipping ones already there (case-insensitive). */
-export function addEmails(emails: string[], text: string): string[] {
-  const seen = new Set(emails.map((e) => e.toLowerCase()))
-  const out = [...emails]
-  for (const email of splitEmails(text)) {
-    if (seen.has(email.toLowerCase())) continue
-    seen.add(email.toLowerCase())
-    out.push(email)
-  }
-  return out
 }
 
 /** Outside guests by email: typed (Enter, comma, space or leaving the field) or pasted, shown as chips; invalid ones in red. */

@@ -1,5 +1,4 @@
-import { addEmails } from "./GuestEmailsField"
-import { formatTime, QUARTER_HOURS, splitEmails, timeOptions } from "./time"
+import { addEmails, formatTime, QUARTER_HOURS, splitEmails, timeOptions } from "./time"
 
 describe("event time helpers", () => {
   it("lists the day in 15-minute steps", () => {
