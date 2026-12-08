@@ -5,6 +5,7 @@ import { sha256Hex } from '../../lib/crypto';
 import { viaJsynq } from '../../lib/jsynq';
 import { errMessage, log } from '../../lib/logger';
 import { forgetPausedBindings, pauseReasonsOf } from '../billing/enforcement';
+import { BookingPageRegistryModel } from '../calendar/models';
 import { activeSessions } from '../automations/service';
 import { AGENT_CAPABILITIES, AGENT_RATE_LIMIT, AGENT_TOOL_NAMES, agentModelConfig, buildBindingPolicy } from './lib/agentProfile';
 import { runDryRun, type DryRunResult } from './lib/dryRun';
@@ -28,6 +29,8 @@ export type AgentView = {
   form: AttendeeAgentForm;
   lines: Array<{ channel: AttendeeChannel; sessionId: string; bindingId?: string; exists: boolean; connected: boolean; label?: string; active: boolean }>;
   crm?: { projectId: string; columnId: string };
+  /** Booking page the agent schedules through (`null` = scheduling off). */
+  calendar: { bookingPageId: string | null };
   documents: Array<{ documentId: string; name: string; mimeType?: string; sizeBytes?: number; uploadedAt: string }>;
   lastTestPassedAt?: string;
   liveSince?: string;
@@ -328,6 +331,11 @@ export class AgentService {
     const profile = compileAgentProfile(setup.templateKey, form);
     const crm = body.crm === null ? undefined : (body.crm ?? setup.crm);
     const policy = buildBindingPolicy(form, crm);
+    const calendarPageId = body.calendar?.bookingPageId;
+    if (calendarPageId) {
+      const known = await BookingPageRegistryModel.exists({ workspaceId: ctx.workspaceId, bookingPageId: calendarPageId });
+      if (!known) throw codedError(400, CODES.BOOKING_PAGE_UNKNOWN, 'Unknown booking page', { bookingPageId: calendarPageId });
+    }
 
     const statuses = await viaJsynq(() => this.ports.bindingStatus());
     const isLive = setup.lines.some((l) => l.bindingId && statuses.get(l.bindingId) === 'active');
@@ -356,11 +364,20 @@ export class AgentService {
 
     for (const line of lines) if (line.bindingId) await viaJsynq(() => this.ports.updateBindingPolicy(line.bindingId!, policy));
     await this.pushPrompt(setup, profile);
+    if (body.calendar) {
+      await viaJsynq(() =>
+        this.ports.setCalendarAccess(
+          String(setup.agentId),
+          calendarPageId ? { enabled: true, canScheduleMeetings: true, mode: 'bookingPage', bookingPageId: calendarPageId, noSlot: 'human' } : null
+        )
+      );
+    }
 
     const updated = await AgentSetupModel.findOneAndUpdate(
       { _id: setup._id, workspaceId: ctx.workspaceId },
       {
-        $set: { form, lines, compiledPromptHash: promptHash(profile.systemPrompt), ...(crm ? { crm } : {}) },
+        // The page id is stored only now that JSYNQ accepted it.
+        $set: { form, lines, compiledPromptHash: promptHash(profile.systemPrompt), ...(crm ? { crm } : {}), ...(body.calendar ? { calendarBookingPageId: calendarPageId ?? null } : {}) },
         // Any edit invalidates the last passed test.
         $unset: { lastTestPassedAt: 1, ...(crm ? {} : { crm: 1 }) },
       },
@@ -529,6 +546,7 @@ export class AgentService {
       form: setup.form,
       lines,
       ...(setup.crm ? { crm: { projectId: setup.crm.projectId, columnId: setup.crm.columnId } } : {}),
+      calendar: { bookingPageId: setup.calendarBookingPageId ?? null },
       documents: setup.documents.map((d) => ({
         documentId: d.documentId,
         name: d.name,

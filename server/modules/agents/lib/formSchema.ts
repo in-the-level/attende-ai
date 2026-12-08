@@ -326,5 +326,7 @@ export const patchSetupBodySchema = z.object({
   form: z.unknown(),
   lines: fromTemplateBodySchema.shape.lines.optional(),
   crm: fromTemplateBodySchema.shape.crm.nullable().optional(),
+  /** The Attende booking page the agent books through; `null` turns agent scheduling off. Absent = untouched. */
+  calendar: z.object({ bookingPageId: z.string().min(1).max(100).nullable() }).optional(),
 });
 export type PatchSetupBody = z.infer<typeof patchSetupBodySchema>;
