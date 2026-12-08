@@ -30,13 +30,18 @@ export type AddPeoplePopoverProps = {
   added: ReadonlySet<string>
   onPick: (person: CalendarMember) => void
   trigger: ReactNode
+  /**
+   * Render the list inside the trigger's tree instead of a portal. Needed inside a modal dialog: its
+   * scroll lock swallows wheel events on anything portaled outside it, so the list would not scroll.
+   */
+  inline?: boolean
 }
 
 /**
  * "Add people": search the workspace by name or email. Picking someone adds them to my list and shows
  * them on the grid; the popover stays open so several people can be added in a row.
  */
-export function AddPeoplePopover({ people, added, onPick, trigger }: AddPeoplePopoverProps) {
+export function AddPeoplePopover({ people, added, onPick, trigger, inline = false }: AddPeoplePopoverProps) {
   const { t } = useAgendaT()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -51,7 +56,7 @@ export function AddPeoplePopover({ people, added, onPick, trigger }: AddPeoplePo
       }}
     >
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-      <PopoverContent align="start" className="flex w-[300px] flex-col gap-2 p-2">
+      <PopoverContent align="start" removePortal={inline} className="flex w-[300px] flex-col gap-2 p-2">
         <input
           type="search"
           autoFocus

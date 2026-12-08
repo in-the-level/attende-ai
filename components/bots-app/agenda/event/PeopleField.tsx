@@ -15,10 +15,12 @@ type Props = {
   members: CalendarMember[]
   selected: string[]
   onChange: (ids: string[]) => void
+  /** Show the people as chips only: no picker, no remove buttons (an existing event's people). */
+  readOnly?: boolean
 }
 
 /** Team members of the event: chips with avatars, plus a searchable "Add people" picker (pick again to remove). */
-export function PeopleField({ members, selected, onChange }: Props) {
+export function PeopleField({ members, selected, onChange, readOnly = false }: Props) {
   const { t } = useAgendaT()
   const added = useMemo(() => new Set(selected), [selected])
   const byId = useMemo(() => new Map(members.map((m) => [m.id, m])), [members])
@@ -29,31 +31,42 @@ export function PeopleField({ members, selected, onChange }: Props) {
   return (
     <div className="flex flex-col gap-2">
       <FieldLabel>{t("agendaFieldMembers")}</FieldLabel>
-      <AddPeoplePopover
-        people={members}
-        added={added}
-        onPick={(person) => (added.has(person.id) ? remove(person.id) : onChange([...selected, person.id]))}
-        trigger={
-          <button type="button" className={cn(FIELD_BUTTON_CLASS, "h-10 w-full text-neutral-500")}>
-            <UserAdd size={16} aria-hidden />
-            {t("agendaPeopleAdd")}
-          </button>
-        }
-      />
+      {!readOnly && (
+        <AddPeoplePopover
+          inline
+          people={members}
+          added={added}
+          onPick={(person) => (added.has(person.id) ? remove(person.id) : onChange([...selected, person.id]))}
+          trigger={
+            <button type="button" className={cn(FIELD_BUTTON_CLASS, "h-10 w-full text-neutral-500")}>
+              <UserAdd size={16} aria-hidden />
+              {t("agendaPeopleAdd")}
+            </button>
+          }
+        />
+      )}
       {chips.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
           {chips.map((m) => (
-            <li key={m.id} className="flex h-8 max-w-full items-center gap-1.5 rounded-full border border-neutral-50 bg-white pl-1 pr-1 text-body-13 text-neutral-800">
+            <li
+              key={m.id}
+              className={cn(
+                "flex h-8 max-w-full items-center gap-1.5 rounded-full border border-neutral-50 bg-white pl-1 text-body-13 text-neutral-800",
+                readOnly ? "pr-3" : "pr-1"
+              )}
+            >
               <PersonAvatar person={m} />
               <span className="truncate">{m.name || m.email}</span>
-              <button
-                type="button"
-                onClick={() => remove(m.id)}
-                aria-label={t("agendaPeopleRemove", { name: m.name || m.email })}
-                className="flex size-6 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-10 hover:text-neutral-700"
-              >
-                <X size={12} aria-hidden />
-              </button>
+              {!readOnly && (
+                <button
+                  type="button"
+                  onClick={() => remove(m.id)}
+                  aria-label={t("agendaPeopleRemove", { name: m.name || m.email })}
+                  className="flex size-6 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-10 hover:text-neutral-700"
+                >
+                  <X size={12} aria-hidden />
+                </button>
+              )}
             </li>
           ))}
         </ul>

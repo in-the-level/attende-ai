@@ -198,7 +198,7 @@ describe("EventDialog", () => {
     expect(onSave.mock.calls[0][0]).toMatchObject({ guestEmails: ["ana@acme.test", "bea@acme.test"] })
   })
 
-  it("editing preselects the event's people and sends them only when changed", async () => {
+  it("editing shows the event's people read-only and never sends memberIds", async () => {
     const members = [
       { id: "u1", name: "Ana Souza", email: "ana@acme.test", image: null },
       { id: "u2", name: "Bruno Lima", email: "bruno@acme.test", image: null },
@@ -206,17 +206,33 @@ describe("EventDialog", () => {
     ]
     const { onSave } = setup({ members, event: event({ memberIds: ["u1", "u2"] }) })
     await userEvent.click(screen.getByRole("button", { name: "Edit" }))
-    expect(screen.getByRole("button", { name: "Remove Bruno Lima" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Remove Ana Souza" })).not.toBeInTheDocument()
+    expect(screen.getByText("Bruno Lima")).toBeInTheDocument()
+    expect(screen.queryByText("Ana Souza")).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Remove Bruno Lima" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Add people" })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Save" }))
     expect(onSave.mock.calls[0][0]).not.toHaveProperty("memberIds")
+  })
 
-    // The parent's onOpenChange is a mock here, so the form stays open for a second save.
+  it("editing an event with only its owner shows no people field", async () => {
+    const members = [{ id: "u1", name: "Ana Souza", email: "ana@acme.test", image: null }]
+    setup({ members, event: event({ memberIds: ["u1"] }) })
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }))
+    expect(screen.queryByText("Team members")).not.toBeInTheDocument()
+  })
+
+  it("the people list renders inside the dialog so it can scroll", async () => {
+    setup({ members: [{ id: "u2", name: "Bruno Lima", email: "bruno@acme.test", image: null }] })
     await userEvent.click(screen.getByRole("button", { name: "Add people" }))
-    await userEvent.click(screen.getByRole("option", { name: /Carla Dias/ }))
-    await userEvent.keyboard("{Escape}")
+    expect(within(screen.getByRole("dialog", { name: "New event" })).getByRole("listbox")).toBeInTheDocument()
+  })
+
+  it("merges the typed guest with the chips without case duplicates", async () => {
+    const { onSave } = setup()
+    await userEvent.type(screen.getByLabelText("Title"), "Demo")
+    await userEvent.type(screen.getByLabelText("Guests by email"), "ana@acme.test{Enter}ANA@acme.test")
     await userEvent.click(screen.getByRole("button", { name: "Save" }))
-    expect(onSave.mock.calls[1][0]).toMatchObject({ memberIds: ["u2", "u3"] })
+    expect(onSave.mock.calls[0][0]).toMatchObject({ guestEmails: ["ana@acme.test"] })
   })
 
   it("a busy-only event shows Busy and no actions", () => {

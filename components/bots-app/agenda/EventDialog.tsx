@@ -23,7 +23,7 @@ import { actionClass } from "../ui/actionStyles"
 import { FIELD_INPUT_CLASS, FieldLabel } from "./event/fields"
 import { GuestEmailsField } from "./event/GuestEmailsField"
 import { PeopleField } from "./event/PeopleField"
-import { isEmail, splitEmails } from "./event/time"
+import { addEmails, isEmail } from "./event/time"
 import { WhenFields } from "./event/WhenFields"
 import { LocationField } from "./LocationField"
 import { PersonAvatar } from "./panel/PersonAvatar"
@@ -55,9 +55,10 @@ export function EventDialog(props: Props) {
   // Radix unmounts the content on close, so the body resets its own state every time the dialog opens.
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
+      {/* No overflow-hidden: the people list renders inside the dialog (see AddPeoplePopover `inline`) and may reach past its edge. */}
       <DialogContent
         hideCloseButton
-        className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden rounded-lg border-neutral-border bg-white p-0 pt-0 shadow-[0_20px_25px_-5px_rgba(23,22,30,0.10),0_8px_10px_-6px_rgba(23,22,30,0.08)] sm:max-w-[560px]"
+        className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] flex-col gap-0 rounded-lg border-neutral-border bg-white p-0 pt-0 shadow-[0_20px_25px_-5px_rgba(23,22,30,0.10),0_8px_10px_-6px_rgba(23,22,30,0.08)] sm:max-w-[560px]"
       >
         <Body key={event?.id ?? "new"} {...props} />
       </DialogContent>
@@ -110,9 +111,10 @@ function Body({ onOpenChange, event, initialStart, initialEnd, initialAllDay, in
   const [descriptionTouched, setDescriptionTouched] = useState(false)
   const [guests, setGuests] = useState<string[]>([])
   const [guestDraft, setGuestDraft] = useState("")
-  // An edit starts from the people already on the event (the owner is implied); a new event from the picked slot's.
-  const [memberIds, setMemberIds] = useState<string[]>(() => (event ? event.memberIds.filter((id) => id !== event.ownerId) : (initialMemberIds ?? [])))
-  const [membersTouched, setMembersTouched] = useState(false)
+  // A new event starts from the picked slot's people. An edit shows the event's people read-only: `event.memberIds`
+  // (owner + whoever sees it) is not the invitee list, and sending it would overwrite the invitees.
+  const [memberIds, setMemberIds] = useState<string[]>(() => (event ? [] : (initialMemberIds ?? [])))
+  const eventPeople = useMemo(() => (event ? event.memberIds.filter((id) => id !== event.ownerId) : []), [event])
   const [fieldError, setFieldError] = useState<AgendaTranslationKey | null>(null)
 
   useEffect(() => setErrorKey(null), [editing])
@@ -150,13 +152,11 @@ function Body({ onOpenChange, event, initialStart, initialEnd, initialAllDay, in
     if (!title.trim()) return setFieldError("agendaTitleRequired")
     if (!date) return setFieldError("agendaDateRequired")
     if (locationError(location)) return
-    const emails = event === null ? [...guests, ...splitEmails(guestDraft)] : []
+    const emails = event === null ? addEmails(guests, guestDraft) : []
     if (emails.some((m) => !isEmail(m))) return setFieldError("agendaGuestInvalid")
     const start = fromInputs(date, allDay ? "00:00" : startTime)
     const end = fromInputs(endDate, endTime)
     if (!allDay && end.getTime() <= start.getTime()) return setFieldError("agendaEndBeforeStart")
-    // A new event sends its people when it has any; an edit only when they were changed, so an untouched edit keeps them.
-    const sendMembers = event === null ? memberIds.length > 0 : membersTouched
     const input: AgendaEventInput = {
       title: title.trim(),
       start: start.toISOString(),
@@ -165,7 +165,7 @@ function Body({ onOpenChange, event, initialStart, initialEnd, initialAllDay, in
       ...((event === null || descriptionTouched) && description.trim() ? { description: description.trim() } : {}),
       ...(location ? { location } : {}),
       ...(emails.length ? { guestEmails: emails } : {}),
-      ...(sendMembers ? { memberIds } : {}),
+      ...(event === null && memberIds.length ? { memberIds } : {}),
     }
     setBusy(true)
     const error = await onSave(input, event?.id)
@@ -328,16 +328,9 @@ function Body({ onOpenChange, event, initialStart, initialEnd, initialAllDay, in
             onEndTimeChange={setEndTime}
             onAllDayChange={setAllDay}
           />
-          {members.length > 0 && (
-            <PeopleField
-              members={event ? members.filter((m) => m.id !== event.ownerId) : members}
-              selected={memberIds}
-              onChange={(ids) => {
-                setMemberIds(ids)
-                setMembersTouched(true)
-              }}
-            />
-          )}
+          {event === null
+            ? members.length > 0 && <PeopleField members={members} selected={memberIds} onChange={setMemberIds} />
+            : eventPeople.some((id) => byId.has(id)) && <PeopleField readOnly members={members} selected={eventPeople} onChange={() => {}} />}
           {event === null && <GuestEmailsField emails={guests} onEmailsChange={setGuests} draft={guestDraft} onDraftChange={setGuestDraft} />}
           <LocationField value={location} onChange={setLocation} t={t} allowVideo={allowVideo} showError={submitted} />
           <div className="flex flex-col gap-2">
