@@ -1,7 +1,8 @@
 import 'server-only';
 import { env } from '../../config/env';
 import { codedError } from '../../lib/errors';
-import type { UserClient } from '../../lib/jsynq';
+import { errMessage, log } from '../../lib/logger';
+import { JsynqError, type UserClient } from '../../lib/jsynq';
 import type { JsynqBookingPage } from '../../lib/jsynq/calendarTypes';
 import { pageLocationFromJsynq, pageLocationToJsynq, type CalendarLocation } from './location';
 import { BookingPageRegistryModel } from './models';
@@ -84,8 +85,18 @@ export class PagesService {
       ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
     };
     const created = await this.o.client.createBookingPage(body);
-    const row = await BookingPageRegistryModel.create({ token: String(created.token), bookingPageId: String(created._id), workspaceId: this.o.workspaceId, createdBy: this.o.userId });
-    return pageFromJsynq(created, row);
+    try {
+      const row = await BookingPageRegistryModel.create({ token: String(created.token), bookingPageId: String(created._id), workspaceId: this.o.workspaceId, createdBy: this.o.userId });
+      return pageFromJsynq(created, row);
+    } catch (error) {
+      // Without a registry row the page would be live in JSYNQ but invisible here, and a retry would make a second one.
+      try {
+        await this.o.client.deleteBookingPage(String(created._id));
+      } catch (cleanup) {
+        log.error('calendar.page_orphan_cleanup_failed', { workspaceId: this.o.workspaceId, bookingPageId: String(created._id), error: errMessage(cleanup) });
+      }
+      throw error;
+    }
   }
 
   async get(id: string): Promise<AgendaBookingPage> {
@@ -110,7 +121,12 @@ export class PagesService {
 
   async remove(id: string): Promise<void> {
     if (!(await this.registryOf(id))) throw notFound();
-    await this.o.client.deleteBookingPage(id);
+    try {
+      await this.o.client.deleteBookingPage(id);
+    } catch (error) {
+      // Already gone in JSYNQ: still drop the registry row.
+      if (!(error instanceof JsynqError && error.status === 404)) throw error;
+    }
     await BookingPageRegistryModel.deleteOne({ workspaceId: this.o.workspaceId, bookingPageId: id });
   }
 }

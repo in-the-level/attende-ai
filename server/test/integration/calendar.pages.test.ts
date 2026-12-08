@@ -91,11 +91,28 @@ describe('booking pages API', () => {
     expect(res.body.data.pages.map((p: { title: string }) => p.title)).toEqual(['Mine']);
   });
 
+  it('create removes the JSYNQ page when the registry insert fails', async () => {
+    const spy = jest.spyOn(BookingPageRegistryModel, 'create').mockRejectedValueOnce(new Error('db down') as never);
+    const res = await create();
+    spy.mockRestore();
+    expect(res.status).toBe(500);
+    expect(jsynq.calendar.pages).toHaveLength(0);
+  });
+
+  it('delete still drops the registry row when JSYNQ says 404', async () => {
+    await BookingPageRegistryModel.create({ token: 'gone', bookingPageId: 'e'.repeat(24), workspaceId, createdBy: me });
+    const res = await auth(request(app).delete(`/api/attende/calendar/pages/${'e'.repeat(24)}`));
+    expect(res.status).toBe(204);
+    expect(await BookingPageRegistryModel.countDocuments()).toBe(0);
+  });
+
   it("patch on another workspace's page returns 404 PAGE_NOT_FOUND", async () => {
+    jsynq.calls = [];
     await BookingPageRegistryModel.create({ token: 't1', bookingPageId: 'e'.repeat(24), workspaceId: 'f'.repeat(24), createdBy: ana });
     const res = await auth(request(app).patch(`/api/attende/calendar/pages/${'e'.repeat(24)}`)).send({ title: 'x' });
     expect(res.status).toBe(404);
     expect(JSON.stringify(res.body)).toContain('PAGE_NOT_FOUND');
+    expect(jsynq.calls.some((c) => c.includes('/api/booking-pages'))).toBe(false);
   });
 
   it('patch sends a partial update', async () => {
