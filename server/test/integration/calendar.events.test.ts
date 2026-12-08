@@ -1,0 +1,159 @@
+import request from 'supertest';
+import { resetEnvCache } from '../../config/env';
+import { clearMembershipCache } from '../../middleware/auth';
+import { EntitlementModel } from '../../modules/billing/models';
+import { BookingRecordModel, TeamSharingModel } from '../../modules/calendar/models';
+import { createApp } from '../helpers/app';
+import { testDeps } from '../helpers/deps';
+import { FakeJsynq } from '../helpers/fakeJsynq';
+import { clearMongo, startMongo, stopMongo } from '../helpers/mongo';
+import { userToken } from '../helpers/tokens';
+
+describe('company calendar events', () => {
+  let jsynq: FakeJsynq;
+  const app = createApp(testDeps(), null);
+  const me = 'a'.repeat(24);
+  const ana = 'b'.repeat(24);
+  const caio = 'c'.repeat(24);
+  let workspaceId: string;
+  let token: string;
+  const FROM = '2026-12-01T00:00:00.000Z';
+  const TO = '2026-12-31T00:00:00.000Z';
+
+  beforeAll(async () => {
+    await startMongo();
+    jsynq = await new FakeJsynq().start();
+    process.env.JSYNQ_API_URL = jsynq.url;
+    resetEnvCache();
+  });
+  afterAll(async () => {
+    await jsynq.stop();
+    await stopMongo();
+  });
+  beforeEach(async () => {
+    await clearMongo();
+    jsynq.reset();
+    clearMembershipCache();
+    jsynq.addUser('me@x.com', { id: me });
+    jsynq.addUser('ana@x.com', { id: ana });
+    jsynq.addUser('caio@x.com', { id: caio });
+    workspaceId = jsynq.addWorkspace(me);
+    jsynq.workspaces.get(workspaceId)!.members.push(ana, caio);
+    jsynq.crm.users.push(
+      { id: me, name: 'Me', email: 'me@x.com', image: null },
+      { id: ana, name: 'Ana', email: 'ana@x.com', image: null },
+      { id: caio, name: 'Caio', email: 'caio@x.com', image: null }
+    );
+    token = userToken({ id: me, workspaceId });
+    await EntitlementModel.create({ workspaceId, tier: 'attende_growth', status: 'active', limits: { lines: 3, agents: 3, aiRepliesPerMonth: 5000, seats: 5, docs: 100 } });
+  });
+
+  const get = (path: string) => request(app).get(path).set('Authorization', `Bearer ${token}`);
+  const list = () => get(`/api/attende/calendar/events?from=${FROM}&to=${TO}`);
+  const meeting = (over: Record<string, unknown> = {}) => {
+    const m = { _id: String(jsynq.calendar.meetings.length + 1).padStart(24, '0'), workspaceId, createdBy: me, title: 'Sync', startTime: '2026-12-02T10:00:00.000Z', endTime: '2026-12-02T10:30:00.000Z', ...over };
+    jsynq.calendar.meetings.push(m as never);
+    return m;
+  };
+  const book = (owner: string, level: 'none' | 'busy' | 'details') => {
+    jsynq.calendar.books.push({ id: owner.slice(0, 23) + 'f', workspaceId, owner, name: null, color: '#fff', isDefault: true, defaultAccessLevel: level });
+  };
+
+  it("lists colleagues' events with collaboratorIds", async () => {
+    meeting({ createdBy: ana, title: 'Ana 1:1' });
+    const res = await list();
+    expect(res.status).toBe(200);
+    expect(res.body.data.events.map((e: { title: string }) => e.title)).toEqual(['Ana 1:1']);
+    const q = jsynq.calendar.meetingQueries.at(-1)!;
+    expect(String(q.collaboratorIds).split(',').sort()).toEqual([me, ana, caio].sort());
+  });
+
+  it('sets default sharing to details once, only when none', async () => {
+    book(me, 'none');
+    book(ana, 'busy');
+    await list();
+    const level = (o: string) => jsynq.calendar.books.find((b) => b.owner === o)!.defaultAccessLevel;
+    expect(level(me)).toBe('details');
+    expect(level(ana)).toBe('busy');
+    expect(await TeamSharingModel.countDocuments({ workspaceId })).toBe(3);
+    const patches = () => jsynq.calls.filter((c) => c.startsWith('PATCH /api/meetings/calendar-books'));
+    const before = patches().length;
+    expect(before).toBe(2); // me (none) and caio (created as none by the fake)
+    await list();
+    expect(patches()).toHaveLength(before);
+  });
+
+  it('sharing failure for one member does not fail the list', async () => {
+    jsynq.workspaces.get(workspaceId)!.members = [me, caio];
+    meeting({ title: 'Mine' });
+    const res = await list();
+    expect(res.status).toBe(200);
+    expect(res.body.data.events).toHaveLength(1);
+    expect(await TeamSharingModel.countDocuments({ workspaceId, userId: ana })).toBe(0);
+  });
+
+  it('maps a redacted meeting', async () => {
+    meeting({ createdBy: ana, isRedacted: true, title: undefined });
+    const [e] = (await list()).body.data.events;
+    expect(e).toMatchObject({ busyOnly: true, editable: false, ownerId: ana });
+    expect(typeof e.title).toBe('string');
+  });
+
+  it('maps an all-day meeting', async () => {
+    meeting({ startTime: '2026-12-03T00:00:00.000Z', endTime: 'All day' });
+    const [e] = (await list()).body.data.events;
+    expect(e).toMatchObject({ allDay: true, editable: true });
+  });
+
+  it('origin from booking record and agentThreadId', async () => {
+    const a = meeting({ title: 'a' });
+    meeting({ title: 'b', agentThreadId: 'thread1' });
+    meeting({ title: 'c' });
+    await BookingRecordModel.create({ meetingId: a._id, bookingPageId: 'p1', workspaceId, at: new Date() });
+    const events = (await list()).body.data.events as Array<{ title: string; origin: string }>;
+    expect(Object.fromEntries(events.map((e) => [e.title, e.origin]))).toEqual({ a: 'booking_page', b: 'agent', c: 'team' });
+  });
+
+  it('creates an in-person event with createVideoRoom false', async () => {
+    const res = await request(app).post('/api/attende/calendar/events').set('Authorization', `Bearer ${token}`).send({
+      title: 'Visit', start: '2026-12-04T14:00:00.000Z', end: '2026-12-04T15:00:00.000Z', location: { kind: 'in_person', address: 'Rua A, 1' }, guestEmails: ['g@x.com'], memberIds: [ana],
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.data.event).toMatchObject({ title: 'Visit', location: { kind: 'in_person', address: 'Rua A, 1' }, editable: true });
+    const stored = jsynq.calendar.meetings[0]!;
+    expect(stored).toMatchObject({ location: 'Rua A, 1', createVideoRoom: false, invitees: [ana], outsideInvitees: ['g@x.com'] });
+    expect(stored.room).toBeUndefined();
+  });
+
+  it('PATCH/DELETE by non-creator → 403 EVENT_NOT_EDITABLE', async () => {
+    const m = meeting({ createdBy: ana });
+    const patch = await request(app).patch(`/api/attende/calendar/events/${m._id}`).set('Authorization', `Bearer ${token}`).send({ title: 'x' });
+    expect(patch.status).toBe(403);
+    expect(patch.body.reference).toBe('EVENT_NOT_EDITABLE');
+    const del = await request(app).delete(`/api/attende/calendar/events/${m._id}`).set('Authorization', `Bearer ${token}`);
+    expect(del.status).toBe(403);
+    expect(del.body.reference).toBe('EVENT_NOT_EDITABLE');
+  });
+
+  it('PATCH and DELETE by the creator', async () => {
+    const m = meeting({});
+    const patch = await request(app).patch(`/api/attende/calendar/events/${m._id}`).set('Authorization', `Bearer ${token}`).send({ title: 'Renamed' });
+    expect(patch.status).toBe(200);
+    expect(patch.body.data.event.title).toBe('Renamed');
+    const del = await request(app).delete(`/api/attende/calendar/events/${m._id}`).set('Authorization', `Bearer ${token}`);
+    expect(del.status).toBe(204);
+    expect(jsynq.calendar.meetings).toHaveLength(0);
+  });
+
+  it('range over 62 days → 400 RANGE_INVALID', async () => {
+    const res = await get('/api/attende/calendar/events?from=2026-01-01T00:00:00.000Z&to=2026-04-01T00:00:00.000Z');
+    expect(res.status).toBe(400);
+    expect(res.body.reference).toBe('RANGE_INVALID');
+    expect((await get('/api/attende/calendar/events?from=nope&to=2026-04-01T00:00:00.000Z')).body.reference).toBe('RANGE_INVALID');
+  });
+
+  it('lists the workspace members', async () => {
+    const res = await get('/api/attende/calendar/members');
+    expect(res.body.data.members.map((m: { id: string }) => m.id)).toEqual([me, ana, caio]);
+  });
+});

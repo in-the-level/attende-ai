@@ -5,6 +5,7 @@ import type { RouteHandler } from './lib/http';
 import * as agents from './modules/agents/handlers';
 import * as automations from './modules/automations/handlers';
 import * as billing from './modules/billing/handlers';
+import * as calendar from './modules/calendar/handlers';
 import * as limits from './modules/billing/limitsHandlers';
 import * as funnel from './modules/funnel/handlers';
 import * as reports from './modules/reports/handlers';
@@ -56,6 +57,12 @@ export const ATTENDE_ROUTES: AttendeRoute[] = [
   { method: 'GET', path: '/api/attende/funnel/export.csv', handler: funnel.getFunnelExport },
   { method: 'PATCH', path: '/api/attende/funnel/:cardId/stage', handler: funnel.patchFunnelStage },
   { method: 'GET', path: '/api/attende/funnel/:cardId/conversation', handler: funnel.getFunnelConversation },
+
+  { method: 'GET', path: '/api/attende/calendar/events', handler: calendar.getEvents },
+  { method: 'POST', path: '/api/attende/calendar/events', handler: calendar.postEvent },
+  { method: 'GET', path: '/api/attende/calendar/members', handler: calendar.getMembers },
+  { method: 'PATCH', path: '/api/attende/calendar/events/:eventId', handler: calendar.patchEvent },
+  { method: 'DELETE', path: '/api/attende/calendar/events/:eventId', handler: calendar.deleteEvent },
 
   { method: 'GET', path: '/api/attende/reports/overview', handler: reports.getReportsOverview },
   { method: 'GET', path: '/api/attende/reports/agents', handler: reports.getReportsAgents },
