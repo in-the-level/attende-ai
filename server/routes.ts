@@ -63,6 +63,11 @@ export const ATTENDE_ROUTES: AttendeRoute[] = [
   { method: 'GET', path: '/api/attende/calendar/members', handler: calendar.getMembers },
   { method: 'PATCH', path: '/api/attende/calendar/events/:eventId', handler: calendar.patchEvent },
   { method: 'DELETE', path: '/api/attende/calendar/events/:eventId', handler: calendar.deleteEvent },
+  { method: 'GET', path: '/api/attende/calendar/pages', handler: calendar.getPages },
+  { method: 'POST', path: '/api/attende/calendar/pages', handler: calendar.postPage },
+  { method: 'GET', path: '/api/attende/calendar/pages/:pageId', handler: calendar.getPage },
+  { method: 'PATCH', path: '/api/attende/calendar/pages/:pageId', handler: calendar.patchPage },
+  { method: 'DELETE', path: '/api/attende/calendar/pages/:pageId', handler: calendar.deletePage },
 
   { method: 'GET', path: '/api/attende/reports/overview', handler: reports.getReportsOverview },
   { method: 'GET', path: '/api/attende/reports/agents', handler: reports.getReportsAgents },
