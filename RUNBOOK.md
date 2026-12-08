@@ -234,6 +234,16 @@ From [`docs/jsynq-apis-used.md`](docs/jsynq-apis-used.md#operator-steps-jsynq-si
 
 New signups need no operator step: their channels unlock with the trial.
 
+### Agenda (calendar, booking pages, agent booking)
+
+- **No new environment variables.**
+- **Meet must stay on in the 3 Attende plans** (JSYNQ plan features): the Agenda creates meetings and JSYNQ video
+  rooms through JSYNQ's Meet.
+- **JSYNQ routes needed:** `/api/meetings`, `/api/meetings/calendar-books`, `/api/booking-pages`,
+  `/api/public/booking-pages/*` and `PATCH /api/agents/:id {calendarAccess}`. They are currently on JSYNQ `staging`
+  only; they must reach JSYNQ production before the Agenda works there. Full list and rate limits:
+  [`docs/jsynq-apis-used.md`](docs/jsynq-apis-used.md#agenda-agenda-agendartoken-agent-booking).
+
 ## 6. Smoke checklist after a deploy
 
 Use a test e-mail on staging (JSYNQ staging and its Stripe test account, with test keys); on production, a real card

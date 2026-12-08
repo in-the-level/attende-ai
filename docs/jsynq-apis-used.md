@@ -287,6 +287,32 @@ Known limits:
 - Conversations older than the 90-day backfill are not read; a conversation with more than 2,000 new messages in one
   run keeps the newest 2,000 (`truncated`).
 
+### Agenda (`/agenda`, `/agendar/[token]`, agent booking)
+
+Added 2026-12 with the team calendar. All routes exist on JSYNQ `origin/staging`; nothing in JSYNQ changes. The
+Attende keeps no copy of events and never writes to the JSYNQ database.
+
+| Use | JSYNQ endpoint | Credential |
+| --- | --- | --- |
+| List, create events | `GET /api/meetings`, `POST /api/meetings` | user JWT |
+| Read, edit, cancel one event | `GET/PUT/DELETE /api/meetings/:meetingId` | user JWT |
+| Members' calendar books (company calendar) | `GET /api/meetings/calendar-books` | user JWT |
+| Share a member's book once (`defaultAccessLevel: 'details'`, only when it is `'none'`) | `PATCH /api/meetings/calendar-books/:bookId` `{defaultAccessLevel}` | user JWT |
+| Booking pages | `GET /api/booking-pages`, `POST /api/booking-pages`, `GET/PUT/DELETE /api/booking-pages/:id` | user JWT |
+| Public page data | `GET /api/public/booking-pages/:token` | none |
+| Public free slots | `GET /api/public/booking-pages/:token/slots` | none |
+| Public booking | `POST /api/public/booking-pages/:token/book` | none |
+| Agent scheduling on/off | `PATCH /api/agents/:id` `{calendarAccess}` (`null` = off) | user JWT |
+
+Limits and retries:
+
+- Public booking reads (`/:token`, `/:token/slots`) are **not retried on 429**.
+- JSYNQ caps **all public bookings at 8 per minute in total**, because every Attende call comes from one server IP
+  set, and public reads at **90 per minute per IP**.
+- The Attende limits each visitor IP to **5 bookings per minute** and **60 reads per minute**. A JSYNQ 429 on a
+  booking becomes 429 `BOOKING_BUSY`.
+- Meetings and the public page run server side only; the visitor's browser never calls JSYNQ.
+
 ### Removed (partner-only)
 
 `partnerClient` (`/api/partner/v1/*`: users, login-token, workspaces + `crm_project` seed, delete workspace, `PUT/GET
