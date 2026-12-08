@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import type { PublicBookingPage } from "./PublicBookingView"
 import { PublicBookingView } from "./PublicBookingView"
-import { monthRange } from "./publicBookingApi"
+import { monthRange, zoneLabelAt } from "./publicBookingApi"
 
 const page: PublicBookingPage = {
   title: "Intro call",
@@ -127,6 +127,9 @@ describe("PublicBookingView", () => {
     expect(await screen.findByRole("button", { name: "13:00" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "12:00" })).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Next" })).toBeDisabled()
+    // The times panel still belongs to the picked day.
+    expect(screen.getByRole("button", { name: dayLabel("en-US") })).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByRole("heading", { name: dayLabel("en-US") })).toBeInTheDocument()
     expect(screen.queryByText("raw server text")).not.toBeInTheDocument()
   })
 
@@ -180,8 +183,36 @@ describe("PublicBookingView", () => {
     expect(screen.queryByRole("button", { name: "12:00" })).not.toBeInTheDocument()
     fireEvent.click(dayButton)
     expect(await screen.findByRole("button", { name: "12:00" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: dayLabel("en-US") })).toHaveFocus()
     fireEvent.click(screen.getByRole("button", { name: "Back" }))
-    expect(await screen.findByRole("button", { name: dayLabel("en-US") })).toBeInTheDocument()
+    const again = await screen.findByRole("button", { name: dayLabel("en-US") })
+    await waitFor(() => expect(again).toHaveFocus())
+  })
+
+  it("after 3 empty months comes back to the current month with the no-times message", async () => {
+    slotResponses = [() => json(200, slotsBody([]))]
+    render(<PublicBookingView token="tok" page={page} language="english" />)
+    expect(await screen.findByText("No times available right now.")).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole("button", { name: "Previous month" })).toBeDisabled())
+    // Current month, 3 months ahead, then the current month again.
+    expect(slotCalls()).toHaveLength(5)
+    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled()
+  })
+
+  it("changing month clears the picked day and time", async () => {
+    render(<PublicBookingView token="tok" page={page} language="english" />)
+    fireEvent.click(await screen.findByRole("button", { name: "12:00" }))
+    expect(screen.getByRole("button", { name: "Next" })).toBeEnabled()
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }))
+    expect(await screen.findByText("Pick a date on the calendar")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "12:00" })).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled()
+  })
+
+  it("labels the zone with the offset of the meeting date, not today", () => {
+    expect(zoneLabelAt("America/New_York", { start: "2030-07-10T15:00:00.000Z", end: "2030-07-10T15:30:00.000Z" })).toBe("New York (GMT-4)")
+    expect(zoneLabelAt("America/New_York", { start: "2030-01-10T15:00:00.000Z", end: "2030-01-10T15:30:00.000Z" })).toBe("New York (GMT-5)")
+    expect(zoneLabelAt("America/New_York", new Date(2030, 6, 10))).toBe("New York (GMT-4)")
   })
 
   it("renders a link location as a link and in person as text", async () => {

@@ -1,7 +1,7 @@
 "use client"
 
 import { format } from "date-fns"
-import { useMemo } from "react"
+import { type RefObject, useMemo } from "react"
 import { cn } from "@/lib/utils"
 import type { ShellLanguage } from "lib/i18n/translations/attende/shellTranslator"
 import { INTL_LOCALES, type PublicSlot, type PublicT, zoneDayKey } from "./publicBookingApi"
@@ -14,9 +14,11 @@ type Props = {
   visitorTimeZone: string
   language: ShellLanguage
   t: PublicT
+  /** The day heading, focused when the phone layout swaps to the times. */
+  headingRef?: RefObject<HTMLHeadingElement>
 }
 
-export function BookingSlotList({ selectedDate, slots, selectedSlot, onSelectSlot, visitorTimeZone, language, t }: Props) {
+export function BookingSlotList({ selectedDate, slots, selectedSlot, onSelectSlot, visitorTimeZone, language, t, headingRef }: Props) {
   const locale = INTL_LOCALES[language]
   const timeFmt = useMemo(() => new Intl.DateTimeFormat(locale, { timeZone: visitorTimeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), [locale, visitorTimeZone])
   // `selectedDate` is a local Date standing for a calendar day: format it without a zone.
@@ -34,7 +36,9 @@ export function BookingSlotList({ selectedDate, slots, selectedSlot, onSelectSlo
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
-      <p className="shrink-0 text-body-14 font-semibold capitalize text-neutral-900">{dayHeaderFmt.format(selectedDate)}</p>
+      <h2 ref={headingRef} tabIndex={-1} className="shrink-0 text-body-14 font-semibold capitalize text-neutral-900 outline-none">
+        {dayHeaderFmt.format(selectedDate)}
+      </h2>
       {daySlots.length === 0 ? (
         <p className="text-body-14 text-neutral-300">{t("pbNoSlots")}</p>
       ) : (

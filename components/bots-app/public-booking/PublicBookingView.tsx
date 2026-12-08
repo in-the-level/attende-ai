@@ -2,7 +2,6 @@
 
 import { addMonths, format, startOfMonth } from "date-fns"
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
-import { timeZoneShortLabel } from "lib/attende/calendar/timeZoneLabels"
 import { publicBookingEntries, type PublicBookingKey } from "lib/i18n/translations/attende/publicBooking"
 import { translateShellEntry, type ShellEntry, type ShellLanguage } from "lib/i18n/translations/attende/shellTranslator"
 import { BookingConfirmation } from "./BookingConfirmation"
@@ -20,6 +19,7 @@ import {
   type PublicSlot,
   type PublicT,
   zoneDayKey,
+  zoneLabelAt,
 } from "./publicBookingApi"
 
 export type { PublicBookingPage } from "./publicBookingApi"
@@ -29,8 +29,8 @@ type Step = "pick" | "form" | "done"
 
 const ENTRIES: Record<string, ShellEntry> = publicBookingEntries
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-/** A page with no bookable day keeps paging forward at most this many months. */
-const MAX_AUTO_ADVANCE_MONTHS = 12
+/** With nothing bookable this month, the first visit pages forward at most this many months, then comes back. */
+const MAX_AUTO_ADVANCE_MONTHS = 3
 
 const MOBILE_QUERY = "(max-width: 767px)"
 const subscribeMobile = (onChange: () => void) => {
@@ -65,7 +65,6 @@ export function PublicBookingView({ token, page, language }: Props) {
 
 function BookingFlow({ token, page, language, timeZone }: Props & { timeZone: string }) {
   const t: PublicT = useCallback((key, replacements) => translateShellEntry(ENTRIES, language, key, replacements), [language])
-  const timeZoneLabel = useMemo(() => timeZoneShortLabel(timeZone), [timeZone])
   const [todayKey] = useState(() => zoneDayKey(new Date(), timeZone))
   const isMobile = useIsMobile()
 
@@ -83,6 +82,10 @@ function BookingFlow({ token, page, language, timeZone }: Props & { timeZone: st
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<PublicBookingKey | null>(null)
   const [confirmed, setConfirmed] = useState<{ slot: PublicSlot; email: string } | null>(null)
+  /** Nothing bookable in the months the first visit looked at. */
+  const [noSlotsAhead, setNoSlotsAhead] = useState(false)
+  const currentMonth = useMemo(() => startOfMonth(dateOfKey(todayKey)), [todayKey])
+  const pickLabel = useMemo(() => zoneLabelAt(timeZone, selectedSlot ?? selectedDate), [timeZone, selectedSlot, selectedDate])
 
   const latestRequest = useRef(0)
   const hasAutoSelectedDate = useRef(false)
@@ -138,8 +141,11 @@ function BookingFlow({ token, page, language, timeZone }: Props & { timeZone: st
       setVisibleMonth((prev) => addMonths(prev, 1))
     } else {
       hasAutoSelectedDate.current = true
+      setNoSlotsAhead(true)
+      setIsLoadingSlots(true)
+      setVisibleMonth(currentMonth)
     }
-  }, [slots, isLoadingSlots, slotsReady, slotsLoadError, unavailable, selectedDate, timeZone, todayKey])
+  }, [slots, isLoadingSlots, slotsReady, slotsLoadError, unavailable, selectedDate, timeZone, todayKey, currentMonth])
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -194,7 +200,7 @@ function BookingFlow({ token, page, language, timeZone }: Props & { timeZone: st
             page={page}
             slot={confirmed.slot}
             visitorTimeZone={timeZone}
-            visitorTimeZoneLabel={timeZoneLabel}
+            visitorTimeZoneLabel={zoneLabelAt(timeZone, confirmed.slot)}
             visitorEmail={confirmed.email}
             language={language}
             t={t}
@@ -206,7 +212,7 @@ function BookingFlow({ token, page, language, timeZone }: Props & { timeZone: st
             page={page}
             slot={selectedSlot}
             visitorTimeZone={timeZone}
-            visitorTimeZoneLabel={timeZoneLabel}
+            visitorTimeZoneLabel={zoneLabelAt(timeZone, selectedSlot)}
             values={form}
             onChange={setForm}
             saving={saving}
@@ -226,6 +232,9 @@ function BookingFlow({ token, page, language, timeZone }: Props & { timeZone: st
           visibleMonth={visibleMonth}
           onVisibleMonthChange={(month) => {
             hasAutoSelectedDate.current = true
+            setNoSlotsAhead(false)
+            setSelectedDate(null)
+            setSelectedSlot(null)
             setVisibleMonth(month)
           }}
           slots={slots}
@@ -251,8 +260,9 @@ function BookingFlow({ token, page, language, timeZone }: Props & { timeZone: st
             setError(null)
           }}
           visitorTimeZone={timeZone}
-          visitorTimeZoneLabel={timeZoneLabel}
+          visitorTimeZoneLabel={pickLabel}
           todayKey={todayKey}
+          noSlotsAhead={noSlotsAhead}
           notice={notice}
           onNext={() => {
             setError(null)

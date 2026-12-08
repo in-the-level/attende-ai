@@ -1,3 +1,4 @@
+import { timeZoneShortLabel } from "lib/attende/calendar/timeZoneLabels"
 import type { CalendarLocation } from "lib/attende/calendar/types"
 import type { PublicBookingKey } from "lib/i18n/translations/attende/publicBooking"
 import type { ShellLanguage } from "lib/i18n/translations/attende/shellTranslator"
@@ -76,4 +77,17 @@ export function monthRange(month: Date, now: Date = new Date()): { from: Date; t
   const start = Date.UTC(month.getFullYear(), month.getMonth(), 1) - pad
   const end = Date.UTC(month.getFullYear(), month.getMonth() + 1, 1) + pad
   return { from: new Date(Math.max(start, now.getTime())), to: new Date(end) }
+}
+
+/**
+ * "Sao Paulo (GMT-3)" with the offset in force at the slot (or, for a picked day, its midday), not today: a booking
+ * across a DST change shows the offset of the meeting itself.
+ */
+export function zoneLabelAt(timeZone: string, at: PublicSlot | Date | null): string {
+  if (!at) return timeZoneShortLabel(timeZone)
+  if (at instanceof Date) {
+    const key = `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}-${String(at.getDate()).padStart(2, "0")}`
+    return timeZoneShortLabel(timeZone, new Date(`${key}T12:00:00.000Z`))
+  }
+  return timeZoneShortLabel(timeZone, new Date(at.start))
 }

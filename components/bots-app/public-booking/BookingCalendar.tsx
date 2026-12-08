@@ -3,7 +3,7 @@
 import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, startOfMonth, startOfWeek } from "date-fns"
 import { enUS, es, ptBR } from "date-fns/locale"
 import { ArrowLeft2, ArrowRight2 } from "iconsax-react"
-import { useMemo } from "react"
+import { type RefObject, useMemo } from "react"
 import { cn } from "@/lib/utils"
 import type { ShellLanguage } from "lib/i18n/translations/attende/shellTranslator"
 import { INTL_LOCALES, type PublicSlot, type PublicT, zoneDayKey } from "./publicBookingApi"
@@ -22,13 +22,15 @@ type Props = {
   isLoading: boolean
   language: ShellLanguage
   t: PublicT
+  /** The day grid, so the phone layout can bring focus back to it. */
+  gridRef?: RefObject<HTMLDivElement>
 }
 
 /**
  * Month grid of the visitor's calendar days. The grid's Date objects only carry a day (their local y/m/d); which days
  * are bookable is decided by day keys in the visitor's zone, so the grid is right whatever zone the browser runs in.
  */
-export function BookingCalendar({ visibleMonth, onVisibleMonthChange, slots, selectedDate, onSelectDate, visitorTimeZone, todayKey, isLoading, language, t }: Props) {
+export function BookingCalendar({ visibleMonth, onVisibleMonthChange, slots, selectedDate, onSelectDate, visitorTimeZone, todayKey, isLoading, language, t, gridRef }: Props) {
   const locale = DATE_FNS_LOCALES[language]
   const dayLabel = useMemo(
     () => new Intl.DateTimeFormat(INTL_LOCALES[language], { weekday: "long", month: "long", day: "numeric" }),
@@ -44,13 +46,13 @@ export function BookingCalendar({ visibleMonth, onVisibleMonthChange, slots, sel
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <p className="text-body-14 font-semibold capitalize text-neutral-900">{format(visibleMonth, "LLLL yyyy", { locale })}</p>
+        <p className="text-body-14 font-semibold capitalize text-neutral-900" aria-live="polite">{format(visibleMonth, "LLLL yyyy", { locale })}</p>
         <div className="flex items-center gap-1">
           <button
             type="button"
             disabled={isAtCurrentMonth}
             onClick={() => onVisibleMonthChange(addMonths(visibleMonth, -1))}
-            className="flex items-center justify-center rounded p-1 hover:bg-neutral-10 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
+            className="flex size-10 items-center justify-center rounded hover:bg-neutral-10 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
             aria-label={t("pbPrevMonth")}
           >
             <ArrowLeft2 size={16} className="text-neutral-500" />
@@ -58,7 +60,7 @@ export function BookingCalendar({ visibleMonth, onVisibleMonthChange, slots, sel
           <button
             type="button"
             onClick={() => onVisibleMonthChange(addMonths(visibleMonth, 1))}
-            className="flex items-center justify-center rounded p-1 hover:bg-neutral-10"
+            className="flex size-10 items-center justify-center rounded hover:bg-neutral-10"
             aria-label={t("pbNextMonth")}
           >
             <ArrowRight2 size={16} className="text-neutral-500" />
@@ -68,7 +70,7 @@ export function BookingCalendar({ visibleMonth, onVisibleMonthChange, slots, sel
 
       <p className="text-body-12 text-neutral-300">{t("pbSelectDay")}</p>
 
-      <div className="grid grid-cols-7 gap-1 text-center">
+      <div ref={gridRef} role="group" aria-label={t("pbSelectDay")} tabIndex={-1} className="grid grid-cols-7 gap-1 text-center outline-none">
         {days.slice(0, 7).map((day) => (
           <span key={`h-${day.toISOString()}`} className="text-body-10 font-medium uppercase text-neutral-300" aria-hidden="true">
             {format(day, "EEEEE", { locale })}
@@ -84,6 +86,7 @@ export function BookingCalendar({ visibleMonth, onVisibleMonthChange, slots, sel
             <button
               key={day.toISOString()}
               type="button"
+              data-day={isCurrentMonth ? key : undefined}
               disabled={!isAvailable}
               aria-hidden={isCurrentMonth ? undefined : true}
               tabIndex={isCurrentMonth ? undefined : -1}

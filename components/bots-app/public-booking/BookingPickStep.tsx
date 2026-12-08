@@ -1,7 +1,8 @@
 "use client"
 
 import { ArrowLeft, ArrowRight, Global } from "iconsax-react"
-import type { ReactNode } from "react"
+import { format } from "date-fns"
+import { type ReactNode, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import type { ShellLanguage } from "lib/i18n/translations/attende/shellTranslator"
 import { BookingCalendar } from "./BookingCalendar"
@@ -26,6 +27,8 @@ type Props = {
   visitorTimeZone: string
   visitorTimeZoneLabel: string
   todayKey: string
+  /** The first visit found nothing bookable in the next months. */
+  noSlotsAhead: boolean
   /** A message above the card, e.g. "this time was just taken". */
   notice: ReactNode
   onNext: () => void
@@ -37,7 +40,24 @@ type Props = {
 
 export function BookingPickStep(props: Props) {
   const { page, visibleMonth, onVisibleMonthChange, slots, isLoadingSlots, slotsLoadError, onRetry, selectedDate, onSelectDate, onClearDate } = props
-  const { selectedSlot, onSelectSlot, visitorTimeZone, visitorTimeZoneLabel, todayKey, notice, onNext, isMobile, language, t } = props
+  const { selectedSlot, onSelectSlot, visitorTimeZone, visitorTimeZoneLabel, todayKey, noSlotsAhead, notice, onNext, isMobile, language, t } = props
+
+  const gridRef = useRef<HTMLDivElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const previousDate = useRef<Date | null>(selectedDate)
+
+  // Phones swap panels: focus follows the swap (to the day's times, and back to the day that was picked).
+  useEffect(() => {
+    const previous = previousDate.current
+    previousDate.current = selectedDate
+    if (!isMobile) return
+    if (selectedDate && !previous) headingRef.current?.focus()
+    else if (!selectedDate && previous) {
+      const button = gridRef.current?.querySelector<HTMLButtonElement>(`[data-day="${format(previous, "yyyy-MM-dd")}"]`)
+      if (button && !button.disabled) button.focus()
+      else gridRef.current?.focus()
+    }
+  }, [selectedDate, isMobile])
 
   const selectedSlotSummary = selectedSlot
     ? `${new Intl.DateTimeFormat(INTL_LOCALES[language], { timeZone: visitorTimeZone, month: "long", day: "numeric", year: "numeric" }).format(new Date(selectedSlot.start))} · ${new Intl.DateTimeFormat(INTL_LOCALES[language], { timeZone: visitorTimeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(selectedSlot.start))}`
@@ -54,6 +74,7 @@ export function BookingPickStep(props: Props) {
         visitorTimeZone={visitorTimeZone}
         todayKey={todayKey}
         isLoading={isLoadingSlots}
+        gridRef={gridRef}
         language={language}
         t={t}
       />
@@ -73,6 +94,7 @@ export function BookingPickStep(props: Props) {
       visitorTimeZone={visitorTimeZone}
       language={language}
       t={t}
+      headingRef={headingRef}
     />
   )
 
@@ -93,7 +115,9 @@ export function BookingPickStep(props: Props) {
 
       {notice}
 
-      <div className="flex flex-col rounded-2xl border border-neutral-50 bg-white shadow-sm">
+      {noSlotsAhead && <p className="text-center text-body-14 text-neutral-500">{t("pbNoSlots")}</p>}
+
+      <div className="flex flex-col rounded-2xl border border-neutral-50 bg-white shadow-sm" aria-busy={isLoadingSlots}>
         {isMobile ? (
           !selectedDate ? (
             <div className="p-4 sm:p-6">{calendar}</div>
