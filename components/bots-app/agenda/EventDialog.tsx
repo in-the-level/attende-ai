@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { eventEnd, eventStart, fromInputs, locationError, toDateInput, toTimeInput } from "lib/attende/calendar/model"
+import { addDays, allDayDate, eventEnd, eventStart, fromInputs, locationError, toDateInput, toTimeInput } from "lib/attende/calendar/model"
 import type { AgendaEvent, AgendaEventInput, CalendarLocation, CalendarMember } from "lib/attende/calendar/types"
 import type { AgendaTranslationKey } from "lib/i18n/translations/attende/agenda"
 import { actionClass } from "../ui/actionStyles"
@@ -44,10 +44,11 @@ function Body({ onOpenChange, event, initialStart, members, onSave, onCancelEven
   const [errorKey, setErrorKey] = useState<AgendaTranslationKey | null>(null)
   const [submitted, setSubmitted] = useState(false)
 
-  const start0 = event ? eventStart(event) : (initialStart ?? new Date())
+  const start0 = event ? (event.allDay ? allDayDate(event) : eventStart(event)) : (initialStart ?? new Date())
   const end0 = event ? eventEnd(event) : new Date(start0.getTime() + 60 * 60_000)
   const [title, setTitle] = useState(event?.title ?? "")
   const [date, setDate] = useState(toDateInput(start0))
+  const [endDate, setEndDate] = useState(toDateInput(end0))
   const [startTime, setStartTime] = useState(toTimeInput(start0))
   const [endTime, setEndTime] = useState(toTimeInput(end0))
   const [allDay, setAllDay] = useState(event?.allDay ?? false)
@@ -63,6 +64,15 @@ function Body({ onOpenChange, event, initialStart, members, onSave, onCancelEven
   const allowVideo = event === null || hadVideo
   const when = new Intl.DateTimeFormat(language === "portuguese" ? "pt-BR" : language === "spanish" ? "es" : "en", { dateStyle: "full", ...(event?.allDay ? {} : { timeStyle: "short" }) })
 
+  // Moving the start date moves the end date with it, so a multi-day event keeps its length.
+  const changeDate = (next: string) => {
+    if (next && date && endDate) {
+      const delta = Math.round((fromInputs(next, "12:00").getTime() - fromInputs(date, "12:00").getTime()) / 86_400_000)
+      setEndDate(toDateInput(addDays(fromInputs(endDate, "12:00"), delta)))
+    }
+    setDate(next)
+  }
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSubmitted(true)
@@ -73,7 +83,7 @@ function Body({ onOpenChange, event, initialStart, members, onSave, onCancelEven
     const emails = guests.split(",").map((s) => s.trim()).filter(Boolean)
     if (emails.some((m) => !EMAIL_RE.test(m))) return setFieldError("agendaGuestInvalid")
     const start = fromInputs(date, allDay ? "00:00" : startTime)
-    const end = fromInputs(date, endTime)
+    const end = fromInputs(endDate, endTime)
     if (!allDay && end.getTime() <= start.getTime()) return setFieldError("agendaEndBeforeStart")
     const input: AgendaEventInput = {
       title: title.trim(),
@@ -109,7 +119,7 @@ function Body({ onOpenChange, event, initialStart, members, onSave, onCancelEven
         <DialogHeader>
           <DialogTitle className="text-body-18 text-neutral-900">{event.title}</DialogTitle>
           <DialogDescription className="text-body-14 text-neutral-500">
-            {event.allDay ? `${when.format(eventStart(event))} · ${t("agendaAllDay")}` : when.format(eventStart(event))}
+            {event.allDay ? `${when.format(event.allDay ? allDayDate(event) : eventStart(event))} · ${t("agendaAllDay")}` : when.format(event.allDay ? allDayDate(event) : eventStart(event))}
           </DialogDescription>
         </DialogHeader>
         <dl className="flex flex-col gap-2 text-body-14 text-neutral-700">
@@ -179,12 +189,12 @@ function Body({ onOpenChange, event, initialStart, members, onSave, onCancelEven
         </label>
         <input id="agenda-title" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} className={INPUT} />
       </div>
-      <div className="grid grid-cols-3 gap-3">
-        <div className="col-span-3 sm:col-span-1">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="col-span-2 sm:col-span-1">
           <label htmlFor="agenda-date" className="mb-1 block text-body-13 font-medium text-neutral-700">
             {t("agendaFieldDate")}
           </label>
-          <input id="agenda-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className={INPUT} />
+          <input id="agenda-date" type="date" value={date} onChange={(e) => changeDate(e.target.value)} className={INPUT} />
         </div>
         {!allDay && (
           <>
@@ -193,6 +203,12 @@ function Body({ onOpenChange, event, initialStart, members, onSave, onCancelEven
                 {t("agendaFieldStart")}
               </label>
               <input id="agenda-start" type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={INPUT} />
+            </div>
+            <div className="col-span-2 sm:col-span-1">
+              <label htmlFor="agenda-end-date" className="mb-1 block text-body-13 font-medium text-neutral-700">
+                {t("agendaFieldEndDate")}
+              </label>
+              <input id="agenda-end-date" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={INPUT} />
             </div>
             <div>
               <label htmlFor="agenda-end" className="mb-1 block text-body-13 font-medium text-neutral-700">

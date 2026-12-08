@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { cancelAgendaEventAction, createAgendaEventAction, loadAgendaEventsAction, loadAgendaMembersAction, updateAgendaEventAction } from "actions/attende/calendar"
 import { showToast } from "app/utils/showToast"
 import { addDays, rangeOf } from "lib/attende/calendar/model"
@@ -31,7 +31,7 @@ const errorKeyOf = (res: { status: number; reference?: string }): AgendaTranslat
 export function AgendaView() {
   const { t, language } = useAgendaT()
   const narrow = useIsNarrow()
-  const [choice, setChoice] = useState<"week" | "month">("week")
+  const [choice, setChoice] = useState<"week" | "month" | "day">("week")
   const view: View = narrow ? "day" : choice
   const [anchor, setAnchor] = useState(() => new Date())
   const [members, setMembers] = useState<CalendarMember[]>([])
@@ -43,9 +43,13 @@ export function AgendaView() {
 
   const { from, to } = useMemo(() => rangeOf(view, anchor), [view, anchor])
 
+  // Only the latest request may write state: a slower, older response must not overwrite a newer range.
+  const latest = useRef(0)
   const load = useCallback(async () => {
+    const id = ++latest.current
     setLoading(true)
     const res = await loadAgendaEventsAction(from, to, filter.length ? filter : undefined)
+    if (id !== latest.current) return
     setLoading(false)
     setFailed(!res.success)
     if (res.success) setEvents(res.data)
@@ -136,7 +140,7 @@ export function AgendaView() {
           </div>
         )}
         <div aria-busy={loading || undefined} className={loading ? "opacity-70 transition-opacity" : undefined}>
-          <CalendarGrid events={events} view={view} anchor={anchor} onEventClick={(event) => setDialog({ event })} onSlotClick={(start) => setDialog({ event: null, start })} />
+          <CalendarGrid events={events} view={view} anchor={anchor} onEventClick={(event) => setDialog({ event })} onSlotClick={(start) => setDialog({ event: null, start })} onDayOpen={(day) => { setAnchor(day); setChoice("day") }} />
         </div>
       </div>
       {dialog && <EventDialog open onOpenChange={(open) => !open && setDialog(null)} event={dialog.event} initialStart={dialog.start} members={members} onSave={save} onCancelEvent={cancel} />}

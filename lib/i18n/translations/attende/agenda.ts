@@ -31,6 +31,7 @@ export const agendaEntries = {
   agendaFieldDate: { en: "Date", pt: "Data", es: "Fecha" },
   agendaFieldStart: { en: "Start", pt: "Início", es: "Inicio" },
   agendaFieldEnd: { en: "End", pt: "Fim", es: "Fin" },
+  agendaFieldEndDate: { en: "End date", pt: "Data de fim", es: "Fecha de fin" },
   agendaFieldAllDay: { en: "All day", pt: "Dia inteiro", es: "Todo el día" },
   agendaFieldDescription: { en: "Description", pt: "Descrição", es: "Descripción" },
   agendaFieldGuests: { en: "Guest emails (comma separated)", pt: "E-mails de convidados (separados por vírgula)", es: "Correos de invitados (separados por coma)" },

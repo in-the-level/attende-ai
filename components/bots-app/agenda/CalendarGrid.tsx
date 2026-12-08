@@ -12,6 +12,8 @@ type Props = {
   onEventClick: (event: AgendaEvent) => void
   /** An empty slot was clicked: the start of that hour (day cells in the month view: 09:00). */
   onSlotClick: (start: Date) => void
+  /** "+N more" in the month view: open that day. */
+  onDayOpen?: (day: Date) => void
 }
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i)
@@ -110,7 +112,7 @@ function TimeGrid({ days, events, t, language, onEventClick, onSlotClick }: Prop
   )
 }
 
-function MonthGrid({ days, events, anchor, t, language, onEventClick, onSlotClick }: Props & { days: Date[]; t: AgendaT; language: string }) {
+function MonthGrid({ days, events, anchor, t, language, onEventClick, onSlotClick, onDayOpen }: Props & { days: Date[]; t: AgendaT; language: string }) {
   const head = days.slice(0, 7).map((d) => new Intl.DateTimeFormat(locale(language), { weekday: "short" }).format(d))
   const today = new Date()
   return (
@@ -138,7 +140,11 @@ function MonthGrid({ days, events, anchor, t, language, onEventClick, onSlotClic
               {all.slice(0, 3).map((e) => (
                 <EventChip key={e.id} event={e} t={t} onClick={onEventClick} compact />
               ))}
-              {all.length > 3 && <span className="px-1 text-body-12 text-neutral-500">{t("agendaMore", { count: all.length - 3 })}</span>}
+              {all.length > 3 && (
+                <button type="button" onClick={() => onDayOpen?.(day)} className="self-start px-1 text-body-12 text-neutral-500 underline hover:text-neutral-900">
+                  {t("agendaMore", { count: all.length - 3 })}
+                </button>
+              )}
             </div>
           )
         })}

@@ -79,4 +79,15 @@ describe("EventDialog", () => {
     expect(input).toMatchObject({ title: "Holiday", allDay: true })
     expect(input.end).toBeUndefined()
   })
+
+  it("editing the title of an overnight event keeps its end", async () => {
+    const start = new Date(2026, 11, 9, 22).toISOString()
+    const end = new Date(2026, 11, 10, 2).toISOString()
+    const { onSave } = setup({ event: event({ start, end }) })
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }))
+    await userEvent.clear(screen.getByLabelText("Title"))
+    await userEvent.type(screen.getByLabelText("Title"), "Night shift")
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ title: "Night shift", start, end }), "e1")
+  })
 })

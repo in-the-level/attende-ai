@@ -27,8 +27,9 @@ const ev = (over: Partial<AgendaEvent>): AgendaEvent => ({
 const setup = (events: AgendaEvent[], view: "week" | "month" | "day" = "week") => {
   const onEventClick = jest.fn()
   const onSlotClick = jest.fn()
-  render(<CalendarGrid events={events} view={view} anchor={anchor} onEventClick={onEventClick} onSlotClick={onSlotClick} />)
-  return { onEventClick, onSlotClick }
+  const onDayOpen = jest.fn()
+  render(<CalendarGrid events={events} view={view} anchor={anchor} onEventClick={onEventClick} onSlotClick={onSlotClick} onDayOpen={onDayOpen} />)
+  return { onEventClick, onSlotClick, onDayOpen }
 }
 
 describe("CalendarGrid", () => {
@@ -76,5 +77,19 @@ describe("CalendarGrid", () => {
   it("month view lists events per day", () => {
     setup([ev({})], "month")
     expect(screen.getByText("Standup")).toBeInTheDocument()
+  })
+
+  it("places an all-day event stored at UTC midnight on its UTC date", () => {
+    // 2026-12-09T00:00:00.000Z is Dec 8 evening west of UTC; it must still land on Dec 9.
+    setup([ev({ id: "u", title: "Holiday", allDay: true, end: null, start: "2026-12-09T00:00:00.000Z" })], "day")
+    expect(within(screen.getByRole("region", { name: "All day" })).getByText("Holiday")).toBeInTheDocument()
+  })
+
+  it("+N more opens that day", async () => {
+    const many = [1, 2, 3, 4, 5].map((i) => ev({ id: `m${i}`, title: `Ev ${i}`, start: iso(8 + i), end: iso(9 + i) }))
+    const { onDayOpen } = setup(many, "month")
+    await userEvent.click(screen.getByRole("button", { name: "+2 more" }))
+    const d = onDayOpen.mock.calls[0][0] as Date
+    expect([d.getFullYear(), d.getMonth(), d.getDate()]).toEqual([2026, 11, 9])
   })
 })

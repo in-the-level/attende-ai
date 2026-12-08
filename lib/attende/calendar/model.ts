@@ -48,7 +48,12 @@ export const eventEnd = (e: AgendaEvent): Date => {
   return end && end.getTime() > start.getTime() ? end : new Date(start.getTime() + 30 * 60_000)
 }
 
-export const allDayOn = (events: AgendaEvent[], day: Date): AgendaEvent[] => events.filter((e) => e.allDay && sameDay(eventStart(e), day))
+/** An all-day event stored at exactly 00:00:00.000Z is a calendar date, not an instant: place it by its UTC date in every zone. */
+export const allDayDate = (e: AgendaEvent): Date => {
+  const d = new Date(e.start)
+  return d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0 && d.getUTCMilliseconds() === 0 ? new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) : d
+}
+export const allDayOn = (events: AgendaEvent[], day: Date): AgendaEvent[] => events.filter((e) => e.allDay && sameDay(allDayDate(e), day))
 export const timedOn = (events: AgendaEvent[], day: Date): AgendaEvent[] =>
   events.filter((e) => !e.allDay && sameDay(eventStart(e), day)).sort((a, b) => eventStart(a).getTime() - eventStart(b).getTime())
 
