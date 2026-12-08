@@ -1,4 +1,4 @@
-import { Card, Chart2, Cpu, Filter, Hierarchy, Home2, MessageText1, Mobile, People } from "iconsax-react"
+import { Calendar, Card, Chart2, Cpu, Filter, Hierarchy, Home2, MessageText1, Mobile, People } from "iconsax-react"
 import type { NavTranslationKey } from "lib/i18n/translations/attende/nav"
 import { BOTS_ROUTES } from "../brand"
 
@@ -14,6 +14,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: "home", href: BOTS_ROUTES.start, labelKey: "navHome", group: "main", icon: Home2 },
   { id: "inbox", href: BOTS_ROUTES.inbox, labelKey: "navInbox", group: "main", icon: MessageText1 },
   { id: "funnel", href: BOTS_ROUTES.funnel, labelKey: "navFunnel", group: "main", icon: Filter },
+  { id: "agenda", href: BOTS_ROUTES.agenda, labelKey: "navAgenda", group: "main", icon: Calendar },
   { id: "agents", href: BOTS_ROUTES.agents, labelKey: "navAgents", group: "main", icon: Cpu },
   { id: "lines", href: BOTS_ROUTES.lines, labelKey: "navLines", group: "more", icon: Mobile },
   { id: "bots", href: BOTS_ROUTES.bots, labelKey: "navBots", group: "more", icon: Hierarchy },

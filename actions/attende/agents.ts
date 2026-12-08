@@ -39,7 +39,7 @@ export async function createAttendeAgentAction(input: CreateAgentInput): Promise
 
 export async function updateAttendeAgentSetupAction(
   id: string,
-  input: { form: AgentForm; lines?: AgentLine[]; crm?: CrmTarget | null }
+  input: { form: AgentForm; lines?: AgentLine[]; crm?: CrmTarget | null; calendar?: { bookingPageId: string | null } }
 ): Promise<AgentActionResult<AgentView>> {
   return agentsFetch<AgentView>(`/${enc(id)}/setup`, { method: "PATCH", body: input })
 }

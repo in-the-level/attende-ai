@@ -1,5 +1,6 @@
 import 'server-only';
 import { JsynqError, jsynqRequest, unwrap } from './http';
+import type { JsynqBookingPage, JsynqCalendarAccess, JsynqCalendarAccessLevel, JsynqCalendarBook, JsynqMeeting, JsynqMeetingInput } from './calendarTypes';
 import type { Channel, JsynqAgent, JsynqBinding, JsynqCard, JsynqContactDeal, JsynqConversation, JsynqDirectoryEntry, JsynqInboxRow, JsynqInvoice, JsynqKanbanColumns, JsynqKnowledgeSource, JsynqLanguage, JsynqMessage, JsynqOwnedWorkspace, JsynqProject, JsynqSession, JsynqSubscription, JsynqTool, JsynqWorkspace } from './types';
 
 const SESSION_PATH: Record<Channel, string> = {
@@ -348,6 +349,77 @@ export function userClient(token: string) {
     async listWorkspaceRoles(workspaceId: string): Promise<Array<{ _id: string; name?: string }>> {
       const res = await call<{ roles?: Array<{ _id: string; name?: string }> }>('GET', `/api/roles/workspaces/${encodeURIComponent(workspaceId)}`);
       return res.body?.roles ?? [];
+    },
+
+    // --- calendar: meetings, calendar books, booking pages, agent calendar access --------------------------------
+
+    /**
+     * `GET /api/meetings`: the meetings of a range, paged at 100 until all are read (cap 1000). The body is
+     * `{ meetings, pagination }`, not wrapped in `data`. `collaboratorIds` adds colleagues' events (their sharing level applies).
+     */
+    async listMeetings(q: { startDate: string; endDate: string; collaboratorIds?: string[] }): Promise<JsynqMeeting[]> {
+      const cap = 1000;
+      const all: JsynqMeeting[] = [];
+      for (let page = 1; all.length < cap; page += 1) {
+        const res = await call<{ meetings?: JsynqMeeting[]; pagination?: { totalPages?: number } }>('GET', '/api/meetings', {
+          query: { startDate: q.startDate, endDate: q.endDate, collaboratorIds: q.collaboratorIds?.length ? q.collaboratorIds.join(',') : undefined, page, limit: 100 },
+        });
+        const rows = res.body?.meetings ?? [];
+        all.push(...rows);
+        if (rows.length < 100 || page >= (res.body?.pagination?.totalPages ?? page)) break;
+      }
+      return all.slice(0, cap);
+    },
+    /** `GET /api/meetings/:id`: `{ meeting }`. */
+    async getMeeting(id: string): Promise<JsynqMeeting> {
+      const res = await call<{ meeting?: JsynqMeeting }>('GET', `/api/meetings/${encodeURIComponent(id)}`);
+      if (!res.body?.meeting) throw new Error('JSYNQ meeting returned no meeting');
+      return res.body.meeting;
+    },
+    /** `POST /api/meetings`: `{ scheduledMeeting }`. Not idempotent (it e-mails the invitees). */
+    async createMeeting(body: JsynqMeetingInput): Promise<JsynqMeeting> {
+      const res = await call<{ scheduledMeeting?: JsynqMeeting }>('POST', '/api/meetings', { body, idempotent: false, timeoutMs: 30_000 });
+      if (!res.body?.scheduledMeeting) throw new Error('JSYNQ create meeting returned no meeting');
+      return res.body.scheduledMeeting;
+    },
+    /** `PUT /api/meetings/:id` (only the creator or a co-host may). */
+    async updateMeeting(id: string, body: Partial<JsynqMeetingInput>): Promise<JsynqMeeting> {
+      const res = await call<{ meeting?: JsynqMeeting }>('PUT', `/api/meetings/${encodeURIComponent(id)}`, { body, timeoutMs: 30_000 });
+      if (!res.body?.meeting) throw new Error('JSYNQ update meeting returned no meeting');
+      return res.body.meeting;
+    },
+    /** `DELETE /api/meetings/:id`: cancels the meeting. */
+    async cancelMeeting(id: string): Promise<void> {
+      await call('DELETE', `/api/meetings/${encodeURIComponent(id)}`);
+    },
+    /** `GET /api/meetings/calendar-books`: the caller's own calendars (a bare array). */
+    async listCalendarBooks(): Promise<JsynqCalendarBook[]> {
+      const res = await call<JsynqCalendarBook[] | { data?: JsynqCalendarBook[] }>('GET', '/api/meetings/calendar-books');
+      return Array.isArray(res.body) ? res.body : (res.body?.data ?? []);
+    },
+    /** `PATCH /api/meetings/calendar-books/:id`: what every workspace member sees of the calendar without an access entry. */
+    async setCalendarBookDefaultLevel(bookId: string, level: JsynqCalendarAccessLevel): Promise<void> {
+      await call('PATCH', `/api/meetings/calendar-books/${encodeURIComponent(bookId)}`, { body: { defaultAccessLevel: level } });
+    },
+    /** `GET /api/booking-pages`: the pages the caller may see. */
+    async listBookingPages(): Promise<JsynqBookingPage[]> {
+      return unwrap<JsynqBookingPage[]>((await call('GET', '/api/booking-pages')).body) ?? [];
+    },
+    async getBookingPage(id: string): Promise<JsynqBookingPage> {
+      return unwrap<JsynqBookingPage>((await call('GET', `/api/booking-pages/${encodeURIComponent(id)}`)).body);
+    },
+    async createBookingPage(body: JsynqBookingPage): Promise<JsynqBookingPage> {
+      return unwrap<JsynqBookingPage>((await call('POST', '/api/booking-pages', { body, idempotent: false })).body);
+    },
+    async updateBookingPage(id: string, body: Partial<JsynqBookingPage>): Promise<JsynqBookingPage> {
+      return unwrap<JsynqBookingPage>((await call('PUT', `/api/booking-pages/${encodeURIComponent(id)}`, { body })).body);
+    },
+    async deleteBookingPage(id: string): Promise<void> {
+      await call('DELETE', `/api/booking-pages/${encodeURIComponent(id)}`);
+    },
+    /** `PATCH /api/agents/:id {calendarAccess}`; null switches the agent's calendar off. */
+    async setAgentCalendarAccess(agentId: string, access: JsynqCalendarAccess | null): Promise<void> {
+      await call('PATCH', `/api/agents/${encodeURIComponent(agentId)}`, { body: { calendarAccess: access } });
     },
 
     // --- subscriptions (JSYNQ's own billing, on JSYNQ's Stripe account) ---------------------------------------

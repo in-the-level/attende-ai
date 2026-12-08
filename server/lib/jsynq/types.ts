@@ -40,6 +40,9 @@ export type JsynqSession = { _id: string; status?: string; label?: string; delet
 export type JsynqWorkspace = {
   _id: string;
   name?: string;
+  companyName?: string | null;
+  logo?: string | null;
+  logoUrl?: string | null;
   owner?: { _id: string } | string;
   members?: Array<{ _id: string } | string>;
   businessHours?: unknown;

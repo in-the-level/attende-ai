@@ -6,6 +6,7 @@ import multer from 'multer';
 import { WebSocket, WebSocketServer } from 'ws';
 import { ATTENDE_PLANS } from '../../modules/billing/catalog';
 import type { BillingSubscription } from '../../modules/billing/stripeGateway';
+import { FakeCalendar } from './fakeJsynqCalendar';
 import { FakeCrm } from './fakeJsynqCrm';
 import type { FakeStripe } from './fakeStripe';
 import { AUTH_SECRET } from './tokens';
@@ -40,7 +41,7 @@ type Binding = {
 /** A socket of the fake `/ws` endpoint: its room and the user its token (query or handshake) proved. */
 type FakeSocket = { ws: WebSocket; room: string; userId: string | null; handshakes: number };
 type User = { id: string; email: string; name: string; verified: boolean; language?: string; stripeCustomerId?: string };
-type Workspace = { _id: string; name: string; owner: string; members: string[]; createdAt: string; language?: string; businessHours?: unknown; subscription?: string };
+type Workspace = { _id: string; name: string; owner: string; members: string[]; createdAt: string; language?: string; companyName?: string; logo?: string; logoUrl?: string; businessHours?: unknown; subscription?: string };
 /** A JSYNQ `subscriptions` document (plan by slug; `plan` is populated in answers). */
 type JSub = {
   _id: string;
@@ -100,6 +101,8 @@ export class FakeJsynq {
   failUpgradeWithStripe: string | null = null;
   /** CRM boards, cards, contacts and the inbox (funnel and reports). */
   crm = new FakeCrm();
+  /** Meetings, calendar books, booking pages and public bookings (the Agenda). */
+  calendar = new FakeCalendar();
   calls: string[] = [];
   /** Make the next matching call fail: `{ 'POST /api/workspaces': 500 }`. */
   failures: Record<string, number> = {};
@@ -158,6 +161,7 @@ export class FakeJsynq {
     this.projects = [];
     this.sessions = [];
     this.crm.reset();
+    this.calendar.reset();
     this.calls = [];
     this.failures = {};
     this.muteSockets = false;
@@ -269,6 +273,7 @@ export class FakeJsynq {
       return next();
     });
     app.use(express.json());
+    this.calendar.installPublic(app);
     this.publicRoutes(app);
     this.userRoutes(app);
     await new Promise<void>((resolve) => {
@@ -447,7 +452,7 @@ export class FakeJsynq {
     r.get('/workspaces/:id', (req, res) => {
       const ws = member(req.params.id, res.locals.user.id);
       if (!ws) return res.status(403).json({ message: 'You do not have access to this workspace' });
-      return res.json({ status: true, workspace: { _id: ws._id, name: ws.name, owner: { _id: ws.owner }, members: ws.members.map((m) => ({ _id: m })), businessHours: ws.businessHours ?? null } });
+      return res.json({ status: true, workspace: { _id: ws._id, name: ws.name, companyName: ws.companyName ?? null, logo: ws.logo ?? null, logoUrl: ws.logoUrl ?? null, owner: { _id: ws.owner }, members: ws.members.map((m) => ({ _id: m })), businessHours: ws.businessHours ?? null } });
     });
     r.delete('/workspaces/:id', (req, res) => {
       if (!member(req.params.id, res.locals.user.id)) return res.status(403).json({ message: 'You do not have access to this workspace' });
@@ -642,6 +647,7 @@ export class FakeJsynq {
       return res.json({ message: 'Document deleted successfully' });
     });
     this.crm.install(r, scoped);
+    this.calendar.install(r, scoped);
     app.use('/api', r);
   }
 }

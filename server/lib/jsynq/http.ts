@@ -26,6 +26,8 @@ export type JsynqRequest = {
   headers?: Record<string, string>;
   /** Safe to repeat (GET/PUT/DELETE by default; POST only when the endpoint is idempotent by key). */
   idempotent?: boolean;
+  /** Set false to fail fast on 429 (JSYNQ's public read limiter) instead of backing off; default true. */
+  retryOn429?: boolean;
   timeoutMs?: number;
 };
 
@@ -56,7 +58,7 @@ export async function jsynqRequest<T>(req: JsynqRequest): Promise<JsynqResponse<
       return await once<T>(req);
     } catch (error) {
       last = error instanceof JsynqError ? error : new JsynqError(0, errMessage(error));
-      if (!retryable(last.status) || attempt === attempts - 1) break;
+      if (!retryable(last.status) || (last.status === 429 && req.retryOn429 === false) || attempt === attempts - 1) break;
       log.warn('jsynq.retry', { method: req.method, path: req.path, status: last.status, attempt: attempt + 1 });
     }
   }

@@ -1,5 +1,6 @@
 import 'server-only';
-import type { UserClient } from '../../lib/jsynq';
+import { JsynqError, type UserClient } from '../../lib/jsynq';
+import type { JsynqCalendarAccess } from '../../lib/jsynq/calendarTypes';
 import { errMessage, log } from '../../lib/logger';
 import { assertPlanAllows, type PlanResource } from '../billing/limits';
 import type { AttendeeChannel } from './types';
@@ -34,6 +35,10 @@ export type AgentPorts = {
   uploadDocument(file: { buffer: Buffer; originalname: string; mimetype: string }): Promise<{ id: string; name: string }>;
   deleteDocument(documentId: string): Promise<void>;
   indexStatus(documentIds: string[]): Promise<Map<string, { status: string; pageCount?: number; errorMessage?: string }>>;
+  /** `PATCH /api/agents/:id {calendarAccess}`; `null` switches the agent's calendar off. */
+  setCalendarAccess(agentId: string, access: JsynqCalendarAccess | null): Promise<void>;
+  /** `GET /api/booking-pages/:id`: whether the page is on; `null` when JSYNQ no longer has it. */
+  bookingPageActive(bookingPageId: string): Promise<boolean | null>;
   /** JSYNQ tool ids (`toolId`) of these tool names in the workspace registry; names JSYNQ does not list are left out. */
   resolveToolIds(names: readonly string[]): Promise<string[]>;
   /** Refuses (402/403) when adding `adding` of `resource` would go over the plan (`billing/limits.ts`). */
@@ -138,6 +143,15 @@ export function jsynqAgentPorts(client: UserClient, workspaceId: string): AgentP
       const ws = await client.getWorkspace(workspaceId);
       const id = (v: unknown) => String((v as { _id?: unknown })?._id ?? v);
       return new Set([...(ws?.owner ? [id(ws.owner)] : []), ...(ws?.members ?? []).map(id)]);
+    },
+    setCalendarAccess: (agentId, access) => client.setAgentCalendarAccess(agentId, access),
+    async bookingPageActive(bookingPageId) {
+      try {
+        return (await client.getBookingPage(bookingPageId)).isActive !== false;
+      } catch (error) {
+        if (error instanceof JsynqError && error.status === 404) return null;
+        throw error;
+      }
     },
     uploadDocument: (file) => client.uploadKnowledgeDocument(file),
     deleteDocument: (id) => client.deleteDocument(id),

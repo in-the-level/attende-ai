@@ -15,7 +15,7 @@ const NOT_FOUND_REWRITE = "/_bots-not-found"
 const PUBLIC_EXACT = new Set(["/", "/login", "/robots.txt", "/healthz", "/health", "/ping", "/api/health", "/api/healthz"])
 /** No session needed (auth endpoints, framework assets, brand assets). */
 /** `/whatsapp-connect`: static art of the (reused) WhatsApp connect modal. */
-const PUBLIC_PREFIXES = ["/api/auth", "/_next", "/bots-assets", "/favicon", "/whatsapp-connect", "/signup", "/pricing"]
+const PUBLIC_PREFIXES = ["/api/auth", "/_next", "/bots-assets", "/favicon", "/whatsapp-connect", "/signup", "/pricing", "/agendar"]
 /**
  * The Attende API (route handlers in app/api, code in server/). No session cookie check here: each route
  * authenticates itself (user JWT as Bearer, CRON_SECRET, or an automation's webhook secret) and answers JSON errors. There is no Stripe webhook: JSYNQ's
@@ -32,6 +32,7 @@ const PROTECTED_PREFIXES = [
   "/start",
   "/inbox",
   "/funnel",
+  "/agenda",
   "/ai-agents",
   "/reports",
   "/team",

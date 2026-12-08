@@ -20,6 +20,8 @@ export interface IAgentSetup {
   form: AttendeeAgentForm;
   lines: AgentLine[];
   crm?: { projectId: string; columnId: string };
+  /** Booking page (JSYNQ id) the agent schedules through; set only after JSYNQ accepted it. */
+  calendarBookingPageId?: string | null;
   clientRequestId: string;
   documents: KnowledgeDoc[];
   state: 'creating' | 'ready' | 'failed';
@@ -45,6 +47,7 @@ const AgentSetupSchema = new Schema<IAgentSetup>(
       default: [],
     },
     crm: { type: new Schema({ projectId: String, columnId: String }, { _id: false }), default: undefined },
+    calendarBookingPageId: { type: String, default: undefined },
     clientRequestId: { type: String, required: true },
     documents: {
       type: [new Schema<KnowledgeDoc>({ documentId: { type: String, required: true }, name: String, mimeType: String, sizeBytes: Number, uploadedAt: Date }, { _id: false })],

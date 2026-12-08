@@ -1,7 +1,7 @@
 import 'server-only';
 import { waitUntil } from '@vercel/functions';
 import { env } from './config/env';
-import { accountsClient, userClient, type AccountsClient, type UserClient } from './lib/jsynq';
+import { accountsClient, publicBookingClient, userClient, type AccountsClient, type PublicBookingClient, type UserClient } from './lib/jsynq';
 import type { AutomationsRuntime } from './modules/automations/runtime/factory';
 import { stripeGateway, type StripeGateway } from './modules/billing/stripeGateway';
 
@@ -12,6 +12,8 @@ export type Deps = {
   accounts: AccountsClient;
   /** JSYNQ routes as a user: the request's JWT, or a server-minted one (`serviceToken`). */
   user: (token: string) => UserClient;
+  /** JSYNQ's public booking-page routes (no credential; the page token is the key). */
+  publicBooking: PublicBookingClient;
   now: () => Date;
   /**
    * Keeps work going after the response is sent (Vercel `waitUntil`: the function lives until the task ends, up to its
@@ -27,6 +29,7 @@ export function defaultDeps(): Deps {
     stripe: stripeGateway(e.STRIPE_SECRET_KEY),
     accounts: accountsClient(),
     user: userClient,
+    publicBooking: publicBookingClient(),
     now: () => new Date(),
     background: (task) => {
       waitUntil(task);

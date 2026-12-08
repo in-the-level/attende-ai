@@ -24,6 +24,8 @@ jest.mock("actions/attende/agents", () => ({
   listHandoffMembersAction: (...a: unknown[]) => listHandoffMembersAction(...a),
 }))
 
+jest.mock("actions/attende/calendar", () => ({ loadBookingPagesAction: jest.fn().mockResolvedValue({ success: true, data: [] }) }))
+
 const line = (id: string, label: string, status: BotsLine["status"] = "connected"): BotsLine => ({
   id,
   channel: "whatsapp",

@@ -65,6 +65,8 @@ export type AgentView = {
   form: AgentForm
   lines: AgentLineView[]
   crm?: CrmTarget | null
+  /** Scheduling: the Attende booking page the agent books on (`null` = it does not book). */
+  calendar?: { bookingPageId: string | null }
   documents: AgentDocument[]
   lastTestPassedAt?: string | null
   liveSince?: string | null
