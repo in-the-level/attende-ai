@@ -21,7 +21,7 @@ import { CalendarPageHeader } from "./CalendarPageHeader"
 import { CalendarToolbar } from "./CalendarToolbar"
 import { CalendarWeekGrid } from "./CalendarWeekGrid"
 import { EventDialog } from "./EventDialog"
-import { PeopleTab } from "./panel/PeopleTab"
+import { PeopleTab, type PeopleTabMe } from "./panel/PeopleTab"
 import { useAgendaData } from "./useAgendaData"
 import { useAgendaT } from "./useAgendaT"
 import { useBookingPages } from "./useBookingPages"
@@ -81,11 +81,22 @@ export function AgendaView({ initialTab = "calendar" }: { initialTab?: AgendaTab
   // my id there is no filter. The first load waits for the saved selection (and the phone width).
   const memberIds = useMemo(() => (myId ? [myId, ...people.selection.shown.filter((id) => id !== myId)] : undefined), [myId, people.selection.shown])
   const { events, loading, failed, reload, replaceEvent } = useAgendaData({ from, to, memberIds, enabled: people.loaded })
-  const me = useMemo<CalendarMember | null>(() => {
-    if (!myId) return null
+  const me = useMemo<PeopleTabMe | null>(() => {
+    if (!sessionKnown) return null
     const user = session?.user
-    return members.find((m) => m.id === myId) ?? { id: myId, name: user?.name ?? "", email: user?.email ?? "", image: user?.image ?? null }
-  }, [members, myId, session?.user])
+    const fallback = { id: myId, name: user?.name ?? "", email: user?.email ?? "", image: user?.image ?? null }
+    return (myId && members.find((m) => m.id === myId)) || fallback
+  }, [members, myId, session?.user, sessionKnown])
+
+  // Once the members are known, drop saved people who left the workspace so they do not count toward the caps.
+  const { selection, loaded: selectionLoaded, update: updateSelection } = people
+  useEffect(() => {
+    if (!selectionLoaded || members.length === 0) return
+    const ids = new Set(members.map((m) => m.id))
+    const pinned = selection.pinned.filter((id) => ids.has(id))
+    const shown = selection.shown.filter((id) => ids.has(id))
+    if (pinned.length !== selection.pinned.length || shown.length !== selection.shown.length) updateSelection({ pinned, shown })
+  }, [members, selection, selectionLoaded, updateSelection])
   const bookings = useBookingPages()
 
   useEffect(() => {

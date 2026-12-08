@@ -13,7 +13,7 @@ const MAX_RESULTS = 50
 const fold = (s: string) =>
   s
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
 
 /** Members whose name or email contains `query` (accents and case ignored), by name. */

@@ -43,6 +43,11 @@ describe("PeopleTab", () => {
     expect(screen.getByText("Add colleagues to see their events next to yours.")).toBeInTheDocument()
   })
 
+  it("shows a Me row without a session id", () => {
+    render(<PeopleTab me={{ id: null, name: "", email: "ana@acme.test", image: null }} members={members} selection={{ pinned: [], shown: [] }} onChange={jest.fn()} />)
+    expect(screen.getByRole("checkbox", { name: "Show Me on the calendar" })).toHaveAttribute("aria-checked", "true")
+  })
+
   it("search by name or email, then picking pins and shows the person", async () => {
     render(<Harness />)
     await userEvent.click(screen.getByRole("button", { name: "Add people" }))

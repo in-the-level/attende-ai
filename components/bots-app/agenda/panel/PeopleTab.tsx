@@ -18,14 +18,19 @@ import { AddPeoplePopover } from "./AddPeoplePopover"
 import { PersonAvatar } from "./PersonAvatar"
 import { useAgendaT } from "../useAgendaT"
 
+export type PeopleTabMe = Omit<CalendarMember, "id"> & { id: string | null }
+
 export type PeopleTabProps = {
-  /** Me (always on the grid); null while the session is unknown. */
-  me: CalendarMember | null
+  /** Me (always on the grid); `id` null when the session has no user id. Null while the session is unknown. */
+  me: PeopleTabMe | null
   /** The workspace's members (`loadAgendaMembersAction`); "me" is left out of the list and the search. */
   members: CalendarMember[]
   selection: PeopleSelection
   onChange: (next: PeopleSelection) => void
 }
+
+/** Box colour for "Me" when the session has no id (no colleague colour to derive). */
+const NO_ID_COLOR = "#6B6A80"
 
 function CheckSquare({ color, on }: { color: string; on: boolean }) {
   return (
@@ -114,7 +119,7 @@ function PeopleTabImpl({ me, members, selection, onChange }: PeopleTabProps) {
               aria-label={t("agendaPeopleShow", { name: t("agendaPeopleMe") })}
               className="flex min-w-0 flex-1 items-center gap-2 py-1"
             >
-              <CheckSquare color={colleagueColor(me.id)} on />
+              <CheckSquare color={me.id ? colleagueColor(me.id) : NO_ID_COLOR} on />
               <PersonAvatar person={me} />
               {nameBlock(t("agendaPeopleMe"), me.name || me.email)}
             </span>

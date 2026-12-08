@@ -278,6 +278,16 @@ describe("AgendaView", () => {
     await renderView(<AgendaView />)
     const week = rangeOf("week", new Date())
     await waitFor(() => expect(mockLoad).toHaveBeenCalledWith(week.from, week.to, undefined))
+    await userEvent.click(screen.getByRole("tab", { name: "People" }))
+    expect(screen.getByRole("checkbox", { name: "Show Me on the calendar" })).toHaveAttribute("aria-checked", "true")
+  })
+
+  it("drops saved people who left the workspace once the members load", async () => {
+    window.localStorage.setItem("attende.agenda.people.me1", JSON.stringify({ pinned: ["gone", "u2"], shown: ["gone", "u2"] }))
+    await renderView(<AgendaView />)
+    const week = rangeOf("week", new Date())
+    await waitFor(() => expect(JSON.parse(window.localStorage.getItem("attende.agenda.people.me1")!)).toEqual({ pinned: ["u2"], shown: ["u2"] }))
+    await waitFor(() => expect(mockLoad).toHaveBeenLastCalledWith(week.from, week.to, ["me1", "u2"]))
   })
 
   it("showing a person in the People tab reloads with their id", async () => {
