@@ -196,6 +196,7 @@ export class EventsService {
         location: redacted ? null : meetingLocationFromJsynq(m),
         ownerId,
         ownerName: names.get(ownerId) || populated || undefined,
+        memberIds: [...new Set([ownerId, ...(m.visibleFor ?? []).map((v) => String(v))].filter(Boolean))],
         guests,
         origin: record ? 'booking_page' : m.agentThreadId ? 'agent' : 'team',
         ...(cardId && !redacted ? { cardId } : {}),

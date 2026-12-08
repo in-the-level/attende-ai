@@ -1,167 +1,305 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { cancelAgendaEventAction, createAgendaEventAction, loadAgendaEventsAction, loadAgendaMembersAction, updateAgendaEventAction } from "actions/attende/calendar"
+import { useSession } from "next-auth/react"
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import {
+  cancelAgendaEventAction,
+  createAgendaEventAction,
+  createBookingPageAction,
+  loadAgendaMembersAction,
+  updateAgendaEventAction,
+  updateBookingPageAction,
+} from "actions/attende/calendar"
 import { showToast } from "app/utils/showToast"
+import { Sheet, SheetContent, SheetTitle } from "components/ui/sheet"
 import { addDays, rangeOf } from "lib/attende/calendar/model"
-import type { AgendaEvent, AgendaEventInput, AgendaView as View, CalendarMember } from "lib/attende/calendar/types"
+import type { AgendaBookingPage, AgendaEvent, AgendaEventInput, AgendaView as View, BookingPageInput, CalendarMember } from "lib/attende/calendar/types"
 import type { AgendaTranslationKey } from "lib/i18n/translations/attende/agenda"
-import { PageLayout } from "../ui/PageLayout"
-import { actionClass } from "../ui/actionStyles"
-import { BookingPagesList } from "./BookingPagesList"
-import { CalendarGrid } from "./CalendarGrid"
+import { BookingPageEditor } from "./BookingPageEditor"
+import { type AgendaLeftTab, CalendarLeftPanel, type LeftPanelContentProps, LeftPanelBody, LeftPanelTabBar } from "./CalendarLeftPanel"
+import { CalendarPageHeader } from "./CalendarPageHeader"
+import { CalendarToolbar } from "./CalendarToolbar"
+import { CalendarWeekGrid } from "./CalendarWeekGrid"
+import { type ColleaguesDayPerson, ColleaguesDayView } from "./ColleaguesDayView"
 import { EventDialog } from "./EventDialog"
+import { PeopleTab, type PeopleTabMe } from "./panel/PeopleTab"
+import { useAgendaData } from "./useAgendaData"
 import { useAgendaT } from "./useAgendaT"
+import { useBookingPages } from "./useBookingPages"
+import { usePeopleSelection } from "./usePeopleSelection"
 
-const useIsNarrow = () => {
-  const [narrow, setNarrow] = useState(false)
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return
-    const mq = window.matchMedia("(max-width: 767px)")
-    const update = () => setNarrow(mq.matches)
-    update()
-    mq.addEventListener("change", update)
-    return () => mq.removeEventListener("change", update)
-  }, [])
-  return narrow
+const NARROW_QUERY = "(max-width: 767px)"
+const subscribeNarrow = (onChange: () => void) => {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return () => undefined
+  const mq = window.matchMedia(NARROW_QUERY)
+  mq.addEventListener("change", onChange)
+  return () => mq.removeEventListener("change", onChange)
 }
+const narrowNow = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(NARROW_QUERY).matches
 
-const errorKeyOf = (res: { status: number; reference?: string }): AgendaTranslationKey =>
+/**
+ * Phone width, read from `matchMedia` on the first client render (so a phone never starts on the week
+ * view). The server snapshot is "wide"; after hydration React re-reads the real width.
+ */
+const useIsNarrow = () => useSyncExternalStore(subscribeNarrow, narrowNow, () => false)
+
+const errorKeyOf = (res: { reference?: string }): AgendaTranslationKey =>
   res.reference === "EVENT_NOT_EDITABLE" ? "agendaNotEditable" : res.reference === "LOCATION_INVALID" ? "agendaLocationInvalid" : "agendaSaveError"
+const pageErrorKeyOf = (res: { reference?: string }): AgendaTranslationKey =>
+  res.reference === "PAGE_NOT_FOUND" ? "agendaPageNotFound" : res.reference === "LOCATION_INVALID" ? "agendaLocationInvalid" : "agendaPageSaveError"
 
+/** `pages` (the `?tab=pages` entry) opens the Booking tab of the left panel. */
 export type AgendaTab = "calendar" | "pages"
 
+type DialogState = { event: AgendaEvent } | { event: null; start: Date; end?: Date; allDay?: boolean; memberIds?: string[] }
+
+/**
+ * Agenda page: header, then the left panel (month, people, booking pages) next to the toolbar and the
+ * FullCalendar grid. Fills the height under the app shell; the grid scrolls inside. Phones: day view
+ * only, and the left panel opens as a bottom sheet.
+ */
 export function AgendaView({ initialTab = "calendar" }: { initialTab?: AgendaTab }) {
-  const { t, language } = useAgendaT()
+  const { t } = useAgendaT()
   const narrow = useIsNarrow()
-  const [tab, setTab] = useState<AgendaTab>(initialTab)
-  const [choice, setChoice] = useState<"week" | "month" | "day">("week")
+  const [choice, setChoice] = useState<View>("week")
   const view: View = narrow ? "day" : choice
-  const [anchor, setAnchor] = useState(() => new Date())
+  const [date, setDate] = useState(() => new Date())
+  const [panelOpen, setPanelOpen] = useState(true)
+  const [leftTab, setLeftTab] = useState<AgendaLeftTab>(initialTab === "pages" ? "booking" : "month")
+  const [sheetOpen, setSheetOpen] = useState(false)
   const [members, setMembers] = useState<CalendarMember[]>([])
-  const [filter, setFilter] = useState<string[]>([])
-  const [events, setEvents] = useState<AgendaEvent[]>([])
-  const [failed, setFailed] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [dialog, setDialog] = useState<{ event: AgendaEvent | null; start?: Date } | null>(null)
+  const [dialog, setDialog] = useState<DialogState | null>(null)
+  const [pageEditor, setPageEditor] = useState<{ page: AgendaBookingPage | null } | null>(null)
 
-  const { from, to } = useMemo(() => rangeOf(view, anchor), [view, anchor])
+  const { data: session, status: sessionStatus } = useSession()
+  const myId = session?.user?.id ? String(session.user.id) : null
+  // Before the session is known nothing is read; without a user id the selection is kept under "me".
+  const sessionKnown = sessionStatus !== "loading"
+  const people = usePeopleSelection(sessionKnown ? (myId ?? "me") : null)
 
-  // Only the latest request may write state: a slower, older response must not overwrite a newer range.
-  const latest = useRef(0)
-  const load = useCallback(async () => {
-    const id = ++latest.current
-    setLoading(true)
-    const res = await loadAgendaEventsAction(from, to, filter.length ? filter : undefined)
-    if (id !== latest.current) return
-    setLoading(false)
-    setFailed(!res.success)
-    if (res.success) setEvents(res.data)
-  }, [from, to, filter])
+  const { from, to } = useMemo(() => rangeOf(view, date), [view, date])
+  // Me + the people shown in the People tab. The API reads no filter as everyone's events, so without
+  // my id there is no filter. The first load waits for the saved selection (and the phone width).
+  const memberIds = useMemo(() => (myId ? [myId, ...people.selection.shown.filter((id) => id !== myId)] : undefined), [myId, people.selection.shown])
+  const { events, loading, failed, reload, replaceEvent } = useAgendaData({ from, to, memberIds, enabled: people.loaded })
+  const me = useMemo<PeopleTabMe | null>(() => {
+    if (!sessionKnown) return null
+    const user = session?.user
+    const fallback = { id: myId, name: user?.name ?? "", email: user?.email ?? "", image: user?.image ?? null }
+    return (myId && members.find((m) => m.id === myId)) || fallback
+  }, [members, myId, session?.user, sessionKnown])
+
+  // "By person" columns: me first, then the shown people in their saved order.
+  const columnPeople = useMemo<ColleaguesDayPerson[]>(() => {
+    if (!me?.id) return []
+    const byId = new Map(members.map((m) => [m.id, m]))
+    const others = people.selection.shown
+      .filter((id) => id !== me.id)
+      .map((id) => byId.get(id))
+      .filter((m): m is CalendarMember => Boolean(m))
+      .map((m) => ({ ...m, me: false }))
+    return [{ id: me.id, name: me.name, email: me.email, image: me.image, me: true }, ...others]
+  }, [me, members, people.selection.shown])
+  // The toggle exists in day view with 2+ people shown (not on phones); without that, the normal grid.
+  const canByPerson = !narrow && view === "day" && columnPeople.length >= 2
+  const [byPersonChoice, setByPersonChoice] = useState(false)
+  const byPerson = canByPerson && byPersonChoice
+
+  // Once the members are known, drop saved people who left the workspace so they do not count toward the caps.
+  const { selection, loaded: selectionLoaded, update: updateSelection } = people
+  useEffect(() => {
+    if (!selectionLoaded || members.length === 0) return
+    const ids = new Set(members.map((m) => m.id))
+    const pinned = selection.pinned.filter((id) => ids.has(id))
+    const shown = selection.shown.filter((id) => ids.has(id))
+    if (pinned.length !== selection.pinned.length || shown.length !== selection.shown.length) updateSelection({ pinned, shown })
+  }, [members, selection, selectionLoaded, updateSelection])
+  const bookings = useBookingPages()
 
   useEffect(() => {
-    void load()
-  }, [load])
-  useEffect(() => {
-    void loadAgendaMembersAction().then((res) => res.success && setMembers(res.data))
+    void loadAgendaMembersAction()
+      .then((res) => res.success && setMembers(res.data))
+      .catch(() => undefined)
   }, [])
 
-  const step = (dir: 1 | -1) =>
-    setAnchor((a) => (view === "month" ? new Date(a.getFullYear(), a.getMonth() + dir, 1) : addDays(a, dir * (view === "week" ? 7 : 1))))
+  // Phones: `?tab=pages` opens the sheet on the Booking tab (once, when the width is known).
+  const [sheetEntryDone, setSheetEntryDone] = useState(false)
+  useEffect(() => {
+    if (!narrow || sheetEntryDone) return
+    setSheetEntryDone(true)
+    if (initialTab === "pages") setSheetOpen(true)
+  }, [narrow, sheetEntryDone, initialTab])
 
-  const save = async (input: AgendaEventInput, id?: string): Promise<AgendaTranslationKey | null> => {
-    const res = id ? await updateAgendaEventAction(id, input) : await createAgendaEventAction(input)
-    if (!res.success) return errorKeyOf(res)
-    await load()
-    return null
+  const step = useCallback(
+    (dir: 1 | -1) =>
+      setDate((d) => (view === "month" ? new Date(d.getFullYear(), d.getMonth() + dir, 1) : addDays(d, dir * (view === "week" ? 7 : 1)))),
+    [view]
+  )
+  const goPrev = useCallback(() => step(-1), [step])
+  const goNext = useCallback(() => step(1), [step])
+  const goToday = useCallback(() => setDate(new Date()), [])
+  const refresh = useCallback(() => void reload(), [reload])
+
+  const selectDate = useCallback(
+    (day: Date) => {
+      setDate(day)
+      if (narrow) setSheetOpen(false)
+    },
+    [narrow]
+  )
+
+  const openNew = useCallback(
+    (start: Date, end?: Date, allDay?: boolean, memberIds?: string[]) => setDialog({ event: null, start, end, allDay, memberIds }),
+    []
+  )
+  // An all-day pick keeps the dialog's default end (one hour), used only if "all day" is turned off.
+  const onCreate = useCallback((start: Date, end: Date, allDay: boolean) => openNew(start, allDay ? undefined : end, allDay), [openNew])
+  const onOpen = useCallback((event: AgendaEvent) => setDialog({ event }), [])
+  const onCreateWith = useCallback((start: Date, end: Date, memberIds: string[]) => openNew(start, end, false, memberIds), [openNew])
+  const hidePerson = useCallback(
+    (id: string) => updateSelection({ pinned: selection.pinned, shown: selection.shown.filter((s) => s !== id) }),
+    [selection, updateSelection]
+  )
+
+  const onMove = useCallback(
+    async (event: AgendaEvent, start: Date, end: Date | null, allDay: boolean): Promise<boolean> => {
+      // Same payloads as the event dialog: all-day sends the local midnight and no end.
+      const input: AgendaEventInput =
+        allDay || !end ? { start: start.toISOString(), allDay: true } : { start: start.toISOString(), end: end.toISOString(), allDay: false }
+      const res = await updateAgendaEventAction(event.id, input).catch(() => ({ success: false as const, reference: undefined }))
+      if (!res.success) {
+        showToast("error", t(errorKeyOf(res)))
+        return false
+      }
+      replaceEvent(res.data)
+      return true
+    },
+    [replaceEvent, t]
+  )
+
+  const saveEvent = async (input: AgendaEventInput, id?: string): Promise<AgendaTranslationKey | null> => {
+    try {
+      const res = id ? await updateAgendaEventAction(id, input) : await createAgendaEventAction(input)
+      if (!res.success) return errorKeyOf(res)
+      await reload()
+      return null
+    } catch {
+      return "agendaSaveError"
+    }
   }
-  const cancel = async (id: string): Promise<AgendaTranslationKey | null> => {
-    const res = await cancelAgendaEventAction(id)
-    if (!res.success) {
-      if (res.reference === "EVENT_NOT_EDITABLE") return "agendaNotEditable"
-      showToast("error", t("agendaCancelError"))
+  // The error shows once, inline in the dialog (no toast).
+  const cancelEvent = async (id: string): Promise<AgendaTranslationKey | null> => {
+    try {
+      const res = await cancelAgendaEventAction(id)
+      if (!res.success) return res.reference === "EVENT_NOT_EDITABLE" ? "agendaNotEditable" : "agendaCancelError"
+      await reload()
+      return null
+    } catch {
       return "agendaCancelError"
     }
-    await load()
-    return null
+  }
+  const savePage = async (input: BookingPageInput, id?: string): Promise<AgendaTranslationKey | null> => {
+    try {
+      const res = id ? await updateBookingPageAction(id, input) : await createBookingPageAction(input)
+      if (!res.success) return pageErrorKeyOf(res)
+      await bookings.reload()
+      return null
+    } catch {
+      return "agendaPageSaveError"
+    }
   }
 
-  const title = new Intl.DateTimeFormat(language === "portuguese" ? "pt-BR" : language === "spanish" ? "es" : "en", view === "day" ? { dateStyle: "full" } : { month: "long", year: "numeric" }).format(anchor)
-  const toggle = (id: string) => setFilter((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))
-  const chip = (on: boolean) => actionClass({ variant: on ? "primary" : "secondary", size: "sm" })
+  const togglePanel = useCallback(() => setPanelOpen((o) => !o), [])
+  const editPage = useCallback((page: AgendaBookingPage | null) => setPageEditor({ page }), [])
+
+  const leftContent: LeftPanelContentProps = {
+    monthProps: { date, view, onSelectDate: selectDate },
+    peopleSlot: <PeopleTab me={me} members={members} selection={people.selection} onChange={people.update} />,
+    bookingProps: {
+      pages: bookings.pages,
+      status: bookings.status,
+      ensureLoaded: bookings.ensureLoaded,
+      reload: bookings.reload,
+      onEdit: editPage,
+      onUpdated: bookings.replacePage,
+    },
+  }
+  const draft = dialog && "start" in dialog ? dialog : null
 
   return (
-    <PageLayout
-      title={t("agendaTitle")}
-      subtitle={t("agendaSubtitle")}
-      actions={
-        tab === "calendar" ? (
-          <button type="button" onClick={() => setDialog({ event: null, start: new Date() })} className={actionClass({ variant: "primary", size: "md" })}>
-            {t("agendaNewEvent")}
-          </button>
-        ) : undefined
-      }
-    >
-      <div role="group" aria-label={t("agendaTabsLabel")} className="mb-4 flex gap-1">
-        <button type="button" aria-pressed={tab === "calendar"} onClick={() => setTab("calendar")} className={chip(tab === "calendar")}>
-          {t("agendaTabCalendar")}
-        </button>
-        <button type="button" aria-pressed={tab === "pages"} onClick={() => setTab("pages")} className={chip(tab === "pages")}>
-          {t("agendaTabPages")}
-        </button>
-      </div>
-      {tab === "pages" ? (
-        <BookingPagesList members={members} />
-      ) : (
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" aria-label={t("agendaPrev")} onClick={() => step(-1)} className={actionClass({ variant: "secondary", size: "sm" })}>
-            ‹
-          </button>
-          <button type="button" onClick={() => setAnchor(new Date())} className={actionClass({ variant: "secondary", size: "sm" })}>
-            {t("agendaToday")}
-          </button>
-          <button type="button" aria-label={t("agendaNext")} onClick={() => step(1)} className={actionClass({ variant: "secondary", size: "sm" })}>
-            ›
-          </button>
-          <h2 className="mx-2 text-body-16 font-semibold capitalize text-neutral-900">{title}</h2>
-          {!narrow && (
-            <div role="group" aria-label={t("agendaViewSwitch")} className="ml-auto flex gap-1">
-              <button type="button" aria-pressed={choice === "week"} onClick={() => setChoice("week")} className={chip(choice === "week")}>
-                {t("agendaViewWeek")}
-              </button>
-              <button type="button" aria-pressed={choice === "month"} onClick={() => setChoice("month")} className={chip(choice === "month")}>
-                {t("agendaViewMonth")}
-              </button>
+    <>
+      {/* The screen minus the phone header and tab bar (7rem), like the inbox: no page scroll, the grid scrolls inside. */}
+      <div className="flex h-[calc(100dvh-7rem-env(safe-area-inset-bottom))] min-h-[480px] w-full flex-col gap-3 bg-white p-3 md:px-4 md:pt-3.5 lg:h-dvh">
+        <CalendarPageHeader onNewEvent={() => openNew(new Date())} />
+
+        <div className="flex min-h-0 flex-1 gap-3">
+          {!narrow && <CalendarLeftPanel open={panelOpen} tab={leftTab} onToggle={togglePanel} onTabChange={setLeftTab} {...leftContent} />}
+
+          <section className="flex min-w-0 flex-1 flex-col gap-2.5">
+            <CalendarToolbar
+              view={view}
+              date={date}
+              onToday={goToday}
+              onPrev={goPrev}
+              onNext={goNext}
+              onViewChange={setChoice}
+              showViewSwitch={!narrow}
+              onRefresh={refresh}
+              isRefreshing={loading}
+              onOpenPanel={narrow ? () => setSheetOpen(true) : undefined}
+              byPerson={canByPerson ? { on: byPerson, onChange: setByPersonChoice } : undefined}
+            />
+            {failed && (
+              <div
+                role="alert"
+                className="flex items-center justify-between gap-3 rounded-lg border border-error-lighter bg-error-clean px-3 py-2 text-body-12 text-error-darkest"
+              >
+                <span>{t("agendaLoadError")}</span>
+                <button type="button" onClick={refresh} className="shrink-0 font-semibold underline underline-offset-2">
+                  {t("agendaRetry")}
+                </button>
+              </div>
+            )}
+            <div aria-busy={loading || undefined} className="min-h-0 flex-1 overflow-hidden rounded-lg border border-neutral-border">
+              {byPerson ? (
+                <ColleaguesDayView date={date} people={columnPeople} events={events} onOpen={onOpen} onCreate={onCreateWith} onHidePerson={hidePerson} />
+              ) : (
+                <CalendarWeekGrid view={view} date={date} events={events} onCreate={onCreate} onOpen={onOpen} onMove={onMove} />
+              )}
             </div>
-          )}
-        </div>
-        {members.length > 0 && (
-          <div role="group" aria-label={t("agendaFilterLabel")} className="flex flex-wrap gap-1.5">
-            <button type="button" aria-pressed={filter.length === 0} onClick={() => setFilter([])} className={chip(filter.length === 0)}>
-              {t("agendaFilterEveryone")}
-            </button>
-            {members.map((m) => (
-              <button key={m.id} type="button" aria-pressed={filter.includes(m.id)} onClick={() => toggle(m.id)} className={chip(filter.includes(m.id))}>
-                {m.name || m.email}
-              </button>
-            ))}
-          </div>
-        )}
-        {failed && (
-          <div role="alert" className="flex items-center gap-3 text-body-14 text-error-dark">
-            {t("agendaLoadError")}
-            <button type="button" onClick={() => void load()} className={actionClass({ variant: "secondary", size: "sm" })}>
-              {t("agendaRetry")}
-            </button>
-          </div>
-        )}
-        <div aria-busy={loading || undefined} className={loading ? "opacity-70 transition-opacity" : undefined}>
-          <CalendarGrid events={events} view={view} anchor={anchor} onEventClick={(event) => setDialog({ event })} onSlotClick={(start) => setDialog({ event: null, start })} onDayOpen={(day) => { setAnchor(day); setChoice("day") }} />
+          </section>
         </div>
       </div>
+
+      {narrow && (
+        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+          <SheetContent side="bottom" aria-describedby={undefined} className="flex max-h-[85dvh] flex-col gap-3 rounded-t-2xl px-3 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4">
+            <SheetTitle className="sr-only">{t("agendaPanelLabel")}</SheetTitle>
+            <LeftPanelTabBar tab={leftTab} onTabChange={setLeftTab} />
+            <div className="min-h-0 overflow-y-auto rounded-lg bg-neutral-10 p-2.5">
+              <LeftPanelBody tab={leftTab} {...leftContent} />
+            </div>
+          </SheetContent>
+        </Sheet>
       )}
-      {dialog && <EventDialog open onOpenChange={(open) => !open && setDialog(null)} event={dialog.event} initialStart={dialog.start} members={members} onSave={save} onCancelEvent={cancel} />}
-    </PageLayout>
+
+      {dialog && (
+        <EventDialog
+          open
+          onOpenChange={(open) => !open && setDialog(null)}
+          event={dialog.event}
+          initialStart={draft?.start}
+          initialEnd={draft?.end}
+          initialAllDay={draft?.allDay}
+          initialMemberIds={draft?.memberIds}
+          members={members}
+          onSave={saveEvent}
+          onCancelEvent={cancelEvent}
+        />
+      )}
+      {pageEditor && (
+        <BookingPageEditor open onOpenChange={(open) => !open && setPageEditor(null)} page={pageEditor.page} members={members} onSave={savePage} />
+      )}
+    </>
   )
 }

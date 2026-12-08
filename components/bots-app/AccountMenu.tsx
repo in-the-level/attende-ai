@@ -7,17 +7,12 @@ import { Dropdown, DropdownTrigger } from "components/ui/dropdown-menu"
 import { useUserLanguage } from "context/UserLanguageContext"
 import { useProfilePhotoUrl } from "lib/attende/profilePhoto"
 import { APP_LANGUAGES, translateLocale } from "lib/i18n/translations/attende/locale"
-import { UserAvatar } from "./account/UserAvatar"
+import { initialsOf, UserAvatar } from "./account/UserAvatar"
 import { BOTS_BRAND, BOTS_ROUTES } from "./brand"
 import { MenuContent, MenuItem } from "./ui/Menu"
 import { useBotsAppT } from "./useBotsAppT"
 
-export function initialsOf(name?: string | null, email?: string | null): string {
-  const source = (name?.trim() || email?.trim() || "?").replace(/@.*/, "")
-  const parts = source.split(/[\s._-]+/).filter(Boolean)
-  const letters = parts.length > 1 ? `${parts[0]![0]}${parts[1]![0]}` : source.slice(0, 2)
-  return letters.toUpperCase()
-}
+export { initialsOf }
 
 /** Avatar button with profile, "Back to JSYNQ" and sign out. Sign out only ends the bots-app session. */
 export function AccountMenu({ variant = "avatar" }: { variant?: "avatar" | "row" }) {

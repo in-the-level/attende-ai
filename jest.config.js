@@ -10,6 +10,17 @@ const moduleResolution = {
   moduleNameMapper: { "^@/(.*)$": ["<rootDir>/src/$1", "<rootDir>/$1"] },
 }
 
+// FullCalendar (agenda grid) renders with preact. jsdom's "browser" export condition picks preact's ESM build,
+// which jest cannot run: point at the CommonJS build of the copy FullCalendar itself resolves.
+const path = require("path")
+const fullCalendarDir = path.dirname(require.resolve("@fullcalendar/core"))
+const preactCjs = (id) => require.resolve(id, { paths: [fullCalendarDir] })
+const preactMapper = {
+  "^preact$": preactCjs("preact"),
+  "^preact/compat$": preactCjs("preact/compat"),
+  "^preact/hooks$": preactCjs("preact/hooks"),
+}
+
 /** The app: components, hooks, actions (jsdom unless a file asks for node). */
 const appConfig = {
   displayName: "app",
@@ -19,7 +30,7 @@ const appConfig = {
   testPathIgnorePatterns: ["<rootDir>/e2e", ".*/__mocks__/.*", "<rootDir>/server/"],
   testMatch: ["**/__tests__/**/*.[jt]s?(x)", "**/?(*.)+(spec|test).[jt]s?(x)"],
   ...moduleResolution,
-  moduleNameMapper: { ...moduleResolution.moduleNameMapper, "^server-only$": "<rootDir>/server/test/serverOnlyStub.js" },
+  moduleNameMapper: { ...moduleResolution.moduleNameMapper, ...preactMapper, "^server-only$": "<rootDir>/server/test/serverOnlyStub.js" },
 }
 
 /** The Attende backend (server/): node, dummy env, in-memory Mongo, fake JSYNQ and Stripe. */
