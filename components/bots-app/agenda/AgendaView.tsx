@@ -20,6 +20,7 @@ import { type AgendaLeftTab, CalendarLeftPanel, type LeftPanelContentProps, Left
 import { CalendarPageHeader } from "./CalendarPageHeader"
 import { CalendarToolbar } from "./CalendarToolbar"
 import { CalendarWeekGrid } from "./CalendarWeekGrid"
+import { type ColleaguesDayPerson, ColleaguesDayView } from "./ColleaguesDayView"
 import { EventDialog } from "./EventDialog"
 import { PeopleTab, type PeopleTabMe } from "./panel/PeopleTab"
 import { useAgendaData } from "./useAgendaData"
@@ -50,7 +51,7 @@ const pageErrorKeyOf = (res: { reference?: string }): AgendaTranslationKey =>
 /** `pages` (the `?tab=pages` entry) opens the Booking tab of the left panel. */
 export type AgendaTab = "calendar" | "pages"
 
-type DialogState = { event: AgendaEvent } | { event: null; start: Date; end?: Date; allDay?: boolean }
+type DialogState = { event: AgendaEvent } | { event: null; start: Date; end?: Date; allDay?: boolean; memberIds?: string[] }
 
 /**
  * Agenda page: header, then the left panel (month, people, booking pages) next to the toolbar and the
@@ -87,6 +88,25 @@ export function AgendaView({ initialTab = "calendar" }: { initialTab?: AgendaTab
     const fallback = { id: myId, name: user?.name ?? "", email: user?.email ?? "", image: user?.image ?? null }
     return (myId && members.find((m) => m.id === myId)) || fallback
   }, [members, myId, session?.user, sessionKnown])
+
+  // "By person" columns: me first, then the shown people in their saved order.
+  const columnPeople = useMemo<ColleaguesDayPerson[]>(() => {
+    if (!me?.id) return []
+    const byId = new Map(members.map((m) => [m.id, m]))
+    const others = people.selection.shown
+      .filter((id) => id !== me.id)
+      .map((id) => byId.get(id))
+      .filter((m): m is CalendarMember => Boolean(m))
+      .map((m) => ({ ...m, me: false }))
+    return [{ id: me.id, name: me.name, email: me.email, image: me.image, me: true }, ...others]
+  }, [me, members, people.selection.shown])
+  // The toggle exists in day view with 2+ people shown (not on phones); losing that condition resets it.
+  const canByPerson = !narrow && view === "day" && columnPeople.length >= 2
+  const [byPersonChoice, setByPersonChoice] = useState(false)
+  useEffect(() => {
+    if (!canByPerson) setByPersonChoice(false)
+  }, [canByPerson])
+  const byPerson = canByPerson && byPersonChoice
 
   // Once the members are known, drop saved people who left the workspace so they do not count toward the caps.
   const { selection, loaded: selectionLoaded, update: updateSelection } = people
@@ -131,10 +151,18 @@ export function AgendaView({ initialTab = "calendar" }: { initialTab?: AgendaTab
     [narrow]
   )
 
-  const openNew = useCallback((start: Date, end?: Date, allDay?: boolean) => setDialog({ event: null, start, end, allDay }), [])
+  const openNew = useCallback(
+    (start: Date, end?: Date, allDay?: boolean, memberIds?: string[]) => setDialog({ event: null, start, end, allDay, memberIds }),
+    []
+  )
   // An all-day pick keeps the dialog's default end (one hour), used only if "all day" is turned off.
   const onCreate = useCallback((start: Date, end: Date, allDay: boolean) => openNew(start, allDay ? undefined : end, allDay), [openNew])
   const onOpen = useCallback((event: AgendaEvent) => setDialog({ event }), [])
+  const onCreateWith = useCallback((start: Date, end: Date, memberIds: string[]) => openNew(start, end, false, memberIds), [openNew])
+  const hidePerson = useCallback(
+    (id: string) => updateSelection({ pinned: selection.pinned, shown: selection.shown.filter((s) => s !== id) }),
+    [selection, updateSelection]
+  )
 
   const onMove = useCallback(
     async (event: AgendaEvent, start: Date, end: Date | null, allDay: boolean): Promise<boolean> => {
@@ -213,6 +241,7 @@ export function AgendaView({ initialTab = "calendar" }: { initialTab?: AgendaTab
               onRefresh={refresh}
               isRefreshing={loading}
               onOpenPanel={narrow ? () => setSheetOpen(true) : undefined}
+              byPerson={canByPerson ? { on: byPerson, onChange: setByPersonChoice } : undefined}
             />
             {failed && (
               <div
@@ -226,7 +255,11 @@ export function AgendaView({ initialTab = "calendar" }: { initialTab?: AgendaTab
               </div>
             )}
             <div aria-busy={loading || undefined} className="min-h-0 flex-1 overflow-hidden rounded-lg border border-neutral-border">
-              <CalendarWeekGrid view={view} date={date} events={events} onCreate={onCreate} onOpen={onOpen} onMove={onMove} />
+              {byPerson ? (
+                <ColleaguesDayView date={date} people={columnPeople} events={events} onOpen={onOpen} onCreate={onCreateWith} onHidePerson={hidePerson} />
+              ) : (
+                <CalendarWeekGrid view={view} date={date} events={events} onCreate={onCreate} onOpen={onOpen} onMove={onMove} />
+              )}
             </div>
           </section>
         </div>
@@ -252,6 +285,7 @@ export function AgendaView({ initialTab = "calendar" }: { initialTab?: AgendaTab
           initialStart={draft?.start}
           initialEnd={draft?.end}
           initialAllDay={draft?.allDay}
+          initialMemberIds={draft?.memberIds}
           members={members}
           onSave={saveEvent}
           onCancelEvent={cancelEvent}

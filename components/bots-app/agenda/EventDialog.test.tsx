@@ -80,6 +80,19 @@ describe("EventDialog", () => {
     expect(input.end).toBeUndefined()
   })
 
+  it("preselects the members it is opened with", async () => {
+    const members = [
+      { id: "u2", name: "Bruno Lima", email: "bruno@acme.test", image: null },
+      { id: "u3", name: "Carla Dias", email: "carla@acme.test", image: null },
+    ]
+    const { onSave } = setup({ members, initialMemberIds: ["u2"] })
+    expect(screen.getByLabelText("Bruno Lima")).toBeChecked()
+    expect(screen.getByLabelText("Carla Dias")).not.toBeChecked()
+    await userEvent.type(screen.getByLabelText("Title"), "Sync")
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(onSave.mock.calls[0][0]).toMatchObject({ memberIds: ["u2"] })
+  })
+
   it("editing the title of an overnight event keeps its end", async () => {
     const start = new Date(2026, 11, 9, 22).toISOString()
     const end = new Date(2026, 11, 10, 2).toISOString()

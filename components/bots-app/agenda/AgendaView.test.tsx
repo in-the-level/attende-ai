@@ -12,8 +12,19 @@ let mockSession: { data: { user: { id?: string; name?: string; email?: string } 
 jest.mock("next-auth/react", () => ({ useSession: () => mockSession }))
 jest.mock("./BookingPageEditor", () => ({ BookingPageEditor: () => <div data-testid="page-editor" /> }))
 jest.mock("./EventDialog", () => ({
-  EventDialog: (p: { event: AgendaEvent | null; initialStart?: Date }) => (
-    <div data-testid="event-dialog">{p.event ? p.event.title : `new ${p.initialStart?.toISOString()}`}</div>
+  EventDialog: (p: { event: AgendaEvent | null; initialStart?: Date; initialMemberIds?: string[] }) => (
+    <div data-testid="event-dialog" data-members={p.initialMemberIds?.join(",")}>
+      {p.event ? p.event.title : `new ${p.initialStart?.toISOString()}`}
+    </div>
+  ),
+}))
+jest.mock("./ColleaguesDayView", () => ({
+  ColleaguesDayView: (p: { people: { id: string }[]; onCreate: (s: Date, e: Date, ids: string[]) => void }) => (
+    <div data-testid="by-person" data-people={p.people.map((x) => x.id).join(",")}>
+      <button type="button" onClick={() => p.onCreate(new Date(2099, 0, 1, 12), new Date(2099, 0, 1, 13), ["u2"])}>
+        free slot
+      </button>
+    </div>
   ),
 }))
 const mockGrid = jest.fn()
@@ -299,5 +310,46 @@ describe("AgendaView", () => {
     await userEvent.click(await screen.findByRole("checkbox", { name: "Show Bruno Lima on the calendar" }))
     await waitFor(() => expect(mockLoad).toHaveBeenLastCalledWith(week.from, week.to, ["me1", "u2"]))
     expect(JSON.parse(window.localStorage.getItem("attende.agenda.people.me1")!)).toEqual({ pinned: ["u2"], shown: ["u2"] })
+  })
+
+  describe("By person", () => {
+    const toDay = async () => {
+      const views = screen.getByRole("group", { name: "Calendar view" })
+      await userEvent.click(within(views).getByRole("button", { name: "Day" }))
+    }
+
+    it("is offered only in day view with 2+ people shown", async () => {
+      window.localStorage.setItem("attende.agenda.people.me1", JSON.stringify({ pinned: ["u2"], shown: ["u2"] }))
+      await renderView(<AgendaView />)
+      await waitFor(() => expect(mockLoad).toHaveBeenCalled())
+      expect(screen.queryByRole("button", { name: "By person" })).not.toBeInTheDocument()
+      await toDay()
+      expect(await screen.findByRole("button", { name: "By person" })).toHaveAttribute("aria-pressed", "false")
+    })
+
+    it("is not offered with only me shown", async () => {
+      await renderView(<AgendaView />)
+      await toDay()
+      expect(screen.queryByRole("button", { name: "By person" })).not.toBeInTheDocument()
+    })
+
+    it("shows the columns (me first), creates with the people preselected, and resets off day view", async () => {
+      window.localStorage.setItem("attende.agenda.people.me1", JSON.stringify({ pinned: ["u2"], shown: ["u2"] }))
+      await renderView(<AgendaView />)
+      await toDay()
+      await userEvent.click(await screen.findByRole("button", { name: "By person" }))
+      expect(screen.getByTestId("by-person")).toHaveAttribute("data-people", "me1,u2")
+      expect(screen.queryByTestId("grid")).not.toBeInTheDocument()
+
+      await userEvent.click(screen.getByRole("button", { name: "free slot" }))
+      expect(screen.getByTestId("event-dialog")).toHaveAttribute("data-members", "u2")
+
+      const views = screen.getByRole("group", { name: "Calendar view" })
+      await userEvent.click(within(views).getByRole("button", { name: "Week" }))
+      expect(screen.getByTestId("grid")).toBeInTheDocument()
+      await toDay()
+      expect(screen.getByTestId("grid")).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: "By person" })).toHaveAttribute("aria-pressed", "false")
+    })
   })
 })

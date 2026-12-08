@@ -18,6 +18,8 @@ type Props = {
   /** A new event's end (a range picked on the grid); defaults to one hour after the start. */
   initialEnd?: Date
   initialAllDay?: boolean
+  /** A new event's members, preselected (a free-for-everyone slot of the "By person" view). */
+  initialMemberIds?: string[]
   members: CalendarMember[]
   /** Resolves to a translation key of the error, or `null` on success. */
   onSave: (input: AgendaEventInput, id?: string) => Promise<AgendaTranslationKey | null>
@@ -39,7 +41,7 @@ export function EventDialog(props: Props) {
   )
 }
 
-function Body({ onOpenChange, event, initialStart, initialEnd, initialAllDay, members, onSave, onCancelEvent }: Props) {
+function Body({ onOpenChange, event, initialStart, initialEnd, initialAllDay, initialMemberIds, members, onSave, onCancelEvent }: Props) {
   const { t, language } = useAgendaT()
   const [editing, setEditing] = useState(event === null)
   const [confirming, setConfirming] = useState(false)
@@ -60,7 +62,7 @@ function Body({ onOpenChange, event, initialStart, initialEnd, initialAllDay, me
   const [description, setDescription] = useState("")
   const [descriptionTouched, setDescriptionTouched] = useState(false)
   const [guests, setGuests] = useState("")
-  const [memberIds, setMemberIds] = useState<string[]>([])
+  const [memberIds, setMemberIds] = useState<string[]>(() => (event ? [] : (initialMemberIds ?? [])))
   const [fieldError, setFieldError] = useState<AgendaTranslationKey | null>(null)
 
   useEffect(() => setErrorKey(null), [editing])

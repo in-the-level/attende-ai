@@ -2,7 +2,7 @@
 
 import { format } from "date-fns"
 import { enUS } from "date-fns/locale"
-import { ArrowLeft2, ArrowRight2, Global, Refresh2, SidebarRight } from "iconsax-react"
+import { ArrowLeft2, ArrowRight2, Global, People, Refresh2, SidebarRight } from "iconsax-react"
 import { memo, useMemo } from "react"
 import { cn } from "@/lib/utils"
 import { addDays, startOfWeek } from "lib/attende/calendar/model"
@@ -26,6 +26,8 @@ export type CalendarToolbarProps = {
   isRefreshing: boolean
   /** Phones: opens the left panel as a sheet. */
   onOpenPanel?: () => void
+  /** Day view with 2+ people shown (not on phones): the "By person" toggle. Omitted hides it. */
+  byPerson?: { on: boolean; onChange: (on: boolean) => void }
 }
 
 const VIEW_MODES: AgendaView[] = ["day", "week", "month"]
@@ -80,6 +82,7 @@ function CalendarToolbarImpl({
   onRefresh,
   isRefreshing,
   onOpenPanel,
+  byPerson,
 }: CalendarToolbarProps) {
   const { t, language } = useAgendaT()
   const { city, gmt } = useMemo(() => {
@@ -124,6 +127,21 @@ function CalendarToolbarImpl({
           <span className="min-w-0 max-w-[120px] truncate font-semibold">{city}</span>
           <span className="hidden text-neutral-400 sm:inline">{gmt}</span>
         </span>
+
+        {byPerson && (
+          <button
+            type="button"
+            aria-pressed={byPerson.on}
+            onClick={() => byPerson.onChange(!byPerson.on)}
+            className={cn(
+              "flex h-8 items-center gap-1.5 rounded border px-2.5 text-body-12 font-semibold transition-colors",
+              byPerson.on ? "border-primary-dark bg-neutral-10 text-neutral-900" : "border-neutral-50 bg-white text-neutral-700 hover:bg-neutral-10"
+            )}
+          >
+            <People size={14} aria-hidden />
+            {t("agendaByPerson")}
+          </button>
+        )}
 
         {showViewSwitch && (
           <div role="group" aria-label={t("agendaViewSwitch")} className="flex h-8 items-center rounded border border-neutral-50 p-0.5 text-body-12">

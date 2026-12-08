@@ -157,6 +157,14 @@ export const agendaEntries = {
   agendaHoursTo: { en: "{day} until", pt: "{day} até", es: "{day} hasta" },
   agendaHoursOverlap: { en: "{day}: the hours overlap", pt: "{day}: os horários se sobrepõem", es: "{day}: los horarios se superponen" },
   agendaHoursOrder: { en: "{day}: each end must be after its start", pt: "{day}: cada fim deve ser depois do início", es: "{day}: cada fin debe ser después del inicio" },
+  agendaByPerson: { en: "By person", pt: "Por pessoa", es: "Por persona" },
+  agendaByPersonMyAgenda: { en: "My agenda", pt: "Minha agenda", es: "Mi agenda" },
+  agendaByPersonColumn: { en: "{name}'s agenda", pt: "Agenda de {name}", es: "Agenda de {name}" },
+  agendaByPersonHide: { en: "Hide {name}", pt: "Ocultar {name}", es: "Ocultar a {name}" },
+  agendaByPersonFree: { en: "Free for everyone", pt: "Livre para todos", es: "Libre para todos" },
+  agendaByPersonScheduleHere: { en: "Schedule here", pt: "Agendar aqui", es: "Agendar aquí" },
+  agendaByPersonFreeAria: { en: "Free for everyone {range}, schedule here", pt: "Livre para todos {range}, agendar aqui", es: "Libre para todos {range}, agendar aquí" },
+  agendaByPersonNoFree: { en: "No time free for everyone between 08:00 and 18:00.", pt: "Nenhum horário livre para todos entre 08:00 e 18:00.", es: "Ningún horario libre para todos entre las 08:00 y las 18:00." },
   agendaHoursNone: { en: "Open at least one day", pt: "Abra pelo menos um dia", es: "Abre al menos un día" },
 } satisfies Record<string, ShellEntry>
 
