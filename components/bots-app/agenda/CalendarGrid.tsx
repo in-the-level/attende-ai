@@ -1,7 +1,7 @@
 "use client"
 
 import { cn } from "@/lib/utils"
-import { addDays, allDayOn, blockOf, eventEnd, eventStart, sameDay, startOfDay, timedOn, toTimeInput, visibleDays } from "lib/attende/calendar/model"
+import { allDayOn, eventEnd, eventStart, layoutDay, sameDay, startOfDay, timedOn, toTimeInput, visibleDays } from "lib/attende/calendar/model"
 import type { AgendaEvent, AgendaView } from "lib/attende/calendar/types"
 import { type AgendaT, useAgendaT } from "./useAgendaT"
 
@@ -100,10 +100,17 @@ function TimeGrid({ days, events, t, language, onEventClick, onSlotClick }: Prop
                   />
                 )
               })}
-              {timedOn(events, day).map((e) => {
-                const { top, height } = blockOf(e, day)
-                return <EventChip key={e.id} event={e} t={t} onClick={onEventClick} compact style={{ position: "absolute", top: `${top}%`, height: `${height}%`, left: 2, right: 2, width: "auto" }} />
-              })}
+              {layoutDay(events, day).map(({ event: e, top, height, col, cols }) => (
+                // Overlapping events share the column side by side: each takes 1/cols of the width.
+                <EventChip
+                  key={e.id}
+                  event={e}
+                  t={t}
+                  onClick={onEventClick}
+                  compact
+                  style={{ position: "absolute", top: `${top}%`, height: `${height}%`, left: `calc(${(col * 100) / cols}% + 2px)`, width: `calc(${100 / cols}% - 4px)` }}
+                />
+              ))}
             </div>
           ))}
         </div>

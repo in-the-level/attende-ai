@@ -53,7 +53,9 @@ function Body({ onOpenChange, event, initialStart, members, onSave, onCancelEven
   const [endTime, setEndTime] = useState(toTimeInput(end0))
   const [allDay, setAllDay] = useState(event?.allDay ?? false)
   const [location, setLocation] = useState<CalendarLocation | null>(event?.location ?? null)
+  // AgendaEvent carries no description, so an edit starts blank: only text the user typed is sent; blank keeps the stored one.
   const [description, setDescription] = useState("")
+  const [descriptionTouched, setDescriptionTouched] = useState(false)
   const [guests, setGuests] = useState("")
   const [memberIds, setMemberIds] = useState<string[]>([])
   const [fieldError, setFieldError] = useState<AgendaTranslationKey | null>(null)
@@ -90,7 +92,7 @@ function Body({ onOpenChange, event, initialStart, members, onSave, onCancelEven
       start: start.toISOString(),
       allDay,
       ...(allDay ? {} : { end: end.toISOString() }),
-      ...(description.trim() ? { description: description.trim() } : {}),
+      ...((event === null || descriptionTouched) && description.trim() ? { description: description.trim() } : {}),
       ...(location ? { location } : {}),
       ...(emails.length ? { guestEmails: emails } : {}),
       ...(memberIds.length ? { memberIds } : {}),
@@ -228,7 +230,23 @@ function Body({ onOpenChange, event, initialStart, members, onSave, onCancelEven
         <label htmlFor="agenda-description" className="mb-1 block text-body-13 font-medium text-neutral-700">
           {t("agendaFieldDescription")}
         </label>
-        <textarea id="agenda-description" rows={3} maxLength={5000} value={description} onChange={(e) => setDescription(e.target.value)} className={`${INPUT} h-auto py-2`} />
+        <textarea
+          id="agenda-description"
+          rows={3}
+          maxLength={5000}
+          value={description}
+          aria-describedby={event ? "agenda-description-hint" : undefined}
+          onChange={(e) => {
+            setDescription(e.target.value)
+            setDescriptionTouched(true)
+          }}
+          className={`${INPUT} h-auto py-2`}
+        />
+        {event && (
+          <p id="agenda-description-hint" className="mt-1 text-body-12 text-neutral-500">
+            {t("agendaDescriptionKeepHint")}
+          </p>
+        )}
       </div>
       {event === null && (
       <div>

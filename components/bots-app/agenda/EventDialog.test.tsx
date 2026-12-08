@@ -90,4 +90,28 @@ describe("EventDialog", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save" }))
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ title: "Night shift", start, end }), "e1")
   })
+
+  it("editing keeps the stored description unless the user types a new one", async () => {
+    const { onSave } = setup({ event: event({}) })
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }))
+    expect(screen.getByText("Leave blank to keep the current description.")).toBeInTheDocument()
+    expect(screen.getByLabelText("Description")).toHaveAccessibleDescription("Leave blank to keep the current description.")
+    await userEvent.type(screen.getByLabelText("Description"), "x")
+    await userEvent.clear(screen.getByLabelText("Description"))
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(onSave.mock.calls[0][0]).not.toHaveProperty("description")
+  })
+
+  it("editing sends the description the user typed", async () => {
+    const { onSave } = setup({ event: event({}) })
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }))
+    await userEvent.type(screen.getByLabelText("Description"), "New agenda")
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ description: "New agenda" }), "e1")
+  })
+
+  it("creating shows no keep-description hint", () => {
+    setup({ event: null })
+    expect(screen.queryByText("Leave blank to keep the current description.")).not.toBeInTheDocument()
+  })
 })

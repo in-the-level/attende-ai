@@ -64,3 +64,35 @@ export function blockOf(e: AgendaEvent, day: Date): { top: number; height: numbe
   const endMin = Math.min(1440, (eventEnd(e).getTime() - dayStart) / 60_000)
   return { top: (startMin / 1440) * 100, height: Math.max(((endMin - startMin) / 1440) * 100, (20 / 1440) * 100) }
 }
+
+export type DayBlock = { event: AgendaEvent; top: number; height: number; col: number; cols: number }
+
+/**
+ * Timed events of a day with side-by-side columns for the ones that overlap (as drawn, minimum height included):
+ * each cluster of overlapping events is split into as many columns as it needs; an event takes the first free one.
+ */
+export function layoutDay(events: AgendaEvent[], day: Date): DayBlock[] {
+  const blocks = timedOn(events, day)
+    .map((event) => ({ event, ...blockOf(event, day), col: 0, cols: 1 }))
+    .sort((a, b) => a.top - b.top || b.height - a.height)
+  // Positions are percentages: compare with a small tolerance so back-to-back events do not count as overlapping.
+  const EPS = 1e-6
+  let cluster: DayBlock[] = []
+  let colEnds: number[] = []
+  let clusterEnd = -1
+  const close = () => {
+    for (const b of cluster) b.cols = colEnds.length
+    cluster = []
+    colEnds = []
+  }
+  for (const b of blocks) {
+    if (b.top >= clusterEnd - EPS) close()
+    const free = colEnds.findIndex((end) => end <= b.top + EPS)
+    b.col = free === -1 ? colEnds.length : free
+    colEnds[b.col] = b.top + b.height
+    cluster.push(b)
+    clusterEnd = Math.max(clusterEnd, b.top + b.height)
+  }
+  close()
+  return blocks
+}

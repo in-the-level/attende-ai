@@ -33,6 +33,21 @@ const setup = (events: AgendaEvent[], view: "week" | "month" | "day" = "week") =
 }
 
 describe("CalendarGrid", () => {
+  it("lays overlapping events side by side, both visible and clickable", async () => {
+    const { onEventClick } = setup([ev({ id: "a", title: "Call A" }), ev({ id: "b", title: "Call B" }), ev({ id: "c", title: "Later", start: iso(14), end: iso(15) })])
+    const a = screen.getByRole("button", { name: /Call A/ })
+    const b = screen.getByRole("button", { name: /Call B/ })
+    expect(a.style.width).toBe("calc(50% - 4px)")
+    expect(b.style.width).toBe("calc(50% - 4px)")
+    expect(a.style.left).toBe("calc(0% + 2px)")
+    expect(b.style.left).toBe("calc(50% + 2px)")
+    // An event alone in its time keeps the full column.
+    expect(screen.getByRole("button", { name: /Later/ }).style.width).toBe("calc(100% - 4px)")
+    await userEvent.click(a)
+    await userEvent.click(b)
+    expect(onEventClick.mock.calls.map(([e]) => e.id)).toEqual(["a", "b"])
+  })
+
   it("renders all-day strip", () => {
     setup([ev({ id: "a", title: "Company offsite", allDay: true, end: null, start: iso(0) }), ev({ id: "b", title: "Standup" })])
     const strip = screen.getByRole("region", { name: "All day" })
