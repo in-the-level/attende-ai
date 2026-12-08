@@ -20,6 +20,16 @@ describe("classifyBotsAppPath", () => {
     (p) => expect(classifyBotsAppPath(p)).toBe("public")
   )
 
+  it.each(["/agendar/abc123", "/agendar/x"])("public (visitor booking page): %s", (p) => expect(classifyBotsAppPath(p)).toBe("public"))
+
+  it("middleware lets /agendar/x through without session", async () => {
+    mockGetToken.mockResolvedValue(null)
+    const res = await handleBotsAppRequest(req("/agendar/x"))
+    expect(res.headers.get("location")).toBeNull()
+    expect(res.status).toBe(200)
+    expect(mockGetToken).not.toHaveBeenCalled()
+  })
+
   it.each(["/workspaces", "/bots", "/bots/new", "/bots/abc/stats", "/lines", "/lines/whatsapp", "/me", "/not-entitled", "/start", "/inbox", "/inbox/abc", "/funnel", "/ai-agents", "/ai-agents/new", "/ai-agents/abc/knowledge", "/reports", "/team", "/billing", "/billing/plans", "/settings", "/setup", "/setup/step-2"])("protected: %s", (p) =>
     expect(classifyBotsAppPath(p)).toBe("protected")
   )
