@@ -60,7 +60,7 @@ export class FakeCalendar {
       const to = req.query.to ? Date.parse(String(req.query.to)) : Infinity;
       const taken = new Set(this.meetings.map((m) => m.startTime));
       const slots = (this.slots.get(p.token) ?? []).filter((s) => Date.parse(s) >= from && Date.parse(s) <= to && !taken.has(s));
-      return res.json({ success: true, data: { slots: slots.map((s) => ({ start: s })), timezone: p.timezone ?? 'UTC', unavailable: null } });
+      return res.json({ success: true, data: { slots: slots.map((s) => ({ start: s, end: new Date(Date.parse(s) + Number(p.durationMinutes ?? 30) * 60_000).toISOString() })), timezone: p.timezone ?? 'UTC', unavailable: null } });
     });
     app.post('/api/public/booking-pages/:token/book', (req, res) => {
       const p = live(String(req.params.token));

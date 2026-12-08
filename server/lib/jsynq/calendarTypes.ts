@@ -160,7 +160,7 @@ export type JsynqBooking = {
 
 export type JsynqPublicBookingPage = Omit<JsynqBookingPage, 'owner' | 'availability'> & { token: string };
 
-export type JsynqPublicSlots = { slots: Array<{ start: string; end: string } | string>; timezone: string; unavailable?: 'inactive' | 'expired' | null };
+export type JsynqPublicSlots = { slots: Array<{ start: string; end: string }>; timezone: string; unavailable: 'inactive' | 'expired' | null };
 
 /** `calendarAccess` of an agent (`IAgentCalendarAccess`). */
 export type JsynqCalendarAccess = {

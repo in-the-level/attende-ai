@@ -383,9 +383,10 @@ export function userClient(token: string) {
       return res.body.scheduledMeeting;
     },
     /** `PUT /api/meetings/:id` (only the creator or a co-host may). */
-    async updateMeeting(id: string, body: Partial<JsynqMeetingInput>): Promise<JsynqMeeting | null> {
-      const res = await call<{ meeting?: JsynqMeeting; updatedMeeting?: JsynqMeeting; scheduledMeeting?: JsynqMeeting }>('PUT', `/api/meetings/${encodeURIComponent(id)}`, { body, timeoutMs: 30_000 });
-      return res.body?.meeting ?? res.body?.updatedMeeting ?? res.body?.scheduledMeeting ?? null;
+    async updateMeeting(id: string, body: Partial<JsynqMeetingInput>): Promise<JsynqMeeting> {
+      const res = await call<{ meeting?: JsynqMeeting }>('PUT', `/api/meetings/${encodeURIComponent(id)}`, { body, timeoutMs: 30_000 });
+      if (!res.body?.meeting) throw new Error('JSYNQ update meeting returned no meeting');
+      return res.body.meeting;
     },
     /** `DELETE /api/meetings/:id`: cancels the meeting. */
     async cancelMeeting(id: string): Promise<void> {
