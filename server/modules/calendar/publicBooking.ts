@@ -1,7 +1,7 @@
 import 'server-only';
 import type { Deps } from '../../deps';
 import { codedError } from '../../lib/errors';
-import { JsynqError, mapJsynqError, type JsynqBookInput, type JsynqBookingFormField, type JsynqPublicBookingPage } from '../../lib/jsynq';
+import { JsynqError, type JsynqBookInput, type JsynqBookingFormField, type JsynqPublicBookingPage } from '../../lib/jsynq';
 import { log } from '../../lib/logger';
 import { workspaceClient } from '../billing/enforcement';
 import { pageLocationFromJsynq, type CalendarLocation } from './location';
@@ -20,6 +20,14 @@ export type PublicPage = {
 
 export type PublicBookInput = { startTime: string; visitorTimeZone: string; name: string; email: string; phone?: string; website?: string };
 
+const PAGE_TTL_MS = 60_000;
+const pageCache = new Map<string, { at: number; page: JsynqPublicBookingPage }>();
+/** Tests: forget what was cached. */
+export function clearPublicCaches() {
+  companyCache.clear();
+  pageCache.clear();
+}
+
 const COMPANY_TTL_MS = 5 * 60_000;
 const companyCache = new Map<string, { at: number; company: { name: string; logoUrl: string | null } | null }>();
 
@@ -33,7 +41,13 @@ export function mapPublicError(error: unknown): unknown {
       return codedError(429, CALENDAR_ERROR_CODES.BOOKING_BUSY, 'Too many bookings right now, try again in a minute');
     if (error.status === 404) return codedError(404, CALENDAR_ERROR_CODES.PAGE_NOT_FOUND, 'Booking page not found');
   }
-  return mapJsynqError(error);
+  if (error instanceof JsynqError) {
+    // Never the platform's own wording or codes: visitors must not see "JSYNQ".
+    if (error.status === 400 || error.status === 422)
+      return codedError(400, CALENDAR_ERROR_CODES.BOOKING_REJECTED, 'The booking could not be completed, check your details and try again');
+    return codedError(502, CALENDAR_ERROR_CODES.BOOKING_UNAVAILABLE, 'Booking is temporarily unavailable, try again');
+  }
+  return error;
 }
 
 async function viaPublic<T>(fn: () => Promise<T>): Promise<T> {
@@ -91,7 +105,8 @@ export async function getPublicSlots(deps: PublicDeps, token: string, query: Rec
   await registeredPage(token);
   const forwarded: Record<string, string> = {};
   for (const key of ['from', 'to', 'timeZone']) if (query[key]) forwarded[key] = query[key]!;
-  return { slots: await viaPublic(() => deps.publicBooking.getSlots(token, forwarded)) };
+  const { slots, timezone, unavailable } = await viaPublic(() => deps.publicBooking.getSlots(token, forwarded));
+  return { slots, timezone, unavailable };
 }
 
 const hasRole = (f: JsynqBookingFormField, role: string) => f.role === role;
@@ -119,13 +134,20 @@ export function answersFor(fields: JsynqBookingFormField[], input: PublicBookInp
 
 const idOf = (v: string | { _id: string } | null | undefined): string | null => (v ? (typeof v === 'string' ? v : String(v._id)) : null);
 
-const slotMessage = /slot|time|available|taken|booked/i;
+const slotMessage = /no longer available/i;
 
 export async function book(deps: PublicDeps, token: string, input: PublicBookInput): Promise<{ startTime: string; endTime: string }> {
   const reg = await registeredPage(token);
   // Honeypot: JSYNQ answers a filled hidden field with a fake success and no booking; so do we, without the call.
   if (input.website?.trim()) return { startTime: input.startTime, endTime: input.startTime };
-  const page: JsynqPublicBookingPage = await viaPublic(() => deps.publicBooking.getPage(token));
+  const now = deps.now().getTime();
+  let cached = pageCache.get(token);
+  if (!cached || now - cached.at >= PAGE_TTL_MS) {
+    cached = { at: now, page: await viaPublic(() => deps.publicBooking.getPage(token)) };
+    if (pageCache.size >= 1000) pageCache.clear();
+    pageCache.set(token, cached);
+  }
+  const page = cached.page;
   let booking;
   try {
     booking = await deps.publicBooking.book(token, {

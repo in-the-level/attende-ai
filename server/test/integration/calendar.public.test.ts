@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { resetEnvCache } from '../../config/env';
 import { SubscriptionModel } from '../../modules/billing/models';
+import { clearPublicCaches } from '../../modules/calendar/publicBooking';
 import { BookingPageRegistryModel, BookingRecordModel } from '../../modules/calendar/models';
 import { createApp } from '../helpers/app';
 import { testDeps } from '../helpers/deps';
@@ -30,6 +31,7 @@ describe('public booking API', () => {
   beforeEach(async () => {
     await clearMongo();
     jsynq.reset();
+    clearPublicCaches();
     ipSeq += 1;
     ip = `10.9.${Math.floor(ipSeq / 250)}.${ipSeq % 250}`;
     jsynq.addUser('me@x.com', { id: me });
@@ -98,7 +100,9 @@ describe('public booking API', () => {
   it('forwards slots', async () => {
     const res = await get(`${TOKEN}/slots?from=2030-01-01T00:00:00Z&to=2030-02-01T00:00:00Z&timeZone=Europe/Lisbon`);
     expect(res.status).toBe(200);
-    expect(res.body.data.slots.slots.map((s: { start: string }) => s.start)).toEqual([SLOT, '2030-01-07T14:00:00.000Z']);
+    expect(res.body.data.slots.map((s: { start: string }) => s.start)).toEqual([SLOT, '2030-01-07T14:00:00.000Z']);
+    expect(res.body.data.timezone).toBe('America/Sao_Paulo');
+    expect(res.body.data.unavailable).toBeNull();
     expect(jsynq.calendar.publicAuth.every((a) => a === undefined)).toBe(true);
   });
 
@@ -166,5 +170,27 @@ describe('public booking API', () => {
     expect(res.body.details?.code).not.toBe('BOOKING_BUSY');
     ip = `${ip}.other`;
     expect((await book({ startTime: '2030-01-10T10:00:00.000Z' })).status).toBe(201);
+  });
+
+  it('a 400 about a form field is not SLOT_TAKEN and says nothing about JSYNQ', async () => {
+    jsynq.failures[`POST /api/public/booking-pages/${TOKEN}/book`] = 400;
+    const res = await book();
+    expect(res.status).toBe(400);
+    expect(res.body.details.code).toBe('BOOKING_REJECTED');
+    expect(JSON.stringify(res.body)).not.toMatch(/jsynq|injected/i);
+  });
+
+  it('a JSYNQ 500 on book is neutral', async () => {
+    jsynq.failures[`POST /api/public/booking-pages/${TOKEN}/book`] = 500;
+    const res = await book();
+    expect(res.status).toBe(502);
+    expect(res.body.details.code).toBe('BOOKING_UNAVAILABLE');
+    expect(JSON.stringify(res.body)).not.toMatch(/jsynq/i);
+  });
+
+  it('the second booking reuses the cached page fields', async () => {
+    await book({ startTime: '2030-01-02T10:00:00.000Z' });
+    await book({ startTime: '2030-01-03T10:00:00.000Z' });
+    expect(jsynq.calls.filter((c) => c === `GET /api/public/booking-pages/${TOKEN}`)).toHaveLength(1);
   });
 });
