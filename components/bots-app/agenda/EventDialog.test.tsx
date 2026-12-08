@@ -1,7 +1,15 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { AgendaEvent } from "lib/attende/calendar/types"
 import { EventDialog } from "./EventDialog"
+
+// The all-day switch (radix) measures itself; jsdom has no ResizeObserver.
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+;(globalThis as { ResizeObserver?: unknown }).ResizeObserver = ResizeObserverStub
 
 jest.mock("context/UserLanguageContext", () => ({ useUserLanguage: () => ({ userLanguage: "english" }) }))
 
@@ -87,8 +95,12 @@ describe("EventDialog", () => {
       { id: "u3", name: "Carla Dias", email: "carla@acme.test", image: null },
     ]
     const { onSave } = setup({ members, initialMemberIds: ["u2"] })
-    expect(screen.getByLabelText("Bruno Lima")).toBeChecked()
-    expect(screen.getByLabelText("Carla Dias")).not.toBeChecked()
+    expect(screen.getByRole("button", { name: "Remove Bruno Lima" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Remove Carla Dias" })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Add people" }))
+    expect(screen.getByRole("option", { name: /Bruno Lima/ })).toHaveAttribute("aria-selected", "true")
+    expect(screen.getByRole("option", { name: /Carla Dias/ })).toHaveAttribute("aria-selected", "false")
+    await userEvent.keyboard("{Escape}")
     await userEvent.type(screen.getByLabelText("Title"), "Sync")
     await userEvent.click(screen.getByRole("button", { name: "Save" }))
     expect(onSave.mock.calls[0][0]).toMatchObject({ memberIds: ["u2"] })
@@ -127,5 +139,89 @@ describe("EventDialog", () => {
   it("creating shows no keep-description hint", () => {
     setup({ event: null })
     expect(screen.queryByText("Leave blank to keep the current description.")).not.toBeInTheDocument()
+  })
+
+  it("cancel event asks in an alert dialog and can be kept", async () => {
+    const { onCancelEvent } = setup({ event: event() })
+    await userEvent.click(screen.getByRole("button", { name: "Cancel event" }))
+    const alert = screen.getByRole("alertdialog")
+    expect(within(alert).getByText("Cancel this event for everyone invited?")).toBeInTheDocument()
+    await userEvent.click(within(alert).getByRole("button", { name: "Keep event" }))
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
+    expect(onCancelEvent).not.toHaveBeenCalled()
+  })
+
+  it("a failed cancel closes the confirmation and shows the error", async () => {
+    const onCancelEvent = jest.fn().mockResolvedValue("agendaCancelError")
+    setup({ event: event(), onCancelEvent })
+    await userEvent.click(screen.getByRole("button", { name: "Cancel event" }))
+    await userEvent.click(screen.getByRole("button", { name: "Yes, cancel event" }))
+    expect(await screen.findByRole("alert")).toHaveTextContent("We could not cancel the event. Try again.")
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
+    expect(onCancelEvent).toHaveBeenCalledWith("e1")
+  })
+
+  it("time selects step 15 minutes and keep an off-grid time selected", async () => {
+    const start = new Date(2026, 11, 9, 10, 7).toISOString()
+    const end = new Date(2026, 11, 9, 11, 7).toISOString()
+    const { onSave } = setup({ event: event({ start, end }) })
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }))
+    const startSelect = screen.getByLabelText("Start")
+    expect(startSelect).toHaveValue("10:07")
+    const options = within(startSelect).getAllByRole("option")
+    expect(options).toHaveLength(97)
+    expect(options.slice(40, 43).map((o) => o.textContent)).toEqual(["10:00 AM", "10:07 AM", "10:15 AM"])
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ start, end }), "e1")
+  })
+
+  it("moving the start time keeps the duration", async () => {
+    const { onSave } = setup({ initialStart: new Date(2026, 11, 9, 9), initialEnd: new Date(2026, 11, 9, 9, 30) })
+    await userEvent.type(screen.getByLabelText("Title"), "Call")
+    await userEvent.selectOptions(screen.getByLabelText("Start"), "14:00")
+    expect(screen.getByLabelText("End")).toHaveValue("14:30")
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(onSave.mock.calls[0][0]).toMatchObject({ start: new Date(2026, 11, 9, 14).toISOString(), end: new Date(2026, 11, 9, 14, 30).toISOString() })
+  })
+
+  it("guest emails become chips and invalid ones block the save", async () => {
+    const { onSave } = setup()
+    await userEvent.type(screen.getByLabelText("Title"), "Demo")
+    await userEvent.type(screen.getByLabelText("Guests by email"), "ana@acme.test,nope{Enter}")
+    expect(screen.getByRole("button", { name: "Remove ana@acme.test" })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(screen.getByText("Check the guest emails")).toBeInTheDocument()
+    expect(onSave).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole("button", { name: "Remove nope" }))
+    await userEvent.type(screen.getByLabelText("Guests by email"), "bea@acme.test")
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(onSave.mock.calls[0][0]).toMatchObject({ guestEmails: ["ana@acme.test", "bea@acme.test"] })
+  })
+
+  it("editing preselects the event's people and sends them only when changed", async () => {
+    const members = [
+      { id: "u1", name: "Ana Souza", email: "ana@acme.test", image: null },
+      { id: "u2", name: "Bruno Lima", email: "bruno@acme.test", image: null },
+      { id: "u3", name: "Carla Dias", email: "carla@acme.test", image: null },
+    ]
+    const { onSave } = setup({ members, event: event({ memberIds: ["u1", "u2"] }) })
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }))
+    expect(screen.getByRole("button", { name: "Remove Bruno Lima" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Remove Ana Souza" })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(onSave.mock.calls[0][0]).not.toHaveProperty("memberIds")
+
+    // The parent's onOpenChange is a mock here, so the form stays open for a second save.
+    await userEvent.click(screen.getByRole("button", { name: "Add people" }))
+    await userEvent.click(screen.getByRole("option", { name: /Carla Dias/ }))
+    await userEvent.keyboard("{Escape}")
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(onSave.mock.calls[1][0]).toMatchObject({ memberIds: ["u2", "u3"] })
+  })
+
+  it("a busy-only event shows Busy and no actions", () => {
+    setup({ event: event({ title: "", busyOnly: true, editable: false }) })
+    expect(screen.getByRole("heading", { name: "Busy" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument()
   })
 })
