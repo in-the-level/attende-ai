@@ -117,7 +117,7 @@ export function PublicBookingView({ token, page, language }: Props) {
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (!slot || saving) return
-    if (!form.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+    if (!form.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) || !form.phone.trim()) {
       setError("pbFieldsRequired")
       return
     }
@@ -266,7 +266,7 @@ export function PublicBookingView({ token, page, language }: Props) {
               </label>
               <label className="flex flex-col gap-1 text-body-14">
                 {t("pbPhone")}
-                <input className={inputClass} type="tel" autoComplete="tel" maxLength={50} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+                <input className={inputClass} type="tel" autoComplete="tel" required maxLength={50} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
               </label>
               {/* Honeypot: people never see or fill it; bots that do are rejected server side. */}
               <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>

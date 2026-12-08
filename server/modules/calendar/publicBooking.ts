@@ -105,7 +105,8 @@ export async function getPublicPage(deps: PublicDeps, token: string): Promise<{ 
 export async function getPublicSlots(deps: PublicDeps, token: string, query: Record<string, string>) {
   await registeredPage(token);
   const forwarded: Record<string, string> = {};
-  for (const key of ['from', 'to', 'timeZone']) if (query[key]) forwarded[key] = query[key]!;
+  // JSYNQ's slots route reads only the range (slots are UTC instants); the visitor's zone is applied on the page.
+  for (const key of ['from', 'to']) if (query[key]) forwarded[key] = query[key]!;
   const { slots, timezone, unavailable } = await viaPublic(() => deps.publicBooking.getSlots(token, forwarded));
   return { slots, timezone, unavailable };
 }

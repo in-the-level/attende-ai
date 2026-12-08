@@ -74,4 +74,41 @@ describe("AgentSchedulingSection", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save scheduling" }))
     expect(await screen.findByText("That booking page no longer exists. Choose another.")).toBeInTheDocument()
   })
+
+  it("does not offer inactive pages", async () => {
+    loadBookingPagesAction.mockResolvedValue({ success: true, data: [...pages, { id: "p3", title: "Old", isActive: false }] })
+    render(<AgentSchedulingSection agent={agent} onSaved={jest.fn()} />)
+    await userEvent.click(await screen.findByRole("checkbox", { name: /^The agent can book/ }))
+    const select = await screen.findByLabelText("Booking page")
+    await waitFor(() => expect(screen.getByRole("option", { name: "Demo" })).toBeInTheDocument())
+    expect(Array.from((select as HTMLSelectElement).options).map((o) => o.value)).toEqual(["", "p1", "p2"])
+  })
+
+  it("warns when the saved page is switched off and keeps it as an option", async () => {
+    loadBookingPagesAction.mockResolvedValue({ success: true, data: [...pages, { id: "p3", title: "Old", isActive: false }] })
+    const on = agentViewFixture({ calendar: { bookingPageId: "p3" } })
+    render(<AgentSchedulingSection agent={on} onSaved={jest.fn()} />)
+    expect(await screen.findByText('The saved page "Old" is switched off, so the agent cannot book through it. Turn it on in Agenda or choose another page.')).toBeInTheDocument()
+    const select = screen.getByLabelText("Booking page") as HTMLSelectElement
+    expect(select.value).toBe("p3")
+    expect(screen.getByRole("option", { name: "Old (off)" })).toBeInTheDocument()
+  })
+
+  it("warns when the saved page no longer exists and keeps its id as an option", async () => {
+    const on = agentViewFixture({ calendar: { bookingPageId: "gone1" } })
+    render(<AgentSchedulingSection agent={on} onSaved={jest.fn()} />)
+    expect(await screen.findByText("The saved booking page no longer exists. Choose another page or turn scheduling off.")).toBeInTheDocument()
+    const select = screen.getByLabelText("Booking page") as HTMLSelectElement
+    expect(select.value).toBe("gone1")
+    expect(screen.getByRole("option", { name: "Saved page (gone1)" })).toBeInTheDocument()
+  })
+
+  it("maps BOOKING_PAGE_INACTIVE to a translated error", async () => {
+    updateAttendeAgentSetupAction.mockResolvedValue({ success: false, status: 400, code: "BOOKING_PAGE_INACTIVE" })
+    render(<AgentSchedulingSection agent={agent} onSaved={jest.fn()} />)
+    await userEvent.click(await screen.findByRole("checkbox", { name: /^The agent can book/ }))
+    await userEvent.selectOptions(await screen.findByLabelText("Booking page"), "p1")
+    await userEvent.click(screen.getByRole("button", { name: "Save scheduling" }))
+    expect(await screen.findByText("That booking page is switched off. Turn it on in Agenda or choose another.")).toBeInTheDocument()
+  })
 })

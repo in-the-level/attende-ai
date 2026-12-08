@@ -8,6 +8,32 @@ export type FakeBook = { id: string; workspaceId: string; owner: string; name: s
 export type FakeBookingPage = Record<string, unknown> & { _id: string; token: string; workspaceId: string; owner: string; isActive: boolean };
 export type FakeBooking = { _id: string; bookingPage: string; meeting: string; card: null; startTime: string; endTime: string; visitorTimeZone: string; visitorEmail: string; visitorName: string; status: 'confirmed' };
 
+type FakeField = { _id: string; type: string; label: string; required?: boolean; order: number; isDefault?: boolean; role?: string };
+
+/**
+ * JSYNQ's `CreateBookingPageService`: no `fields` = `defaultBookingFormFields()` (full name + e-mail, no phone);
+ * sent fields get ids and the roles `seededFieldRoles` gives them (`role` is never accepted from the client).
+ */
+function seedFields(sent: unknown): FakeField[] {
+  if (!Array.isArray(sent)) {
+    return [
+      { _id: oid(), type: 'short-text', label: 'Full name', required: true, order: 0, isDefault: true, role: 'name' },
+      { _id: oid(), type: 'email', label: 'Email address', required: true, order: 1, isDefault: true, role: 'email' },
+    ];
+  }
+  const fields = (sent as Array<Record<string, unknown>>).map(({ role: _r, ...f }) => ({ ...f, _id: String(f._id ?? oid()) }) as FakeField);
+  const defaults = fields.filter((f) => f.isDefault).sort((a, b) => a.order - b.order);
+  const email = defaults.find((f) => f.type === 'email');
+  if (email) email.role = 'email';
+  const names = defaults.filter((f) => f.type !== 'email').slice(0, 2);
+  if (names.length === 1) names[0]!.role = 'name';
+  if (names.length === 2) {
+    names[0]!.role = 'firstName';
+    names[1]!.role = 'lastName';
+  }
+  return fields;
+}
+
 const err = (res: express.Response, code: number, message: string) => res.status(code).json({ error: true, code, message });
 
 /**
@@ -26,6 +52,8 @@ export class FakeCalendar {
   publicAuth: Array<string | undefined> = [];
   /** Every `book` body, as received. */
   bookBodies: Array<Record<string, unknown>> = [];
+  /** Every public `GET /:token/slots` query, as received. */
+  slotQueries: Array<Record<string, unknown>> = [];
   /** Every `GET /api/meetings` query, as received. */
   meetingQueries: Array<Record<string, unknown>> = [];
   /** Every `PUT /api/meetings/:id` body, as received. */
@@ -39,6 +67,7 @@ export class FakeCalendar {
     this.slots.clear();
     this.publicAuth = [];
     this.bookBodies = [];
+    this.slotQueries = [];
     this.meetingQueries = [];
     this.meetingPuts = [];
   }
@@ -59,6 +88,7 @@ export class FakeCalendar {
     app.get('/api/public/booking-pages/:token/slots', (req, res) => {
       const p = live(String(req.params.token));
       if (!p) return err(res, 404, 'Booking page not found');
+      this.slotQueries.push({ ...req.query });
       const from = req.query.from ? Date.parse(String(req.query.from)) : -Infinity;
       const to = req.query.to ? Date.parse(String(req.query.to)) : Infinity;
       const taken = new Set(this.meetings.map((m) => m.startTime));
@@ -75,8 +105,13 @@ export class FakeCalendar {
       if (this.meetings.some((m) => m.createdBy === p.owner && m.startTime === start)) return err(res, 409, 'This time is no longer available');
       const end = new Date(Date.parse(start) + Number(p.durationMinutes ?? 30) * 60_000).toISOString();
       const answers = b.answers as Array<{ fieldId: string; value: unknown }>;
-      const email = String(answers.find((a) => String(a.fieldId).includes('email'))?.value ?? '');
-      const name = String(answers.find((a) => String(a.fieldId).includes('name'))?.value ?? '');
+      const fields = (p.fields as FakeField[] | undefined) ?? [];
+      const answerOf = (role: string) => {
+        const field = fields.find((f) => f.role === role);
+        return String(answers.find((a) => (field ? a.fieldId === field._id : String(a.fieldId).includes(role)))?.value ?? '');
+      };
+      const email = answerOf('email');
+      const name = answerOf('name');
       const meeting: FakeMeeting = { _id: oid(), workspaceId: p.workspaceId, createdBy: p.owner, title: String(b.title ?? p.title ?? 'Booking'), startTime: start, endTime: end, outsideInvitees: email ? [email] : [], invitees: [] };
       this.meetings.push(meeting);
       const booking: FakeBooking = { _id: oid(), bookingPage: p._id, meeting: meeting._id, card: null, startTime: start, endTime: end, visitorTimeZone: b.visitorTimeZone, visitorEmail: email, visitorName: name, status: 'confirmed' };
@@ -166,7 +201,7 @@ export class FakeCalendar {
       const b = (req.body ?? {}) as Record<string, unknown>;
       if (typeof b.title !== 'string' || !b.title) return err(res, 400, 'Required');
       if (b.locationType === 'in-person' && !String(b.locationAddress ?? '').trim()) return err(res, 400, 'locationAddress is required when locationType is "in-person"');
-      const p: FakeBookingPage = { isActive: true, ...b, _id: oid(), token: randomBytes(5).toString('hex'), workspaceId: ws(res), owner: me(res) };
+      const p: FakeBookingPage = { isActive: true, ...b, fields: seedFields(b.fields), _id: oid(), token: randomBytes(5).toString('hex'), workspaceId: ws(res), owner: me(res) };
       this.pages.push(p);
       return res.status(201).json({ success: true, data: pageView(p) });
     });

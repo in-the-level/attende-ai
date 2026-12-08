@@ -19,7 +19,7 @@ export const publicBookingEntries = {
   pbPhone: { en: "WhatsApp", pt: "WhatsApp", es: "WhatsApp" },
   pbConfirm: { en: "Confirm booking", pt: "Confirmar agendamento", es: "Confirmar reserva" },
   pbSaving: { en: "Booking...", pt: "Agendando...", es: "Reservando..." },
-  pbFieldsRequired: { en: "Fill in your name and a valid email.", pt: "Preencha seu nome e um e-mail válido.", es: "Completa tu nombre y un correo válido." },
+  pbFieldsRequired: { en: "Fill in your name, a valid email and your WhatsApp.", pt: "Preencha seu nome, um e-mail válido e seu WhatsApp.", es: "Completa tu nombre, un correo válido y tu WhatsApp." },
   pbConfirmedTitle: { en: "Booking confirmed", pt: "Agendamento confirmado", es: "Reserva confirmada" },
   pbConfirmedWhen: { en: "When", pt: "Quando", es: "Cuándo" },
   pbConfirmedWhere: { en: "Where", pt: "Onde", es: "Dónde" },

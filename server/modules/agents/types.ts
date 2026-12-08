@@ -118,6 +118,8 @@ export const ATTENDE_AGENT_ERROR_CODES = {
   FILE_REJECTED: 'ATTENDE_AGENT_FILE_REJECTED',
   /** The booking page is not one this workspace registered through the Attende. */
   BOOKING_PAGE_UNKNOWN: 'BOOKING_PAGE_UNKNOWN',
+  /** The booking page is switched off: JSYNQ would ignore it and book straight on the owner's calendar. */
+  BOOKING_PAGE_INACTIVE: 'BOOKING_PAGE_INACTIVE',
 } as const;
 export type AttendeeAgentErrorCode =
   (typeof ATTENDE_AGENT_ERROR_CODES)[keyof typeof ATTENDE_AGENT_ERROR_CODES];

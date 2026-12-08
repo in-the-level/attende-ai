@@ -335,6 +335,10 @@ export class AgentService {
     if (calendarPageId) {
       const known = await BookingPageRegistryModel.exists({ workspaceId: ctx.workspaceId, bookingPageId: calendarPageId });
       if (!known) throw codedError(400, CODES.BOOKING_PAGE_UNKNOWN, 'Unknown booking page', { bookingPageId: calendarPageId });
+      // JSYNQ books through an inactive page's owner calendar directly (no page rules): refuse it here.
+      const active = await viaJsynq(() => this.ports.bookingPageActive(calendarPageId));
+      if (active === null) throw codedError(400, CODES.BOOKING_PAGE_UNKNOWN, 'Unknown booking page', { bookingPageId: calendarPageId });
+      if (!active) throw codedError(400, CODES.BOOKING_PAGE_INACTIVE, 'This booking page is switched off', { bookingPageId: calendarPageId });
     }
 
     const statuses = await viaJsynq(() => this.ports.bindingStatus());

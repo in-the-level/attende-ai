@@ -49,7 +49,11 @@ describe('agent scheduling through a booking page', () => {
     jsynqAgentId = view.agentId;
   });
   const ctx = () => ({ workspaceId, userId });
-  const register = (bookingPageId: string, ws = workspaceId) => BookingPageRegistryModel.create({ token: `tok-${bookingPageId}`, bookingPageId, workspaceId: ws, createdBy: userId });
+  /** A page the Attende registered; in this workspace it also exists (active) in JSYNQ. */
+  const register = (bookingPageId: string, ws = workspaceId) => {
+    if (ws === workspaceId) jsynq.calendar.pages.push({ _id: bookingPageId, token: `tok-${bookingPageId}`, workspaceId: ws, owner: userId, isActive: true, title: bookingPageId });
+    return BookingPageRegistryModel.create({ token: `tok-${bookingPageId}`, bookingPageId, workspaceId: ws, createdBy: userId });
+  };
   const calendarAccess = () => (jsynq.agents.get(jsynqAgentId) as { calendarAccess?: unknown } | undefined)?.calendarAccess;
 
   it('turning scheduling on sends calendarAccess bookingPage mode', async () => {
@@ -75,6 +79,21 @@ describe('agent scheduling through a booking page', () => {
     await expect(service.patchSetup(ctx(), setupId, { form, calendar: { bookingPageId: 'nope' } })).rejects.toMatchObject({ status: 400, reference: 'BOOKING_PAGE_UNKNOWN' });
     expect(calendarAccess()).toBeUndefined();
     expect((await AgentSetupModel.findById(setupId).lean())?.calendarBookingPageId).toBeUndefined();
+  });
+
+  it('inactive page → 400 BOOKING_PAGE_INACTIVE, nothing sent to JSYNQ', async () => {
+    await register('page-off');
+    jsynq.calendar.pages.find((p) => p._id === 'page-off')!.isActive = false;
+    await expect(service.patchSetup(ctx(), setupId, { form, calendar: { bookingPageId: 'page-off' } })).rejects.toMatchObject({ status: 400, reference: 'BOOKING_PAGE_INACTIVE' });
+    expect(calendarAccess()).toBeUndefined();
+    expect((await AgentSetupModel.findById(setupId).lean())?.calendarBookingPageId).toBeUndefined();
+  });
+
+  it('registered page gone in JSYNQ → 400 BOOKING_PAGE_UNKNOWN', async () => {
+    await register('page-gone');
+    jsynq.calendar.pages = jsynq.calendar.pages.filter((p) => p._id !== 'page-gone');
+    await expect(service.patchSetup(ctx(), setupId, { form, calendar: { bookingPageId: 'page-gone' } })).rejects.toMatchObject({ status: 400, reference: 'BOOKING_PAGE_UNKNOWN' });
+    expect(calendarAccess()).toBeUndefined();
   });
 
   it('setup without calendar leaves calendarAccess untouched: no JSYNQ call', async () => {

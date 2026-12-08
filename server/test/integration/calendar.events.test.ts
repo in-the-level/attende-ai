@@ -2,6 +2,7 @@ import request from 'supertest';
 import { resetEnvCache } from '../../config/env';
 import { clearSharingBackoff } from '../../modules/calendar/events';
 import { clearMembershipCache } from '../../middleware/auth';
+import { log } from '../../lib/logger';
 import { EntitlementModel } from '../../modules/billing/models';
 import { BookingRecordModel, TeamSharingModel } from '../../modules/calendar/models';
 import { createApp } from '../helpers/app';
@@ -214,5 +215,30 @@ describe('company calendar events', () => {
     meeting({ _id: '8'.repeat(24), isRedacted: true, createdBy: undefined, visibleFor: [caio], title: undefined });
     const events = (await list()).body.data.events as Array<{ ownerId: string }>;
     expect(events.map((e) => e.ownerId).sort()).toEqual([ana, caio].sort());
+  });
+
+  it('a member filter keeps only meetings of those members (JSYNQ always adds the requester)', async () => {
+    meeting({ createdBy: me, title: 'Mine' });
+    meeting({ createdBy: ana, title: 'Ana 1:1' });
+    meeting({ _id: 'e'.repeat(24), isRedacted: true, createdBy: undefined, visibleFor: [ana], title: undefined, startTime: '2026-12-03T10:00:00.000Z', endTime: '2026-12-03T10:30:00.000Z' });
+    meeting({ createdBy: caio, title: 'Caio' });
+    const res = await get(`/api/attende/calendar/events?from=${FROM}&to=${TO}&memberIds=${ana}`);
+    expect(res.status).toBe(200);
+    const events = res.body.data.events as Array<{ title: string; ownerId: string }>;
+    expect(events.map((e) => e.ownerId)).toEqual([ana, ana]);
+    expect(events.map((e) => e.title)).toEqual(['Ana 1:1', '']);
+  });
+
+  it('sends at most 50 collaboratorIds (JSYNQ keeps the first 50) and logs the cap', async () => {
+    const extra = Array.from({ length: 60 }, (_, i) => (i + 10).toString(16).padStart(24, '0'));
+    jsynq.workspaces.get(workspaceId)!.members.push(...extra);
+    jsynq.crm.users.push(...extra.map((id) => ({ id, name: id, email: `${id}@x.com`, image: null })));
+    await TeamSharingModel.insertMany([me, ana, caio, ...extra].map((userId) => ({ workspaceId, userId, bookId: 'none', doneAt: new Date() })));
+    const warn = jest.spyOn(log, 'warn');
+    const res = await list();
+    expect(res.status).toBe(200);
+    expect(String(jsynq.calendar.meetingQueries.at(-1)!.collaboratorIds).split(',')).toHaveLength(50);
+    expect(warn).toHaveBeenCalledWith('calendar.members_capped', expect.objectContaining({ workspaceId, requested: 63, sent: 50 }));
+    warn.mockRestore();
   });
 });

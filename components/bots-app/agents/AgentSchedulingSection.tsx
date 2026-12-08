@@ -44,7 +44,12 @@ export function AgentSchedulingSection({ agent, onSaved }: Props) {
   const next = enabled ? pageId || null : null
   const dirty = next !== savedId
   const needsPage = enabled && !pageId
-  const noPages = pages !== null && pages.length === 0
+  // Only active pages are offered: JSYNQ ignores an inactive page and books straight on the owner's calendar.
+  const activePages = (pages ?? []).filter((page) => page.isActive)
+  const savedPage = savedId && pages !== null ? pages.find((page) => page.id === savedId) : undefined
+  /** The saved page is switched off or gone: warn, and keep it as an option so the select shows what is saved. */
+  const stale: "inactive" | "missing" | null = savedId && pages !== null && !pagesFailed ? (!savedPage ? "missing" : savedPage.isActive ? null : "inactive") : null
+  const noPages = pages !== null && activePages.length === 0 && !stale
 
   const save = async () => {
     if (saving || !dirty || needsPage) return
@@ -116,12 +121,25 @@ export function AgentSchedulingSection({ agent, onSaved }: Props) {
                   className="min-h-11 rounded-xl border border-neutral-border bg-white px-3 text-body-14 text-neutral-900"
                 >
                   <option value="">{t("schedulingPagePlaceholder")}</option>
-                  {(pages ?? []).map((page) => (
+                  {activePages.map((page) => (
                     <option key={page.id} value={page.id}>
-                      {page.isActive ? page.title : t("schedulingPageInactive", { title: page.title })}
+                      {page.title}
                     </option>
                   ))}
+                  {stale && savedId && (
+                    <option value={savedId}>{savedPage ? t("schedulingPageInactive", { title: savedPage.title }) : t("schedulingSavedMissingOption", { id: savedId })}</option>
+                  )}
                 </select>
+                {stale === "inactive" && savedPage && (
+                  <p role="alert" className="text-body-13 text-error-dark">
+                    {t("schedulingSavedInactive", { title: savedPage.title })}
+                  </p>
+                )}
+                {stale === "missing" && (
+                  <p role="alert" className="text-body-13 text-error-dark">
+                    {t("schedulingSavedMissing")}
+                  </p>
+                )}
                 {needsPage && pages !== null && <p className="text-body-13 text-neutral-700">{t("schedulingNeedsPage")}</p>}
               </>
             )}

@@ -2,6 +2,7 @@ import request from 'supertest';
 import { resetEnvCache } from '../../config/env';
 import { clearMembershipCache } from '../../middleware/auth';
 import { EntitlementModel } from '../../modules/billing/models';
+import { AgentSetupModel } from '../../modules/agents/models';
 import { BookingPageRegistryModel } from '../../modules/calendar/models';
 import { createApp } from '../helpers/app';
 import { testDeps } from '../helpers/deps';
@@ -63,6 +64,40 @@ describe('booking pages API', () => {
     expect(jp).toMatchObject({ scheduleWindow: { mode: 'now' }, visibility: 'workspace', calendarOwnerId: me, locationType: 'jsynq-video' });
     const row = await BookingPageRegistryModel.findOne({ token: jp.token }).lean();
     expect(row).toMatchObject({ bookingPageId: jp._id, workspaceId, createdBy: me });
+  });
+
+  it('create sends name, e-mail and a required WhatsApp phone field, and a booking carries the phone', async () => {
+    const res = await create();
+    expect(res.status).toBe(201);
+    const jp = jsynq.calendar.pages[0]!;
+    const fields = jp.fields as Array<Record<string, unknown>>;
+    expect(fields.map((f) => [f.type, f.role ?? null, f.required])).toEqual([
+      ['short-text', 'name', true],
+      ['email', 'email', true],
+      ['phone', null, true],
+    ]);
+    expect(fields[2]).toMatchObject({ label: 'WhatsApp', isDefault: false });
+    const booked = await request(app)
+      .post(`/api/attende/public/booking/${jp.token}/book`)
+      .set('x-forwarded-for', '10.77.0.1')
+      .send({ startTime: '2030-01-07T13:00:00.000Z', visitorTimeZone: 'Europe/Lisbon', name: 'Vera', email: 'vera@x.com', phone: '+351900000000' });
+    expect(booked.status).toBe(201);
+    const answers = jsynq.calendar.bookBodies[0]!.answers as Array<{ fieldId: string; value: string }>;
+    expect(answers).toEqual([
+      { fieldId: String(fields[0]!._id), value: 'Vera' },
+      { fieldId: String(fields[1]!._id), value: 'vera@x.com' },
+      { fieldId: String(fields[2]!._id), value: '+351900000000' },
+    ]);
+  });
+
+  it('the fake seeds JSYNQ default fields (name + e-mail, no phone) when none are sent', async () => {
+    const res = await request(jsynq.url).post('/api/booking-pages').set('Authorization', `Bearer ${token}`).send({ title: 'Raw' });
+    expect(res.status).toBe(201);
+    const seeded = jsynq.calendar.pages[0]!.fields as Array<Record<string, unknown>>;
+    expect(seeded.map((f) => [f.type, f.role])).toEqual([
+      ['short-text', 'name'],
+      ['email', 'email'],
+    ]);
   });
 
   it('own link is stored as in-person + url', async () => {
@@ -130,6 +165,46 @@ describe('booking pages API', () => {
     expect(jsynq.calendar.pages).toHaveLength(0);
     expect(await BookingPageRegistryModel.countDocuments()).toBe(0);
     expect((await auth(request(app).get('/api/attende/calendar/pages'))).body.data.pages).toEqual([]);
+  });
+
+  /** An Attende agent scheduling through `pageId` (JSYNQ agent in bookingPage mode). */
+  const agentOn = async (pageId: string, agentId: string, ws = workspaceId) => {
+    jsynq.agents.set(agentId, { id: agentId, workspaceId: ws, name: 'A', description: '', systemPrompt: 'p', isActive: true, body: {}, calendarAccess: { enabled: true, mode: 'bookingPage', bookingPageId: pageId } } as never);
+    return AgentSetupModel.create({ workspaceId: ws, agentId, templateKey: 'receptionist', form: {}, clientRequestId: `req-${agentId}`, state: 'ready', createdBy: me, calendarBookingPageId: pageId });
+  };
+  const accessOf = (agentId: string) => (jsynq.agents.get(agentId) as { calendarAccess?: unknown } | undefined)?.calendarAccess;
+
+  it('switching a page off turns scheduling off on the agents that use it', async () => {
+    const id = (await create()).body.data.page.id;
+    const other = (await create({ title: 'Other' })).body.data.page.id;
+    const a1 = await agentOn(id, 'agent-1');
+    const a2 = await agentOn(other, 'agent-2');
+    const res = await auth(request(app).patch(`/api/attende/calendar/pages/${id}`)).send({ isActive: false });
+    expect(res.status).toBe(200);
+    expect(accessOf('agent-1')).toBeNull();
+    expect((await AgentSetupModel.findById(a1._id).lean())?.calendarBookingPageId).toBeNull();
+    expect(accessOf('agent-2')).toMatchObject({ bookingPageId: other });
+    expect((await AgentSetupModel.findById(a2._id).lean())?.calendarBookingPageId).toBe(other);
+  });
+
+  it('an edit that keeps the page on leaves its agents alone', async () => {
+    const id = (await create()).body.data.page.id;
+    await agentOn(id, 'agent-1');
+    await auth(request(app).patch(`/api/attende/calendar/pages/${id}`)).send({ title: 'New', isActive: true });
+    expect(accessOf('agent-1')).toMatchObject({ bookingPageId: id });
+  });
+
+  it('deleting a page turns scheduling off on its agents; a JSYNQ failure is logged, not blocking', async () => {
+    const id = (await create()).body.data.page.id;
+    const a1 = await agentOn(id, 'agent-1');
+    const a2 = await agentOn(id, 'agent-gone');
+    jsynq.agents.delete('agent-gone');
+    const res = await auth(request(app).delete(`/api/attende/calendar/pages/${id}`));
+    expect(res.status).toBe(204);
+    expect(accessOf('agent-1')).toBeNull();
+    expect((await AgentSetupModel.findById(a1._id).lean())?.calendarBookingPageId).toBeNull();
+    // JSYNQ refused (agent gone): the id stays, so the agent editor shows the "page no longer exists" warning.
+    expect((await AgentSetupModel.findById(a2._id).lean())?.calendarBookingPageId).toBe(id);
   });
 
   it('crm stage is sent as crmIntegration', async () => {

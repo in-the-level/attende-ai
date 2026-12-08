@@ -104,6 +104,8 @@ describe('public booking API', () => {
     expect(res.body.data.timezone).toBe('America/Sao_Paulo');
     expect(res.body.data.unavailable).toBeNull();
     expect(jsynq.calendar.publicAuth.every((a) => a === undefined)).toBe(true);
+    // JSYNQ's slots route ignores timeZone (slots are UTC instants): only the range is forwarded.
+    expect(jsynq.calendar.slotQueries).toEqual([{ from: '2030-01-01T00:00:00Z', to: '2030-02-01T00:00:00Z' }]);
   });
 
   it('book passes visitorTimeZone and writes a booking record', async () => {
@@ -123,10 +125,12 @@ describe('public booking API', () => {
     expect(rec).toMatchObject({ bookingPageId: 'p'.repeat(24), workspaceId });
   });
 
-  it('rejects a body without name, email or a real start', async () => {
+  it('rejects a body without name, email, WhatsApp or a real start', async () => {
     expect((await book({ email: 'nope' })).status).toBe(400);
     expect((await book({ startTime: 'x' })).status).toBe(400);
     expect((await book({ visitorTimeZone: '' })).status).toBe(400);
+    expect((await book({ phone: '' })).status).toBe(400);
+    expect((await book({ phone: undefined })).status).toBe(400);
     expect(jsynq.calendar.bookBodies).toHaveLength(0);
   });
 

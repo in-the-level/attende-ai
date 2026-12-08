@@ -12,6 +12,8 @@ import { CALENDAR_ERROR_CODES, type AgendaEvent } from './types';
 export const MAX_RANGE_DAYS = 62;
 const DAY_MS = 86_400_000;
 const SHARING_CONCURRENCY = 5;
+/** JSYNQ's `GET /api/meetings` keeps only the first 50 `collaboratorIds`. */
+export const MAX_COLLABORATORS = 50;
 const SHARING_BACKOFF_MS = 10 * 60_000;
 const backoff = new Map<string, number>();
 export const clearSharingBackoff = () => backoff.clear();
@@ -81,9 +83,14 @@ export class EventsService {
     }
     const members = await this.members();
     await this.ensureTeamSharing(members);
-    const collaboratorIds = q.memberIds?.length ? q.memberIds : members.map((m) => m.id);
+    const filter = q.memberIds?.length ? new Set(q.memberIds) : null;
+    const wanted = filter ? [...filter] : members.map((m) => m.id);
+    if (wanted.length > MAX_COLLABORATORS) log.warn('calendar.members_capped', { workspaceId: this.o.workspaceId, requested: wanted.length, sent: MAX_COLLABORATORS });
+    const collaboratorIds = wanted.slice(0, MAX_COLLABORATORS);
     const meetings = await this.o.client.listMeetings({ startDate: from, endDate: to, collaboratorIds });
-    return this.map(meetings.filter((m) => !m.canceled), members);
+    // JSYNQ always adds the requester to collaboratorIds: with a member filter, drop meetings of anyone else.
+    const ofFilter = (m: JsynqMeeting) => !filter || filter.has(personId(m.createdBy)) || (m.visibleFor ?? []).some((v) => filter.has(String(v)));
+    return this.map(meetings.filter((m) => !m.canceled && ofFilter(m)), members);
   }
 
   async create(input: EventInput): Promise<AgendaEvent> {

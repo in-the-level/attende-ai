@@ -28,6 +28,7 @@ export type AgentErrorKey =
   | "errWorkspaceMismatch"
   | "errJsynqUnavailable"
   | "errorBookingPageUnknown"
+  | "errorBookingPageInactive"
 
 export function agentErrorKey(error: Pick<AgentActionError, "status" | "code" | "details">): AgentErrorKey {
   switch (error.code) {
@@ -67,6 +68,8 @@ export function agentErrorKey(error: Pick<AgentActionError, "status" | "code" | 
       return "errWorkspaceMismatch"
     case "BOOKING_PAGE_UNKNOWN":
       return "errorBookingPageUnknown"
+    case "BOOKING_PAGE_INACTIVE":
+      return "errorBookingPageInactive"
     case "JSYNQ_UNAVAILABLE":
       return "errJsynqUnavailable"
     default:

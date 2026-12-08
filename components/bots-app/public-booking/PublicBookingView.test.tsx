@@ -57,6 +57,17 @@ describe("PublicBookingView", () => {
     expect(body).toMatchObject({ startTime: SLOT.start, visitorTimeZone: "America/Sao_Paulo", name: "Ana", email: "ana@x.co", phone: "+5511999999999", website: "" })
   })
 
+  it("asks for the WhatsApp number before booking", async () => {
+    fetchMock.mockReturnValueOnce(json(200, slotsBody()))
+    render(<PublicBookingView token="tok" page={page} language="english" />)
+    await pickSlotAndFill()
+    fireEvent.change(screen.getByLabelText("WhatsApp"), { target: { value: "  " } })
+    fireEvent.submit(screen.getByRole("button", { name: "Confirm booking" }).closest("form")!)
+    expect(await screen.findByText("Fill in your name, a valid email and your WhatsApp.")).toBeInTheDocument()
+    expect(screen.getByLabelText("WhatsApp")).toBeRequired()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   it("reloads slots on SLOT_TAKEN", async () => {
     fetchMock
       .mockReturnValueOnce(json(200, slotsBody()))

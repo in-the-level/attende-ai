@@ -41,7 +41,9 @@ export const postPublicBook = route(bookGuards, async (http) => {
   const name = text(b, 'name', 200, true)!;
   const email = text(b, 'email', 320, true)!;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new AppError(400, 'email is not valid');
-  const phone = text(b, 'phone', 50, false);
+  // Every page the Attende creates asks for a required WhatsApp field (pages.ts DEFAULT_PAGE_FIELDS).
+  const phone = text(b, 'phone', 50, true)!;
+  if (!phone) throw new AppError(400, 'phone is required');
   const website = typeof b.website === 'string' ? b.website : undefined;
   return ok(await service.book(http.deps, token, { startTime: new Date(startTime).toISOString(), visitorTimeZone, name, email, phone, website }), 201);
 });
