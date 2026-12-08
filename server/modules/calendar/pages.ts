@@ -16,7 +16,7 @@ export type PageInput = {
   availability?: AgendaBookingPage['availability'];
   bufferMinutes?: number;
   maxBookingsPerDay?: number | null;
-  maxAdvance?: AgendaBookingPage['maxAdvance'];
+  maxAdvance?: JsynqBookingPage['maxAdvance'];
   location?: CalendarLocation;
   ownerId?: string;
   memberIds?: string[];

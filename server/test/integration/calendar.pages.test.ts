@@ -55,7 +55,7 @@ describe('booking pages API', () => {
     const res = await create();
     expect(res.status).toBe(201);
     const { page } = res.body.data;
-    const jp = jsynq.calendar.pages[0];
+    const jp = jsynq.calendar.pages[0]!;
     expect(page.token).toBe(jp.token);
     expect(page.publicUrl).toBe(`http://app.test/agendar/${jp.token}`);
     expect(page.location).toEqual({ kind: 'jsynq_video' });
@@ -118,10 +118,10 @@ describe('booking pages API', () => {
   it('crm stage is sent as crmIntegration', async () => {
     const crm = { projectId: 'p'.repeat(1), boardId: 'b1', columnId: 'c1' };
     const res = await create({ crm });
-    expect(jsynq.calendar.pages[0].crmIntegration).toEqual({ enabled: true, ...crm });
+    expect(jsynq.calendar.pages[0]!.crmIntegration).toEqual({ enabled: true, ...crm });
     expect(res.body.data.page.crm).toEqual(crm);
     await create({ title: 'No crm' });
-    expect(jsynq.calendar.pages[1].crmIntegration).toBeUndefined();
+    expect(jsynq.calendar.pages[1]!.crmIntegration).toBeUndefined();
   });
 
   it('validates the body', async () => {

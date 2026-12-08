@@ -136,7 +136,7 @@ const parsePageBody = async (http: HttpContext, requireAll: boolean): Promise<Pa
   if (need('maxAdvance')) {
     const m = b.maxAdvance as { value?: unknown; unit?: unknown } | null;
     if (!m || typeof m.value !== 'number' || !(m.value >= 0) || typeof m.unit !== 'string' || !MAX_ADVANCE_UNITS.includes(m.unit)) throw new AppError(400, 'maxAdvance is not valid');
-    out.maxAdvance = { value: m.value, unit: m.unit };
+    out.maxAdvance = { value: m.value, unit: m.unit as NonNullable<PageInput['maxAdvance']>['unit'] };
   }
   if (need('location')) out.location = parseLocation(b.location);
   if (b.ownerId !== undefined) {
