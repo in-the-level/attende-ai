@@ -55,7 +55,8 @@ export type JsynqMeetingInput = {
   location?: string;
   /** false = no video room; without it JSYNQ mints one. */
   createVideoRoom?: boolean;
-  room?: string;
+  /** Edit only: `null` removes the room. */
+  room?: string | null;
   scope?: 'personal' | 'workspace';
   projectId?: string | null;
   cardId?: string | null;

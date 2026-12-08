@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { resetEnvCache } from '../../config/env';
+import { clearSharingBackoff } from '../../modules/calendar/events';
 import { clearMembershipCache } from '../../middleware/auth';
 import { EntitlementModel } from '../../modules/billing/models';
 import { BookingRecordModel, TeamSharingModel } from '../../modules/calendar/models';
@@ -34,6 +35,7 @@ describe('company calendar events', () => {
     await clearMongo();
     jsynq.reset();
     clearMembershipCache();
+    clearSharingBackoff();
     jsynq.addUser('me@x.com', { id: me });
     jsynq.addUser('ana@x.com', { id: ana });
     jsynq.addUser('caio@x.com', { id: caio });
@@ -155,5 +157,62 @@ describe('company calendar events', () => {
   it('lists the workspace members', async () => {
     const res = await get('/api/attende/calendar/members');
     expect(res.body.data.members.map((m: { id: string }) => m.id)).toEqual([me, ana, caio]);
+  });
+
+  const patchEvent = (id: string, body: Record<string, unknown>) => request(app).patch(`/api/attende/calendar/events/${id}`).set('Authorization', `Bearer ${token}`).send(body);
+
+  it('PATCH to in-person sends location and room null, never createVideoRoom', async () => {
+    const m = meeting({ room: 'r1' });
+    const res = await patchEvent(m._id, { location: { kind: 'in_person', address: 'Rua B, 2' } });
+    expect(res.status).toBe(200);
+    expect(jsynq.calendar.meetingPuts.at(-1)).toEqual({ title: 'Sync', date: m.startTime, startTime: m.startTime, endTime: m.endTime, location: 'Rua B, 2', room: null });
+  });
+
+  it('PATCH to a link sends the url and room null', async () => {
+    const m = meeting({ room: 'r1' });
+    await patchEvent(m._id, { location: { kind: 'link', url: 'https://meet.example.com/x' } });
+    expect(jsynq.calendar.meetingPuts.at(-1)).toMatchObject({ location: 'https://meet.example.com/x', room: null });
+    expect(jsynq.calendar.meetingPuts.at(-1)).not.toHaveProperty('createVideoRoom');
+  });
+
+  it('PATCH to video on an event without a room is 400 LOCATION_INVALID', async () => {
+    const m = meeting({ location: 'Rua A' });
+    const res = await patchEvent(m._id, { location: { kind: 'jsynq_video' } });
+    expect(res.status).toBe(400);
+    expect(res.body.reference).toBe('LOCATION_INVALID');
+    expect(jsynq.calendar.meetingPuts).toHaveLength(0);
+  });
+
+  it('PATCH keeping video on an event with a room sends nothing location-related', async () => {
+    const m = meeting({ room: 'r1' });
+    await patchEvent(m._id, { title: 'New', location: { kind: 'jsynq_video' } });
+    const put = jsynq.calendar.meetingPuts.at(-1)!;
+    expect(put).toEqual({ title: 'New', date: m.startTime, startTime: m.startTime, endTime: m.endTime });
+  });
+
+  it('normalises a populated cardId to its id', async () => {
+    const card = 'd'.repeat(24);
+    meeting({ title: 'a', cardId: { _id: card, title: 'Deal', slug: 'deal' } });
+    meeting({ title: 'b', cardId: 'e'.repeat(24) });
+    const events = (await list()).body.data.events as Array<{ title: string; cardId: string }>;
+    expect(Object.fromEntries(events.map((e) => [e.title, e.cardId]))).toEqual({ a: card, b: 'e'.repeat(24) });
+  });
+
+  it('does not retry a failing member on an immediate second GET', async () => {
+    jsynq.workspaces.get(workspaceId)!.members = [me, caio];
+    await list();
+    const calls = () => jsynq.calls.filter((c) => c === 'GET /api/meetings/calendar-books').length;
+    const before = calls();
+    await list();
+    expect(calls()).toBe(before);
+    expect(await TeamSharingModel.countDocuments({ workspaceId, userId: ana })).toBe(0);
+  });
+
+  it('maps busy items: owner from visibleFor, deduped by owner and time', async () => {
+    meeting({ _id: 'f'.repeat(24), isRedacted: true, createdBy: undefined, visibleFor: [ana], title: undefined });
+    meeting({ _id: '9'.repeat(24), isRedacted: true, createdBy: undefined, visibleFor: [ana], title: undefined });
+    meeting({ _id: '8'.repeat(24), isRedacted: true, createdBy: undefined, visibleFor: [caio], title: undefined });
+    const events = (await list()).body.data.events as Array<{ ownerId: string }>;
+    expect(events.map((e) => e.ownerId).sort()).toEqual([ana, caio].sort());
   });
 });

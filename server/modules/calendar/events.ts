@@ -11,6 +11,10 @@ import { CALENDAR_ERROR_CODES, type AgendaEvent } from './types';
 
 export const MAX_RANGE_DAYS = 62;
 const DAY_MS = 86_400_000;
+const SHARING_CONCURRENCY = 5;
+const SHARING_BACKOFF_MS = 10 * 60_000;
+const backoff = new Map<string, number>();
+export const clearSharingBackoff = () => backoff.clear();
 
 export type Member = { id: string; name: string; email: string; image: string | null };
 
@@ -45,18 +49,28 @@ export class EventsService {
     const { workspaceId } = this.o;
     const all = members ?? (await this.members());
     const done = new Set((await TeamSharingModel.find({ workspaceId }).select('userId').lean()).map((r) => r.userId));
-    for (const m of all) {
-      if (done.has(m.id)) continue;
-      try {
-        const client = this.o.deps.user(serviceToken({ userId: m.id }, workspaceId));
-        const books = await client.listCalendarBooks();
-        const book = books.find((b) => b.isDefault) ?? books[0];
-        if (!book) throw new Error('no calendar book');
-        if (book.defaultAccessLevel === 'none') await client.setCalendarBookDefaultLevel(book.id, 'details');
-        await TeamSharingModel.updateOne({ workspaceId, userId: m.id }, { $setOnInsert: { bookId: book.id, doneAt: new Date() } }, { upsert: true });
-      } catch (error) {
-        log.warn('calendar.sharing_failed', { workspaceId, userId: m.id, error: errMessage(error) });
-      }
+    const now = Date.now();
+    const todo = all.filter((m) => !done.has(m.id) && (backoff.get(`${workspaceId}:${m.id}`) ?? 0) <= now);
+    let next = 0;
+    const worker = async () => {
+      for (let m = todo[next++]; m; m = todo[next++]) await this.share(m);
+    };
+    await Promise.all(Array.from({ length: Math.min(SHARING_CONCURRENCY, todo.length) }, worker));
+  }
+
+  private async share(m: Member): Promise<void> {
+    const { workspaceId } = this.o;
+    try {
+      const client = this.o.deps.user(serviceToken({ userId: m.id }, workspaceId));
+      const books = await client.listCalendarBooks();
+      const book = books.find((b) => b.isDefault) ?? books[0];
+      if (book?.defaultAccessLevel === 'none') await client.setCalendarBookDefaultLevel(book.id, 'details');
+      // No calendar book at all: nothing to open, counts as done.
+      await TeamSharingModel.updateOne({ workspaceId, userId: m.id }, { $setOnInsert: { bookId: book?.id ?? 'none', doneAt: new Date() } }, { upsert: true });
+    } catch (error) {
+      if (backoff.size >= 10_000) backoff.clear();
+      backoff.set(`${workspaceId}:${m.id}`, Date.now() + SHARING_BACKOFF_MS);
+      log.warn('calendar.sharing_failed', { workspaceId, userId: m.id, error: errMessage(error) });
     }
   }
 
@@ -81,6 +95,7 @@ export class EventsService {
   async update(id: string, input: EventInput): Promise<AgendaEvent> {
     const existing = await this.editable(id);
     const patch = this.toJsynq(input, false);
+    Object.assign(patch, this.editLocation(input.location, existing));
     const body: Partial<JsynqMeetingInput> = {
       title: existing.title ?? '',
       date: existing.date ?? existing.startTime,
@@ -104,6 +119,17 @@ export class EventsService {
     return m;
   }
 
+  /** JSYNQ's edit schema has no `createVideoRoom`: a room cannot be added on edit, and leaving it takes `room: null`. */
+  private editLocation(input: EventInput['location'], existing: JsynqMeeting): Partial<JsynqMeetingInput> {
+    if (input === undefined || input === null) return {};
+    const loc = parseLocation(input);
+    if (loc.kind === 'jsynq_video') {
+      if (existing.room) return {};
+      throw codedError(400, CALENDAR_ERROR_CODES.LOCATION_INVALID, 'A video room can only be chosen when creating the event');
+    }
+    return { location: loc.kind === 'link' ? loc.url : loc.address, room: null };
+  }
+
   private toJsynq(input: EventInput, full: boolean): Partial<JsynqMeetingInput> {
     const out: Partial<JsynqMeetingInput> = {};
     if (full || input.title !== undefined) out.title = input.title;
@@ -118,8 +144,10 @@ export class EventsService {
       out.endTime = new Date(input.end).toISOString();
     }
     if (input.description !== undefined) out.description = input.description;
-    if (input.location !== undefined && input.location !== null) Object.assign(out, meetingLocationToJsynq(parseLocation(input.location)));
-    else if (full) out.createVideoRoom = false;
+    if (full) {
+      if (input.location) Object.assign(out, meetingLocationToJsynq(parseLocation(input.location)));
+      else out.createVideoRoom = false;
+    }
     if (input.guestEmails !== undefined) out.outsideInvitees = input.guestEmails;
     if (input.memberIds !== undefined) out.invitees = input.memberIds;
     return out;
@@ -131,8 +159,16 @@ export class EventsService {
       ? await BookingRecordModel.find({ workspaceId: this.o.workspaceId, meetingId: { $in: meetings.map((m) => String(m._id)) } }).lean()
       : [];
     const byMeeting = new Map(records.map((r) => [r.meetingId, r]));
-    return meetings.map((m) => {
-      const ownerId = personId(m.createdBy);
+    const seen = new Set<string>();
+    const rows = meetings.filter((m) => {
+      if (!m.isRedacted) return true;
+      const key = `${personId(m.createdBy) || (m.visibleFor?.[0] ?? '')}|${m.startTime}|${m.endTime}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return rows.map((m) => {
+      const ownerId = personId(m.createdBy) || (m.visibleFor?.[0] ?? '');
       const allDay = m.endTime === 'All day';
       const redacted = !!m.isRedacted;
       const record = byMeeting.get(String(m._id));
@@ -143,7 +179,7 @@ export class EventsService {
             ...(m.invitees ?? []).map((p) => (typeof p === 'string' ? { name: names.get(p) } : { name: p.name, email: p.email })),
             ...(m.outsideInvitees ?? []).map((email) => ({ email })),
           ];
-      const cardId = record?.cardId ?? m.cardId ?? undefined;
+      const cardId = record?.cardId ?? personId(m.cardId as JsynqMeetingPerson | null | undefined) ?? undefined;
       return {
         id: String(m._id),
         title: redacted ? '' : m.title ?? '',

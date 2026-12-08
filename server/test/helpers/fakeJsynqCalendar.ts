@@ -28,6 +28,8 @@ export class FakeCalendar {
   bookBodies: Array<Record<string, unknown>> = [];
   /** Every `GET /api/meetings` query, as received. */
   meetingQueries: Array<Record<string, unknown>> = [];
+  /** Every `PUT /api/meetings/:id` body, as received. */
+  meetingPuts: Array<Record<string, unknown>> = [];
 
   reset() {
     this.meetings = [];
@@ -38,6 +40,7 @@ export class FakeCalendar {
     this.publicAuth = [];
     this.bookBodies = [];
     this.meetingQueries = [];
+    this.meetingPuts = [];
   }
 
   /** `/api/public/booking-pages/*`: before the authenticated router, no credential needed. */
@@ -118,7 +121,7 @@ export class FakeCalendar {
       const collab = String(req.query.collaboratorIds ?? '').split(',').filter(Boolean);
       const who = new Set([me(res), ...collab]);
       const all = this.meetings
-        .filter((m) => m.workspaceId === ws(res) && who.has(m.createdBy) && Date.parse(m.startTime) >= start && Date.parse(m.startTime) <= end)
+        .filter((m) => m.workspaceId === ws(res) && (who.has(m.createdBy) || ((m.visibleFor as string[] | undefined) ?? []).some((v) => who.has(v))) && Date.parse(m.startTime) >= start && Date.parse(m.startTime) <= end)
         .sort((a, b) => a.startTime.localeCompare(b.startTime) || a._id.localeCompare(b._id));
       const rows = all.slice((page - 1) * limit, page * limit).map(view);
       return res.json({ meetings: rows, pagination: { page, limit, total: all.length, totalPages: Math.max(Math.ceil(all.length / limit), 1) }, status: true });
@@ -140,6 +143,7 @@ export class FakeCalendar {
       const m = mine(req, res);
       if (!m) return err(res, 404, 'Meeting not found');
       if (m.createdBy !== me(res)) return err(res, 403, 'Only the creator can edit this meeting');
+      this.meetingPuts.push({ ...(req.body ?? {}) });
       Object.assign(m, req.body);
       return res.json({ meeting: view(m), status: true });
     });
