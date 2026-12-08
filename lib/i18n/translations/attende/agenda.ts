@@ -19,6 +19,8 @@ export const agendaEntries = {
   agendaNoEvents: { en: "No events this day", pt: "Nenhum evento neste dia", es: "Sin eventos este día" },
   agendaCreateAt: { en: "Create event on {when}", pt: "Criar evento em {when}", es: "Crear evento el {when}" },
   agendaMore: { en: "+{count} more", pt: "+{count} mais", es: "+{count} más" },
+  agendaUntitled: { en: "(No title)", pt: "(Sem título)", es: "(Sin título)" },
+  agendaDoubleClickHint: { en: "Double-click to create an event", pt: "Clique duas vezes para criar um evento", es: "Haz doble clic para crear un evento" },
   agendaFilterLabel: { en: "People", pt: "Pessoas", es: "Personas" },
   agendaFilterEveryone: { en: "Everyone", pt: "Todos", es: "Todos" },
   agendaLoadError: { en: "We could not load the agenda.", pt: "Não foi possível carregar a agenda.", es: "No pudimos cargar la agenda." },

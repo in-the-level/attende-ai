@@ -1,0 +1,251 @@
+/* FullCalendar skin for the Agenda grid. Scoped to `.calendar-week-grid`.
+   Brand colors come from the workspace primary variables (white-label), with the default hex as fallback. */
+
+.calendar-week-grid .fc {
+  font-family: inherit;
+  background: #ffffff;
+  --fc-border-color: #dfe1e7;
+  --fc-today-bg-color: transparent;
+  --fc-now-indicator-color: #ef4444;
+  --fc-highlight-color: rgb(var(--color-primary, 69 173 126) / 0.12);
+}
+
+.calendar-week-grid .fc-theme-standard .fc-scrollgrid {
+  border: none;
+}
+
+/* Column headers */
+.calendar-week-grid .fc-col-header-cell {
+  font-weight: 500;
+  padding: 0;
+}
+
+.calendar-week-grid .fc-col-header-cell-cushion {
+  padding: 0;
+}
+
+/* Time axis */
+.calendar-week-grid .fc-timegrid-slot {
+  height: 13px;
+}
+
+.calendar-week-grid .fc-timegrid-slot-minor {
+  border-top-style: none;
+}
+
+.calendar-week-grid .fc-timegrid-slot-label {
+  vertical-align: top;
+}
+
+.calendar-week-grid .fc-timegrid-slot-label-cushion {
+  font-size: 10px;
+  color: #605e70;
+  padding: 2px 8px 0 0;
+}
+
+.calendar-week-grid .fc-timegrid-axis-cushion {
+  padding: 8px 6px 0 0;
+}
+
+/* All-day row */
+.calendar-week-grid .fc-daygrid-body-natural .fc-daygrid-day-top {
+  display: none;
+}
+
+.calendar-week-grid .fc-timegrid .fc-daygrid-body {
+  background: #fbfbfd;
+}
+
+.calendar-week-grid .fc-daygrid-body-natural .fc-daygrid-day-frame {
+  min-height: 32px;
+  padding: 2px;
+}
+
+/* Events */
+/* Working hours (08:00–18:00): out-of-hours cells are shaded by FullCalendar's non-business layer. */
+.calendar-week-grid .fc .fc-non-business {
+  background: rgb(246 246 250 / 0.7);
+}
+
+.calendar-week-grid .fc-event.cal-event {
+  border-radius: 4px;
+  border-width: 1px;
+  border-style: solid;
+  margin: 1px;
+  box-shadow: none;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.calendar-week-grid .fc-event.cal-event:hover {
+  filter: brightness(0.97);
+}
+
+/* Busy-only blocks ("Busy"): grey, hatched, the person's color on the left edge; no text of the meeting. */
+.calendar-week-grid .fc-event.cal-event--busy {
+  border-left-width: 3px;
+  border-style: dashed;
+  border-left-style: solid;
+  background-image: repeating-linear-gradient(45deg, transparent 0 5px, rgb(255 255 255 / 0.65) 5px 8px);
+}
+
+.calendar-week-grid .fc-timegrid-event .fc-event-main {
+  padding: 0;
+}
+
+.calendar-week-grid .fc-event-dragging {
+  opacity: 0.85;
+  box-shadow: 0 4px 8px rgba(23, 22, 30, 0.16);
+}
+
+/* Drag-to-create mirror */
+.calendar-week-grid .fc-event.fc-event-mirror,
+.calendar-week-grid .fc-timegrid-event.fc-event-mirror {
+  background-color: rgb(var(--color-primary, 69 173 126) / 0.16);
+  border: 1.5px solid rgb(var(--color-primary, 69 173 126));
+  border-radius: 4px;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.calendar-week-grid .fc-highlight {
+  border-radius: 4px;
+}
+
+/* Now indicator */
+.calendar-week-grid .fc-timegrid-now-indicator-line {
+  border-width: 2px 0 0;
+}
+
+/* "+N more" */
+.calendar-week-grid .fc-daygrid-more-link,
+.calendar-week-grid .fc-timegrid-more-link {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgb(var(--color-primary-dark, 41 104 76));
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+
+.calendar-week-grid .fc-daygrid-more-link:hover {
+  background-color: rgb(var(--color-primary-clean, 238 247 243));
+  text-decoration: none;
+}
+
+/* Month view */
+.calendar-week-grid .fc-daygrid-day-frame {
+  padding: 4px;
+}
+
+.calendar-week-grid .fc-daygrid-day-top {
+  flex-direction: row;
+}
+
+.calendar-week-grid .fc-daygrid-day-number {
+  font-size: 13px;
+  font-weight: 500;
+  color: #282733;
+  padding: 2px 4px;
+}
+
+.calendar-week-grid .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+  color: rgb(var(--color-primary-dark, 41 104 76));
+  font-weight: 700;
+}
+
+.calendar-week-grid .fc-day-other .fc-daygrid-day-number {
+  color: #bbb9c7;
+}
+
+/* Scrollbars */
+.calendar-week-grid .fc-scroller::-webkit-scrollbar {
+  width: 6px;
+}
+
+.calendar-week-grid .fc-scroller::-webkit-scrollbar-thumb {
+  background: #bbb9c7;
+  border-radius: 3px;
+}
+
+/* Phones: bigger touch targets and room below the last rows. */
+@media (max-width: 767px) {
+  .calendar-week-grid .fc-timegrid-body,
+  .calendar-week-grid .fc-daygrid-body:not(.fc-daygrid-body-natural) {
+    padding-bottom: 2rem;
+  }
+
+  .calendar-week-grid .fc-timegrid-slot {
+    height: 12px;
+  }
+
+  .calendar-week-grid .fc-event.cal-event {
+    min-height: 20px;
+  }
+
+  /* Touch scrolling needs no bar. FullCalendar sizes its tables for the browser's native (overlay,
+     0px) scrollbar, so the 6px styled one above left the header and body columns misaligned and
+     clipped on the right. */
+  .calendar-week-grid .fc-scroller {
+    scrollbar-width: none;
+  }
+
+  .calendar-week-grid .fc-scroller::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  /* All-day row: one event high when empty (desktop keeps the taller row). */
+  .calendar-week-grid .fc-timegrid .fc-daygrid-body-natural .fc-daygrid-day-frame {
+    min-height: 26px;
+    padding: 1px 2px;
+  }
+
+  .calendar-week-grid .fc-timegrid .fc-daygrid-body-natural .fc-daygrid-day-events {
+    min-height: 0;
+    margin-bottom: 0;
+  }
+
+  .calendar-week-grid .fc-timegrid-axis-cushion {
+    padding-top: 6px;
+    line-height: 1;
+  }
+}
+
+/* Dark: `.dark` on <html>. Surfaces and text follow the neutral scale; brand colors stay the same. */
+.dark .calendar-week-grid .fc {
+  background: #1b2025;
+  --fc-border-color: #33383d;
+}
+
+.dark .calendar-week-grid .fc-timegrid-slot-label-cushion {
+  color: #b0b4ba;
+}
+
+.dark .calendar-week-grid .fc-timegrid .fc-daygrid-body {
+  background: #12161b;
+}
+
+.dark .calendar-week-grid .fc-event.cal-event--busy {
+  background-image: repeating-linear-gradient(45deg, transparent 0 5px, rgb(18 22 27 / 0.45) 5px 8px);
+}
+
+.dark .calendar-week-grid .fc-daygrid-more-link:hover {
+  background-color: rgb(var(--color-primary, 69 173 126) / 0.14);
+}
+
+.dark .calendar-week-grid .fc-daygrid-day-number {
+  color: #e3e5e9;
+}
+
+.dark .calendar-week-grid .fc-day-other .fc-daygrid-day-number {
+  color: #90969c;
+}
+
+.dark .calendar-week-grid .fc-scroller::-webkit-scrollbar-thumb {
+  background: #90969c;
+}
+
+.dark .calendar-week-grid .fc .fc-non-business {
+  background: rgb(18 22 27 / 0.55);
+}
