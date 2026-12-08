@@ -1,53 +1,35 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
-import { createBookingPageAction, deleteBookingPageAction, loadBookingPagesAction, updateBookingPageAction } from "actions/attende/calendar"
+import { Copy, Edit2, Trash } from "iconsax-react"
+import { useState } from "react"
+import { deleteBookingPageAction, updateBookingPageAction } from "actions/attende/calendar"
 import { showToast } from "app/utils/showToast"
-import type { AgendaBookingPage, BookingPageInput, CalendarMember } from "lib/attende/calendar/types"
-import type { AgendaTranslationKey } from "lib/i18n/translations/attende/agenda"
-import { actionClass } from "../ui/actionStyles"
-import { BookingPageEditor } from "./BookingPageEditor"
+import { cn } from "@/lib/utils"
+import type { AgendaBookingPage } from "lib/attende/calendar/types"
 import { useAgendaT } from "./useAgendaT"
 
-const saveErrorKey = (res: { reference?: string }): AgendaTranslationKey =>
-  res.reference === "PAGE_NOT_FOUND" ? "agendaPageNotFound" : res.reference === "LOCATION_INVALID" ? "agendaLocationInvalid" : "agendaPageSaveError"
+type Props = {
+  pages: AgendaBookingPage[]
+  /** Opens the editor for that page. */
+  onEdit: (page: AgendaBookingPage) => void
+  /** The server's copy of a page after a toggle. */
+  onUpdated: (page: AgendaBookingPage) => void
+  /** A page was deleted: reload the list. */
+  onChanged: () => void
+}
 
-export function BookingPagesList({ members }: { members: CalendarMember[] }) {
+const smallButton =
+  "flex h-7 items-center gap-1 rounded border border-neutral-50 bg-white px-2 text-body-12 font-semibold text-neutral-700 transition-colors hover:bg-neutral-10"
+
+/** Booking page cards (title, duration, active switch, copy link, edit, delete with confirm), sized for the left panel. */
+export function BookingPagesList({ pages, onEdit, onUpdated, onChanged }: Props) {
   const { t } = useAgendaT()
-  const [pages, setPages] = useState<AgendaBookingPage[]>([])
-  const [loading, setLoading] = useState(true)
-  const [failed, setFailed] = useState(false)
-  const [editor, setEditor] = useState<{ page: AgendaBookingPage | null } | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
-  const alive = useRef(true)
-
-  const load = useCallback(async () => {
-    setLoading(true)
-    const res = await loadBookingPagesAction()
-    if (!alive.current) return
-    setLoading(false)
-    setFailed(!res.success)
-    if (res.success) setPages(res.data)
-  }, [])
-  useEffect(() => {
-    alive.current = true
-    void load()
-    return () => {
-      alive.current = false
-    }
-  }, [load])
-
-  const save = async (input: BookingPageInput, id?: string): Promise<AgendaTranslationKey | null> => {
-    const res = id ? await updateBookingPageAction(id, input) : await createBookingPageAction(input)
-    if (!res.success) return saveErrorKey(res)
-    await load()
-    return null
-  }
 
   const toggle = async (p: AgendaBookingPage) => {
     const res = await updateBookingPageAction(p.id, { isActive: !p.isActive })
     if (!res.success) return showToast("error", t("agendaPageUpdateError"))
-    setPages((list) => list.map((x) => (x.id === p.id ? res.data : x)))
+    onUpdated(res.data)
   }
   const copy = async (p: AgendaBookingPage) => {
     try {
@@ -61,63 +43,65 @@ export function BookingPagesList({ members }: { members: CalendarMember[] }) {
     const res = await deleteBookingPageAction(id)
     if (!res.success && res.reference !== "PAGE_NOT_FOUND") return showToast("error", t("agendaPageDeleteError"))
     setDeleting(null)
-    await load()
+    onChanged()
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-body-14 text-neutral-500">{t("agendaPagesSubtitle")}</p>
-        <button type="button" onClick={() => setEditor({ page: null })} className={actionClass({ variant: "primary", size: "md" })}>
-          {t("agendaPageNew")}
-        </button>
-      </div>
-      {failed && (
-        <div role="alert" className="flex items-center gap-3 text-body-14 text-error-dark">
-          {t("agendaPagesLoadError")}
-          <button type="button" onClick={() => void load()} className={actionClass({ variant: "secondary", size: "sm" })}>
-            {t("agendaRetry")}
-          </button>
-        </div>
-      )}
-      {!loading && !failed && pages.length === 0 && <p className="text-body-14 text-neutral-500">{t("agendaPagesEmpty")}</p>}
-      <ul aria-busy={loading || undefined} className="flex flex-col gap-3">
-        {pages.map((p) => (
-          <li key={p.id} className="flex flex-col gap-3 rounded-2xl border border-neutral-100 bg-white p-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="min-w-0 flex-1">
-                <h3 className="truncate text-body-16 font-semibold text-neutral-900">{p.title}</h3>
-                <p className="text-body-13 text-neutral-500">{t("agendaPageMinutes", { count: p.durationMinutes })}</p>
-              </div>
-              <label className="flex items-center gap-2 text-body-14 text-neutral-800">
-                <input type="checkbox" role="switch" aria-label={t("agendaPageActiveLabel", { title: p.title })} checked={p.isActive} onChange={() => void toggle(p)} />
-                {t("agendaPageActive")}
-              </label>
-              <button type="button" onClick={() => void copy(p)} className={actionClass({ variant: "secondary", size: "sm" })}>
-                {t("agendaPageCopyLink")}
-              </button>
-              <button type="button" onClick={() => setEditor({ page: p })} className={actionClass({ variant: "secondary", size: "sm" })}>
-                {t("agendaEdit")}
-              </button>
-              <button type="button" onClick={() => setDeleting(p.id)} className={actionClass({ variant: "ghost", size: "sm" })}>
-                {t("agendaPageDelete")}
-              </button>
+    <ul className="flex flex-col gap-2">
+      {pages.map((p) => (
+        <li key={p.id} className="flex flex-col gap-2 rounded-lg border border-neutral-50 bg-white p-2.5">
+          <div className="flex items-start gap-2">
+            <div className="min-w-0 flex-1">
+              <h3 className={cn("truncate text-body-13 font-semibold", p.isActive ? "text-neutral-900" : "text-neutral-400")}>{p.title}</h3>
+              <p className="text-body-12 text-neutral-400">{t("agendaPageMinutes", { count: p.durationMinutes })}</p>
             </div>
-            {deleting === p.id && (
-              <div role="alertdialog" aria-label={t("agendaPageDeleteConfirm")} className="flex flex-wrap items-center gap-2 text-body-14 text-neutral-800">
-                {t("agendaPageDeleteConfirm")}
-                <button type="button" onClick={() => void remove(p.id)} className={actionClass({ variant: "primary", size: "sm" })}>
+            <label className="flex shrink-0 items-center gap-1.5 text-body-12 text-neutral-500">
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label={t("agendaPageActiveLabel", { title: p.title })}
+                checked={p.isActive}
+                onChange={() => void toggle(p)}
+              />
+              {t("agendaPageActive")}
+            </label>
+          </div>
+          <div className="flex items-center gap-1">
+            <button type="button" onClick={() => void copy(p)} className={smallButton}>
+              <Copy size={14} aria-hidden />
+              {t("agendaPageCopyLink")}
+            </button>
+            <button type="button" onClick={() => onEdit(p)} aria-label={`${t("agendaEdit")}: ${p.title}`} className={smallButton}>
+              <Edit2 size={14} aria-hidden />
+            </button>
+            <button
+              type="button"
+              onClick={() => setDeleting(p.id)}
+              aria-label={`${t("agendaPageDelete")}: ${p.title}`}
+              className={cn(smallButton, "ml-auto")}
+            >
+              <Trash size={14} aria-hidden />
+            </button>
+          </div>
+          {deleting === p.id && (
+            <div role="alertdialog" aria-label={t("agendaPageDeleteConfirm")} className="flex flex-col gap-2 text-body-12 text-neutral-800">
+              {t("agendaPageDeleteConfirm")}
+              <div className="flex flex-wrap gap-1">
+                <button
+                  type="button"
+                  onClick={() => void remove(p.id)}
+                  className={cn(smallButton, "border-error-dark bg-error-dark text-white hover:bg-error-darkest")}
+                >
                   {t("agendaPageDeleteYes")}
                 </button>
-                <button type="button" onClick={() => setDeleting(null)} className={actionClass({ variant: "secondary", size: "sm" })}>
+                <button type="button" onClick={() => setDeleting(null)} className={smallButton}>
                   {t("agendaPageDeleteNo")}
                 </button>
               </div>
-            )}
-          </li>
-        ))}
-      </ul>
-      {editor && <BookingPageEditor open onOpenChange={(open) => !open && setEditor(null)} page={editor.page} members={members} onSave={save} />}
-    </div>
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
   )
 }

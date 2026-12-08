@@ -15,6 +15,9 @@ type Props = {
   /** `null` creates a new event; otherwise the details of that event (edit/cancel only when `editable`). */
   event: AgendaEvent | null
   initialStart?: Date
+  /** A new event's end (a range picked on the grid); defaults to one hour after the start. */
+  initialEnd?: Date
+  initialAllDay?: boolean
   members: CalendarMember[]
   /** Resolves to a translation key of the error, or `null` on success. */
   onSave: (input: AgendaEventInput, id?: string) => Promise<AgendaTranslationKey | null>
@@ -36,7 +39,7 @@ export function EventDialog(props: Props) {
   )
 }
 
-function Body({ onOpenChange, event, initialStart, members, onSave, onCancelEvent }: Props) {
+function Body({ onOpenChange, event, initialStart, initialEnd, initialAllDay, members, onSave, onCancelEvent }: Props) {
   const { t, language } = useAgendaT()
   const [editing, setEditing] = useState(event === null)
   const [confirming, setConfirming] = useState(false)
@@ -45,13 +48,13 @@ function Body({ onOpenChange, event, initialStart, members, onSave, onCancelEven
   const [submitted, setSubmitted] = useState(false)
 
   const start0 = event ? (event.allDay ? allDayDate(event) : eventStart(event)) : (initialStart ?? new Date())
-  const end0 = event ? eventEnd(event) : new Date(start0.getTime() + 60 * 60_000)
+  const end0 = event ? eventEnd(event) : initialEnd && initialEnd.getTime() > start0.getTime() ? initialEnd : new Date(start0.getTime() + 60 * 60_000)
   const [title, setTitle] = useState(event?.title ?? "")
   const [date, setDate] = useState(toDateInput(start0))
   const [endDate, setEndDate] = useState(toDateInput(end0))
   const [startTime, setStartTime] = useState(toTimeInput(start0))
   const [endTime, setEndTime] = useState(toTimeInput(end0))
-  const [allDay, setAllDay] = useState(event?.allDay ?? false)
+  const [allDay, setAllDay] = useState(event?.allDay ?? initialAllDay ?? false)
   const [location, setLocation] = useState<CalendarLocation | null>(event?.location ?? null)
   // AgendaEvent carries no description, so an edit starts blank: only text the user typed is sent; blank keeps the stored one.
   const [description, setDescription] = useState("")

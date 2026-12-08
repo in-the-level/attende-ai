@@ -64,10 +64,9 @@ describe("booking pages", () => {
   })
 
   it("copy link writes publicUrl to clipboard", async () => {
-    mockLoadPages.mockResolvedValue({ success: true, data: [page] })
     const writeText = jest.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true })
-    render(<BookingPagesList members={[]} />)
+    render(<BookingPagesList pages={[page]} onEdit={jest.fn()} onUpdated={jest.fn()} onChanged={jest.fn()} />)
     await userEvent.click(await screen.findByRole("button", { name: /Copy link/ }))
     expect(writeText).toHaveBeenCalledWith("https://attende.test/agendar/tok")
   })
