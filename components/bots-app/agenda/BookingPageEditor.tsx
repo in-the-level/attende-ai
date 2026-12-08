@@ -90,7 +90,7 @@ function Body({ onOpenChange, page, members, onSave }: Props) {
     const second = stepTwoError(draft)
     if (second) return setErrorKey(keyOf(second))
     setBusy(true)
-    const err = await onSave(inputFromDraft(draft, page !== null), page?.id)
+    const err = await onSave(inputFromDraft(draft, page), page?.id)
     setBusy(false)
     if (err) setErrorKey(err)
     else onOpenChange(false)

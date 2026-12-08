@@ -7,8 +7,8 @@ export type HoursWindow = { start: string; end: string }
 export type HoursDay = { day: number; windows: HoursWindow[] }
 export type Availability = HoursDay[]
 
-/** The calendar service's limit per day. */
-export const MAX_WINDOWS_PER_DAY = 6
+/** The Attende API's limit per day (`server/modules/calendar/handlers.ts`), so no saved page is ever locked. */
+export const MAX_WINDOWS_PER_DAY = 12
 /** Minutes between choices in the editor. */
 export const CLOCK_STEP_MINUTES = 15
 /** The last minute of the day: the latest a window can end ("HH:mm" has no 24:00). */

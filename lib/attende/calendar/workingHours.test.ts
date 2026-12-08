@@ -7,7 +7,7 @@ describe("workingHours", () => {
         { day: 1, windows: [{ start: "09:00", end: "12:00" }, { start: "11:00", end: "14:00" }] },
         { day: 2, windows: [{ start: "12:00", end: "09:00" }] },
         { day: 3, windows: [{ start: "9am", end: "10:00" }] },
-        { day: 4, windows: Array.from({ length: 7 }, (_, i) => ({ start: `0${i}:00`, end: `0${i}:30` })) },
+        { day: 4, windows: Array.from({ length: 13 }, (_, i) => ({ start: `${String(i).padStart(2, "0")}:00`, end: `${String(i).padStart(2, "0")}:30` })) },
         { day: 5, windows: [{ start: "09:00", end: "12:00" }, { start: "12:00", end: "14:00" }] },
       ])
     ).toEqual({ 1: "overlap", 2: "order", 3: "format", 4: "tooMany" })

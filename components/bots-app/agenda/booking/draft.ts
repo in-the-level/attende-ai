@@ -26,6 +26,10 @@ export type BookingDraft = {
   isActive: boolean
 }
 
+/** The API's bounds (`server/modules/calendar/handlers.ts`). */
+export const MAX_BUFFER_MINUTES = 1440
+export const MAX_BOOKINGS_PER_DAY = 1000
+
 /** The calendar service takes at most 10 extra people per page. */
 export const MAX_PAGE_MEMBERS = 10
 
@@ -59,6 +63,8 @@ export function stepOneError(d: BookingDraft): DraftError | null {
   if (!isZone(d.timezone)) return "agendaPageTimezoneInvalid"
   if (hoursError(d.availability)) return "inline"
   if (!whole(d.bufferMinutes, 0) || !whole(d.maxAdvanceDays, 0) || (d.maxBookingsPerDay !== null && !whole(d.maxBookingsPerDay, 1))) return "agendaPageNumberInvalid"
+  if (d.bufferMinutes > MAX_BUFFER_MINUTES) return "agendaPageBufferTooLarge"
+  if (d.maxBookingsPerDay !== null && d.maxBookingsPerDay > MAX_BOOKINGS_PER_DAY) return "agendaPageMaxPerDayTooLarge"
   return null
 }
 
@@ -74,8 +80,12 @@ export function stepTwoError(d: BookingDraft): DraftError | null {
   return null
 }
 
-/** The body sent to the API. `editing`: a cleared CRM stage is sent as `null` (creating leaves it out). */
-export function inputFromDraft(d: BookingDraft, editing: boolean): BookingPageInput {
+/**
+ * The body sent to the API. Editing (`page` set): a cleared CRM stage is sent as `null` (creating
+ * leaves it out), and `isActive` only when it changed, so a save never undoes a switch flipped on the card meanwhile.
+ */
+export function inputFromDraft(d: BookingDraft, page: AgendaBookingPage | null): BookingPageInput {
+  const editing = page !== null
   return {
     title: d.title.trim(),
     durationMinutes: d.durationMinutes,
@@ -88,6 +98,6 @@ export function inputFromDraft(d: BookingDraft, editing: boolean): BookingPageIn
     memberIds: d.memberIds.filter((id) => id !== d.ownerId),
     ...(d.ownerId ? { ownerId: d.ownerId } : {}),
     ...(crmComplete(d.stage) ? { crm: { projectId: d.stage.projectId, boardId: d.stage.boardId, columnId: d.stage.columnId } } : editing ? { crm: null } : {}),
-    isActive: d.isActive,
+    ...(!page || d.isActive !== page.isActive ? { isActive: d.isActive } : {}),
   }
 }

@@ -56,6 +56,8 @@ export function BookingPagesList({ pages, onEdit, onUpdated, onChanged }: Props)
   )
   /** Optimistic switch state until the server answers. */
   const [activeOverride, setActiveOverride] = useState<Record<string, boolean>>({})
+  /** Pages whose switch PATCH is in flight: their switch is disabled. */
+  const [pending, setPending] = useState<Record<string, true>>({})
   const dropOverride = (id: string) =>
     setActiveOverride((prev) => {
       const next = { ...prev }
@@ -76,9 +78,16 @@ export function BookingPagesList({ pages, onEdit, onUpdated, onChanged }: Props)
   }
 
   const toggleActive = async (page: AgendaBookingPage, isActive: boolean) => {
+    if (pending[page.id]) return
+    setPending((prev) => ({ ...prev, [page.id]: true }))
     setActiveOverride((prev) => ({ ...prev, [page.id]: isActive }))
     const res = await updateBookingPageAction(page.id, { isActive }).catch(() => null)
     dropOverride(page.id)
+    setPending((prev) => {
+      const next = { ...prev }
+      delete next[page.id]
+      return next
+    })
     if (!res?.success) return showToast("error", t("agendaPageUpdateError"))
     onUpdated(res.data)
   }
@@ -113,7 +122,7 @@ export function BookingPagesList({ pages, onEdit, onUpdated, onChanged }: Props)
                 </span>
                 <span className="truncate text-body-11 text-neutral-400">{meta}</span>
               </span>
-              <Switch size="sm" checked={isActive} onCheckedChange={(checked) => void toggleActive(page, checked)} aria-label={t("agendaPageActiveLabel", { title: page.title })} />
+              <Switch size="sm" checked={isActive} disabled={Boolean(pending[page.id])} aria-busy={pending[page.id] || undefined} onCheckedChange={(checked) => void toggleActive(page, checked)} aria-label={t("agendaPageActiveLabel", { title: page.title })} />
             </div>
             <div className="flex h-8 items-center gap-1.5 rounded bg-neutral-10 pl-2.5 pr-1">
               <span className="min-w-0 flex-1 truncate text-body-11 text-neutral-500">{page.publicUrl.replace(/^https?:\/\//, "")}</span>

@@ -93,7 +93,9 @@ describe("booking pages", () => {
     expect(id).toBe(page.id)
     expect(input.location).toEqual({ kind: "link", url: "https://meet.example.com/room" })
     expect(input.maxAdvance).toEqual({ value: 30, unit: "days" })
-    expect(input).toMatchObject({ title: "Intro call", durationMinutes: 30, timezone: "America/Sao_Paulo", bufferMinutes: 0, maxBookingsPerDay: null, isActive: true, crm: null, memberIds: [], ownerId: page.ownerId })
+    expect(input).toMatchObject({ title: "Intro call", durationMinutes: 30, timezone: "America/Sao_Paulo", bufferMinutes: 0, maxBookingsPerDay: null, crm: null, memberIds: [], ownerId: page.ownerId })
+    // Unchanged: not sent, so the save never undoes a switch flipped on the card meanwhile.
+    expect(input).not.toHaveProperty("isActive")
   })
 
   it("a link without https is flagged inline and not saved", async () => {
@@ -133,6 +135,37 @@ describe("booking pages", () => {
     expect(input).not.toHaveProperty("ownerId")
   })
 
+  it("editing sends isActive when the switch changed it", async () => {
+    const onSave = jest.fn().mockResolvedValue(null)
+    render(<BookingPageEditor open onOpenChange={jest.fn()} page={page} members={[]} onSave={onSave} />)
+    await userEvent.click(screen.getByRole("button", { name: "Next" }))
+    await userEvent.click(screen.getByRole("switch", { name: "Page active" }))
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(onSave).toHaveBeenCalled())
+    expect(onSave.mock.calls[0][0].isActive).toBe(false)
+  })
+
+  it("a buffer over 1440 minutes is refused", async () => {
+    const onSave = jest.fn()
+    render(<BookingPageEditor open onOpenChange={jest.fn()} page={{ ...page, bufferMinutes: 15 }} members={[]} onSave={onSave} />)
+    const buffer = screen.getByLabelText("Buffer between bookings (minutes)")
+    await userEvent.clear(buffer)
+    await userEvent.type(buffer, "1441")
+    await userEvent.click(screen.getByRole("button", { name: "Next" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("The buffer can be at most 1440 minutes")
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
+  })
+
+  it("a daily limit over 1000 is refused", async () => {
+    render(<BookingPageEditor open onOpenChange={jest.fn()} page={{ ...page, maxBookingsPerDay: 5 }} members={[]} onSave={jest.fn()} />)
+    const limit = screen.getByLabelText("Maximum bookings per day")
+    await userEvent.clear(limit)
+    await userEvent.type(limit, "1001")
+    await userEvent.click(screen.getByRole("button", { name: "Next" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("The daily limit can be at most 1000 bookings")
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
+  })
+
   it("copy link writes publicUrl to clipboard", async () => {
     const writeText = jest.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true })
@@ -143,11 +176,19 @@ describe("booking pages", () => {
 
   it("the switch pauses a page and swaps in the server copy", async () => {
     const onUpdated = jest.fn()
-    mockUpdatePage.mockResolvedValue({ success: true, data: { ...page, isActive: false } })
     render(<BookingPagesList pages={[page]} onEdit={jest.fn()} onUpdated={onUpdated} onChanged={jest.fn()} />)
-    await userEvent.click(screen.getByRole("switch", { name: "Page Intro call is active" }))
+    let answer: (v: unknown) => void = () => {}
+    mockUpdatePage.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const toggle = screen.getByRole("switch", { name: "Page Intro call is active" })
+    await userEvent.click(toggle)
     expect(mockUpdatePage).toHaveBeenCalledWith(page.id, { isActive: false })
+    // Disabled while the request runs: a second click sends nothing.
+    expect(toggle).toBeDisabled()
+    await userEvent.click(toggle)
+    expect(mockUpdatePage).toHaveBeenCalledTimes(1)
+    answer({ success: true, data: { ...page, isActive: false } })
     await waitFor(() => expect(onUpdated).toHaveBeenCalledWith({ ...page, isActive: false }))
+    await waitFor(() => expect(toggle).not.toBeDisabled())
   })
 
   it("delete asks first, then deletes and reloads", async () => {
