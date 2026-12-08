@@ -30,6 +30,8 @@ type Props = {
   t: AttendeAgentsT
   /** Agent page: lists (products) as compact rows that open one at a time. */
   compact?: boolean
+  /** The agent already books on a booking page: the "no calendar" note does not apply. */
+  schedulingOn?: boolean
 }
 
 type Key = Parameters<AttendeAgentsT>[0]
@@ -74,7 +76,7 @@ const asStrings = (value: unknown): string[] => (Array.isArray(value) ? value.fi
 const asRows = (value: unknown): Array<Record<string, string | undefined>> => (Array.isArray(value) ? (value as Array<Record<string, string | undefined>>) : [])
 
 /** Renders one field of the template schema. The backend schema drives the form; this adds the wording and editors. */
-export function FieldRenderer({ field, form, onChange, error, language, appLanguage = "english", t, compact = false }: Props) {
+export function FieldRenderer({ field, form, onChange, error, language, appLanguage = "english", t, compact = false, schedulingOn = false }: Props) {
   const value = getAt(form, field.path)
   const label = LABEL[field.path] ? t(LABEL[field.path]!) : pickLocal(field.label, language)
   const help = EFFECT[field.path] ? t(EFFECT[field.path]!) : field.help ? pickLocal(field.help, language) : undefined
@@ -145,8 +147,8 @@ export function FieldRenderer({ field, form, onChange, error, language, appLangu
               {pickLocal(option.label, language)}
             </button>
           ))}
-          {/* No calendar integration: say how "book" really works. */}
-          {((field.path === "sdr.goal" && current === "book_meeting") || (field.path === "closer.goal" && current === "schedule_call")) && <p className="basis-full text-body-13 text-neutral-700">{t("goalScheduleNote")}</p>}
+          {/* Scheduling off: say how "book" really works. */}
+          {!schedulingOn && ((field.path === "sdr.goal" && current === "book_meeting") || (field.path === "closer.goal" && current === "schedule_call")) && <p className="basis-full text-body-13 text-neutral-700">{t("goalScheduleNote")}</p>}
         </div>,
         true
       )

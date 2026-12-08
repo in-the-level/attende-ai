@@ -12,6 +12,7 @@ import { DAY_LABELS } from "lib/attende/agents/samples"
 import { applySection, DEFAULT_MAX_REPLIES, SECTION_KEYS, sectionChanged, sectionConflict, sectionFields, type SectionKey, sectionOf, type SectionSummary, summarizeSection } from "lib/attende/agents/sections"
 import type { AgentActionError, AgentForm, AgentTemplate, AgentView } from "lib/attende/agents/types"
 import { plural } from "lib/attende/format"
+import { AgentSchedulingSection } from "./AgentSchedulingSection"
 import { ConfirmDialog } from "./ConfirmDialog"
 import { FieldRenderer } from "./FieldRenderer"
 import { HandoffTargetText } from "./fields/HandoffTargetField"
@@ -203,6 +204,7 @@ export function AgentSetupEditor({ agent, template, onSaved }: Props) {
                     appLanguage={appLanguage}
                     t={t}
                     compact
+                    schedulingOn={!!agent.calendar?.bookingPageId}
                   />
                 ))}
                 {key === "identity" && <FirstMessagePreview form={open.draft} t={t} />}
@@ -242,6 +244,7 @@ export function AgentSetupEditor({ agent, template, onSaved }: Props) {
           </section>
         )
       })}
+      <AgentSchedulingSection agent={agent} onSaved={onSaved} />
       <p className="px-1 text-body-13 text-neutral-600">{t("setupChannelsNote")}</p>
 
       <ConfirmDialog
