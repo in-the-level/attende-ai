@@ -20,9 +20,15 @@ describe("peopleStore", () => {
     expect(loadPeople("x").pinned).toHaveLength(50)
     expect(loadPeople("x").shown).toHaveLength(20)
   })
+  it("keeps only pinned ids in shown, on save and load", () => {
+    expect(savePeople("me", { pinned: ["a", "b"], shown: ["x", "b", "y"] })).toEqual({ pinned: ["a", "b"], shown: ["b"] })
+    window.localStorage.setItem(peopleStorageKey("z"), JSON.stringify({ pinned: ["a"], shown: ["q", "a"] }))
+    expect(loadPeople("z").shown).toEqual(["a"])
+    expect(showPerson({ pinned: ["a"], shown: [] }, "nope").shown).toEqual([])
+  })
   it("refuses adds beyond the caps and unpin also hides", () => {
     expect(pinPerson({ pinned: ids(50), shown: [] }, "new").pinned).toHaveLength(50)
-    expect(showPerson({ pinned: [], shown: ids(20) }, "new").shown).toHaveLength(20)
+    expect(showPerson({ pinned: [...ids(20), "new"], shown: ids(20) }, "new").shown).toHaveLength(20)
     expect(unpinPerson({ pinned: ["a"], shown: ["a"] }, "a")).toEqual({ pinned: [], shown: [] })
   })
   it("survives bad JSON", () => {

@@ -77,14 +77,6 @@ export function zonedTimeToUtc(wallClockDate: Date, timeZone: string): Date {
   return new Date(wallClockMsToUtcMs(wallMs, timeZone))
 }
 
-/**
- * Same as `zonedTimeToUtc`, but the wall clock is read from the date's UTC fields
- * (`new Date(Date.UTC(y, m, d, h, min))`) — immune to the browser's own DST gaps.
- */
-export function utcFieldsWallClockToUtc(wallClockDate: Date, timeZone: string): Date {
-  return new Date(wallClockMsToUtcMs(wallClockDate.getTime(), timeZone))
-}
-
 /** Converts a UTC instant into the "wall clock" date/time it represents in `timeZone` (as a Date whose getHours/getDate etc. reflect that zone), milliseconds preserved. */
 export function utcToZonedTime(utcDate: Date, timeZone: string): Date {
   const instant = utcDate.getTime()

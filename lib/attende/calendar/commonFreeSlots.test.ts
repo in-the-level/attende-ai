@@ -10,7 +10,7 @@ const busy = {
 describe("commonFreeSlots", () => {
   it("skips both people's busy blocks", () => {
     const slots = commonFreeSlots(busy, ["a", "b"], day, "UTC", 60, "09:00", "13:00", 5)
-    expect(slots.map((s) => s.start.toISOString())).toEqual([at(11, 30), at(12, 30)].slice(0, 1))
+    expect(slots.map((s) => s.start.toISOString())).toEqual([at(11, 30)])
     expect(slots[0]?.end.toISOString()).toBe(at(12, 30))
   })
   it("only counts listed people", () => {

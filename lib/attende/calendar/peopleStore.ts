@@ -20,9 +20,12 @@ function storage(): Storage | null {
   }
 }
 
-/** Normalizes a selection: dedupes, caps pinned at 50 and shown at 20. */
+/** Normalizes a selection: dedupes, caps pinned at 50, keeps only pinned ids in shown, caps shown at 20. */
 export function normalizeSelection(value: Partial<PeopleSelection> | null | undefined): PeopleSelection {
-  return { pinned: clean(value?.pinned, MAX_PINNED), shown: clean(value?.shown, MAX_SHOWN) }
+  const pinned = clean(value?.pinned, MAX_PINNED)
+  // Only pinned people can be shown: filter before capping.
+  const shown = clean(Array.isArray(value?.shown) ? value.shown.filter((id) => pinned.includes(id)) : [], MAX_SHOWN)
+  return { pinned, shown }
 }
 
 /** Reads the saved selection for `userId`; empty on the server, on bad JSON or without storage. */
@@ -61,7 +64,7 @@ export function unpinPerson(current: PeopleSelection, id: string): PeopleSelecti
 
 /** Shows `id` on the grid (no-op at the cap of 20). */
 export function showPerson(current: PeopleSelection, id: string): PeopleSelection {
-  if (current.shown.includes(id) || current.shown.length >= MAX_SHOWN) return current
+  if (!current.pinned.includes(id) || current.shown.includes(id) || current.shown.length >= MAX_SHOWN) return current
   return { ...current, shown: [...current.shown, id] }
 }
 
