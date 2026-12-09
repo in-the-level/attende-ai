@@ -81,13 +81,26 @@ export class EventsService {
     if (!validIso(from) || !validIso(to) || Date.parse(to) < Date.parse(from) || Date.parse(to) - Date.parse(from) > MAX_RANGE_DAYS * DAY_MS) {
       throw codedError(400, CALENDAR_ERROR_CODES.RANGE_INVALID, `from and to must be ISO dates, to after from, at most ${MAX_RANGE_DAYS} days apart`);
     }
-    const members = await this.members();
-    await this.ensureTeamSharing(members);
     const filter = q.memberIds?.length ? new Set(q.memberIds) : null;
-    const wanted = filter ? [...filter] : members.map((m) => m.id);
-    if (wanted.length > MAX_COLLABORATORS) log.warn('calendar.members_capped', { workspaceId: this.o.workspaceId, requested: wanted.length, sent: MAX_COLLABORATORS });
-    const collaboratorIds = wanted.slice(0, MAX_COLLABORATORS);
-    const meetings = await this.o.client.listMeetings({ startDate: from, endDate: to, collaboratorIds });
+    const meetingsOf = (wanted: string[]) => {
+      if (wanted.length > MAX_COLLABORATORS) log.warn('calendar.members_capped', { workspaceId: this.o.workspaceId, requested: wanted.length, sent: MAX_COLLABORATORS });
+      return this.o.client.listMeetings({ startDate: from, endDate: to, collaboratorIds: wanted.slice(0, MAX_COLLABORATORS) });
+    };
+    // The JSYNQ calls run side by side: with a member filter the meetings do not wait for the member list,
+    // and the one-time team sharing never holds the meetings back (a member's very first load may show a
+    // colleague as busy-only; the next load has the details).
+    let members: Member[];
+    let meetings: JsynqMeeting[];
+    if (filter) {
+      const membersAndSharing = this.members().then(async (all) => {
+        await this.ensureTeamSharing(all);
+        return all;
+      });
+      [members, meetings] = await Promise.all([membersAndSharing, meetingsOf([...filter])]);
+    } else {
+      members = await this.members();
+      [, meetings] = await Promise.all([this.ensureTeamSharing(members), meetingsOf(members.map((m) => m.id))]);
+    }
     // JSYNQ always adds the requester to collaboratorIds: with a member filter, drop meetings of anyone else.
     const ofFilter = (m: JsynqMeeting) => !filter || filter.has(personId(m.createdBy)) || (m.visibleFor ?? []).some((v) => filter.has(String(v)));
     return this.map(meetings.filter((m) => !m.canceled && ofFilter(m)), members);

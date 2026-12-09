@@ -4,6 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { loadAgendaEventsAction } from "actions/attende/calendar"
 import type { AgendaEvent } from "lib/attende/calendar/types"
 
+/** After this long a load counts as failed (the user gets "try again"). */
+export const AGENDA_LOAD_TIMEOUT_MS = 20_000
+
 export type AgendaDataQuery = {
   from: string
   to: string
@@ -27,10 +30,17 @@ export function useAgendaData({ from, to, memberIds, enabled = true }: AgendaDat
   const reload = useCallback(async () => {
     const id = ++latest.current
     setLoading(true)
-    // A thrown or rejected action counts as a failed load.
-    const res = await loadAgendaEventsAction(from, to, membersKey ? membersKey.split(",") : undefined).catch(() => ({
-      success: false as const,
-    }))
+    // A thrown or rejected action counts as a failed load; so does one that takes too long, so the
+    // screen offers "try again" instead of spinning forever (a late answer is then ignored).
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timedOut = new Promise<{ success: false }>((resolve) => {
+      timer = setTimeout(() => resolve({ success: false }), AGENDA_LOAD_TIMEOUT_MS)
+    })
+    const res = await Promise.race([
+      loadAgendaEventsAction(from, to, membersKey ? membersKey.split(",") : undefined).catch(() => ({ success: false as const })),
+      timedOut,
+    ])
+    clearTimeout(timer)
     if (id !== latest.current) return
     setLoading(false)
     setFailed(!res.success)

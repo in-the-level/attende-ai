@@ -116,11 +116,16 @@ export function AgendaView({ initialTab = "calendar" }: { initialTab?: AgendaTab
   }, [members, selection, selectionLoaded, updateSelection])
   const bookings = useBookingPages()
 
+  // Server actions run one at a time in the browser: the member list (People tab, columns) waits for the
+  // first events answer instead of making the calendar wait for it.
+  const [membersRequested, setMembersRequested] = useState(false)
   useEffect(() => {
+    if (membersRequested || !people.loaded || loading) return
+    setMembersRequested(true)
     void loadAgendaMembersAction()
       .then((res) => res.success && setMembers(res.data))
       .catch(() => undefined)
-  }, [])
+  }, [membersRequested, people.loaded, loading])
 
   // Phones: `?tab=pages` opens the sheet on the Booking tab (once, when the width is known).
   const [sheetEntryDone, setSheetEntryDone] = useState(false)
