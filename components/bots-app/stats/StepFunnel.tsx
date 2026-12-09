@@ -22,7 +22,7 @@ function Row({ step, flagged }: { step: FunnelStep; flagged: boolean }) {
     <li className="flex flex-col gap-2.5 py-4 first:pt-0 last:pb-0">
       <div className="flex items-start gap-3">
         <span
-          className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-neutral-10 text-body-12 font-semibold tabular-nums text-neutral-600"
+          className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-caption font-semibold tabular-nums text-neutral-600"
           aria-hidden
         >
           {step.order}
@@ -36,16 +36,16 @@ function Row({ step, flagged }: { step: FunnelStep; flagged: boolean }) {
               >
                 <Icon size={13} />
               </span>
-              <h3 className="min-w-0 truncate text-body-14 font-semibold text-neutral-900">
+              <h3 className="min-w-0 truncate text-copy font-semibold text-foreground">
                 {stepTitle(step.node, step.order)}
               </h3>
-              <span className="hidden shrink-0 text-body-12 text-neutral-500 sm:inline">{kindLabel(step.node)}</span>
+              <span className="hidden shrink-0 text-caption text-muted-foreground sm:inline">{kindLabel(step.node)}</span>
             </div>
             <div className="flex items-baseline gap-2 tabular-nums">
-              <span className="text-body-14 font-semibold text-neutral-900">
+              <span className="text-copy font-semibold text-foreground">
                 {t("stepReached", { count: formatCount(step.reached, language) })}
               </span>
-              <span className="text-body-12 text-neutral-500">{t("stepShareOfStarted", { pct: formatShare(step.reachedShare, language) })}</span>
+              <span className="text-caption text-muted-foreground">{t("stepShareOfStarted", { pct: formatShare(step.reachedShare, language) })}</span>
             </div>
           </div>
 
@@ -57,26 +57,26 @@ function Row({ step, flagged }: { step: FunnelStep; flagged: boolean }) {
           </div>
 
           {step.reached === 0 ? (
-            <p className="text-body-12 text-neutral-500">{t("stepNoTraffic")}</p>
+            <p className="text-caption text-muted-foreground">{t("stepNoTraffic")}</p>
           ) : step.terminal ? (
-            <p className="text-body-12 text-neutral-500">{t("stepEnds")}</p>
+            <p className="text-caption text-muted-foreground">{t("stepEnds")}</p>
           ) : (
             <div className="flex flex-wrap items-center gap-1.5">
               {step.exits.map((exit) => (
                 <span
                   key={exit.id}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-neutral-10 px-2.5 py-1 text-body-12 text-neutral-700"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-caption text-neutral-700"
                 >
                   {exitLabel(step.node, exit.id)}
-                  <b className="font-semibold tabular-nums text-neutral-900">{formatCount(exit.count, language)}</b>
-                  <span className="tabular-nums text-neutral-500">{formatShare(exit.share, language)}</span>
+                  <b className="font-semibold tabular-nums text-foreground">{formatCount(exit.count, language)}</b>
+                  <span className="tabular-nums text-muted-foreground">{formatShare(exit.share, language)}</span>
                 </span>
               ))}
               {step.dropOff > 0 && (
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-body-12 font-medium",
-                    flagged ? "bg-warning-clean text-warning-darkest" : "bg-neutral-10 text-neutral-600"
+                    "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-medium",
+                    flagged ? "bg-warning-clean text-warning-darkest" : "bg-muted text-neutral-600"
                   )}
                 >
                   {flagged && <AlertTriangle size={12} aria-hidden />}
@@ -97,10 +97,10 @@ export function StepFunnel({ steps, flaggedIds }: { steps: FunnelStep[]; flagged
   return (
     <PremiumCard className="flex flex-col gap-4 p-5">
       <header className="flex flex-col gap-0.5">
-        <h2 className="text-body-16 font-semibold text-neutral-900">{t("funnelTitle")}</h2>
-        <p className="text-body-13 text-neutral-500">{t("funnelSubtitle")}</p>
+        <h2 className="text-lead font-semibold text-foreground">{t("funnelTitle")}</h2>
+        <p className="text-label text-muted-foreground">{t("funnelSubtitle")}</p>
       </header>
-      <ol className="flex flex-col divide-y divide-neutral-50">
+      <ol className="flex flex-col divide-y divide-border">
         {steps.map((step) => (
           <Row
             key={step.id}

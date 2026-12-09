@@ -76,44 +76,44 @@ export function TemplatePicker({ templates, onChoose, selected: initial = null }
               onDoubleClick={() => onChoose(template.key)}
               onKeyDown={(e) => onKeyDown(e, index)}
               className={cn(
-                "flex h-full cursor-pointer flex-col gap-4 rounded-2xl border bg-white p-5 shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:p-6",
-                active ? "border-primary-dark ring-2 ring-primary/25" : "border-neutral-border hover:border-primary-lighter"
+                "flex h-full cursor-pointer flex-col gap-4 rounded-card border bg-white p-5 shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:p-6",
+                active ? "border-primary-dark ring-2 ring-primary/25" : "border-border hover:border-primary-lighter"
               )}
             >
               <div className="flex items-start gap-3">
-                <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl", copy.tone)} aria-hidden>
+                <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-control", copy.tone)} aria-hidden>
                   <copy.Icon className="size-5" />
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <h3 id={`agent-template-${template.key}-title`} className="text-body-18 font-semibold leading-tight text-neutral-900">
+                  <h3 id={`agent-template-${template.key}-title`} className="text-title font-semibold leading-tight text-foreground">
                     {t(copy.outcome)}
                   </h3>
-                  <p className="text-body-13 text-neutral-600">{t(copy.role)}</p>
+                  <p className="text-label text-neutral-600">{t(copy.role)}</p>
                 </div>
                 <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full border", active ? "border-primary-dark bg-primary-dark text-white" : "border-neutral-200 text-transparent")} aria-hidden>
                   <Check className="size-4" />
                 </span>
               </div>
 
-              <p id={`agent-template-${template.key}-desc`} className="text-body-14 text-neutral-700">
+              <p id={`agent-template-${template.key}-desc`} className="text-copy text-neutral-700">
                 {t(copy.description)}
               </p>
 
-              <div className="mt-auto flex flex-col gap-2 rounded-xl bg-neutral-10 p-3.5" role="group" aria-label={t("exampleTitle")}>
-                <span className="text-body-12 font-semibold text-neutral-600">{t("exampleTitle")}</span>
+              <div className="mt-auto flex flex-col gap-2 rounded-control bg-muted p-3.5" role="group" aria-label={t("exampleTitle")}>
+                <span className="text-caption font-semibold text-neutral-600">{t("exampleTitle")}</span>
                 {turns.map((turn, i) => (
                   <p
                     key={i}
-                    className={cn("max-w-[90%] rounded-2xl px-3 py-2 text-body-13", turn.from === "agent" ? "self-end bg-primary-clean text-neutral-800" : "self-start bg-white text-neutral-700 shadow-sm")}
+                    className={cn("max-w-[90%] rounded-card px-3 py-2 text-label", turn.from === "agent" ? "self-end bg-primary-clean text-foreground" : "self-start bg-white text-neutral-700 shadow-sm")}
                   >
                     <span className="sr-only">{turn.from === "agent" ? t("agentLabel") : t("customerLabel")}: </span>
                     {turn.text}
                   </p>
                 ))}
-                <span className="text-body-12 text-neutral-600">{t("exampleNote")}</span>
+                <span className="text-caption text-neutral-600">{t("exampleNote")}</span>
               </div>
 
-              <span className={cn("text-body-13 font-semibold", active ? "text-primary-dark" : "text-neutral-500")} aria-hidden>
+              <span className={cn("text-label font-semibold", active ? "text-primary-dark" : "text-muted-foreground")} aria-hidden>
                 {active ? t("pickerSelected") : t("pickerSelect")}
               </span>
             </div>
@@ -121,9 +121,9 @@ export function TemplatePicker({ templates, onChoose, selected: initial = null }
         })}
       </div>
 
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-1 flex flex-col gap-2 border-t border-neutral-50 bg-white/95 px-1 py-4 backdrop-blur sm:flex-row sm:items-center sm:justify-end lg:bottom-0">
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-1 flex flex-col gap-2 border-t border-border bg-white/95 px-1 py-4 backdrop-blur sm:flex-row sm:items-center sm:justify-end lg:bottom-0">
         {!chosen && (
-          <p className="text-body-13 text-neutral-600" role="status">
+          <p className="text-label text-neutral-600" role="status">
             {t("pickerNoneSelected")}
           </p>
         )}

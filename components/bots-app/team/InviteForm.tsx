@@ -57,7 +57,7 @@ export function InviteForm({ onSubmit, disabled = false }: Props) {
       />
 
       <fieldset className="flex flex-col gap-2" disabled={disabled || sending}>
-        <legend className="mb-1 text-body-13 font-medium text-neutral-900">{t("teamInviteRole")}</legend>
+        <legend className="mb-1 text-label font-medium text-foreground">{t("teamInviteRole")}</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {TEAM_ROLE_CHOICES.map((id) => {
             const selected = choice === id
@@ -65,14 +65,14 @@ export function InviteForm({ onSubmit, disabled = false }: Props) {
               <label
                 key={id}
                 className={cn(
-                  "flex cursor-pointer flex-col gap-0.5 rounded-xl border p-3 transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-primary",
-                  selected ? "border-primary bg-primary-clean" : "border-neutral-50 bg-white hover:bg-neutral-10",
+                  "flex cursor-pointer flex-col gap-0.5 rounded-control border p-3 transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-primary",
+                  selected ? "border-primary bg-primary-clean" : "border-border bg-white hover:bg-muted",
                   (disabled || sending) && "cursor-not-allowed opacity-60"
                 )}
               >
                 <input type="radio" name="role" value={id} checked={selected} onChange={() => setChoice(id)} className="sr-only" />
-                <span className="text-body-14 font-semibold text-neutral-900">{t(id === "admin" ? "teamRoleAdmin" : "teamRoleAgent")}</span>
-                <span className="text-body-12 text-neutral-500">{t(id === "admin" ? "teamRoleAdminHint" : "teamRoleAgentHint")}</span>
+                <span className="text-copy font-semibold text-foreground">{t(id === "admin" ? "teamRoleAdmin" : "teamRoleAgent")}</span>
+                <span className="text-caption text-muted-foreground">{t(id === "admin" ? "teamRoleAdminHint" : "teamRoleAgentHint")}</span>
               </label>
             )
           })}

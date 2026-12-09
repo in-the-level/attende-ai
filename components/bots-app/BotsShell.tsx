@@ -68,13 +68,13 @@ export function BotsShell({ children, lines, linesSlot, linesCompactSlot, bleed 
     <div className="min-h-screen bg-[rgb(var(--bots-surface))] lg:flex">
       <a
         href="#bots-main"
-        className="sr-only z-[500] rounded-md bg-white px-3 py-2 text-body-13 font-semibold text-neutral-900 shadow-lg focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+        className="sr-only z-[500] rounded-md bg-white px-3 py-2 text-label font-semibold text-foreground shadow-lg focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
       >
         {t("skipToContent")}
       </a>
 
       {/* Collapsed (html[data-sidebar=collapsed]): 64px rail with icons only; labels stay for screen readers. */}
-      <aside className="sticky top-0 hidden h-screen w-[220px] shrink-0 flex-col gap-4 border-r border-neutral-border bg-white px-2.5 py-3.5 transition-[width] duration-200 lg:flex [[data-sidebar=collapsed]_&]:w-16">
+      <aside className="sticky top-0 hidden h-screen w-[220px] shrink-0 flex-col gap-4 border-r border-border bg-white px-2.5 py-3.5 transition-[width] duration-200 lg:flex [[data-sidebar=collapsed]_&]:w-16">
         <div className="overflow-hidden [[data-sidebar=collapsed]_&]:w-11">
           <WorkspaceSwitcher variant="block" />
         </div>
@@ -82,9 +82,9 @@ export function BotsShell({ children, lines, linesSlot, linesCompactSlot, bleed 
         <div className="flex flex-col gap-1.5">
           <div className="[[data-sidebar=collapsed]_&]:hidden">{sidebarLines}</div>
           <div className="hidden justify-center [[data-sidebar=collapsed]_&]:flex">{compactLines}</div>
-          {usageSlot && <div className="flex flex-col gap-3 rounded-lg border border-neutral-50 p-3 [[data-sidebar=collapsed]_&]:hidden">{usageSlot}</div>}
+          {usageSlot && <div className="flex flex-col gap-3 rounded-lg border border-border p-3 [[data-sidebar=collapsed]_&]:hidden">{usageSlot}</div>}
           <BookDemoButton appearance="ghost" short rail className="w-full [[data-sidebar=collapsed]_&]:mx-auto" />
-          <div className="flex items-center gap-1.5 border-t border-neutral-50 pt-2 [[data-sidebar=collapsed]_&]:flex-col">
+          <div className="flex items-center gap-1.5 border-t border-border pt-2 [[data-sidebar=collapsed]_&]:flex-col">
             <div className="min-w-0 flex-1 overflow-hidden [[data-sidebar=collapsed]_&]:w-11 [[data-sidebar=collapsed]_&]:flex-none">
               <AccountMenu variant="row" />
             </div>
@@ -95,7 +95,7 @@ export function BotsShell({ children, lines, linesSlot, linesCompactSlot, bleed 
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-neutral-border bg-white/90 px-3 backdrop-blur-md lg:hidden">
+        <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-border bg-white/90 px-3 backdrop-blur-md lg:hidden">
           <Link href={BOTS_ROUTES.start} aria-label={tNav("navHome")} className="shrink-0 rounded-lg">
             <BrandMark size={28} withName={false} />
           </Link>

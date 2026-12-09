@@ -23,8 +23,8 @@ type Props = {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <>
-      <dt className="text-body-13 text-neutral-500">{label}</dt>
-      <dd className="min-w-0 break-words text-body-13 font-medium text-neutral-900">{children}</dd>
+      <dt className="text-label text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 break-words text-label font-medium text-foreground">{children}</dd>
     </>
   )
 }
@@ -46,8 +46,8 @@ function ContactDetails({ item, stageTitles, t }: Omit<Props, "className">) {
       <div className="flex items-center gap-3">
         <ContactAvatar name={name} seed={item.conversationId} url={item.avatarUrl} channel={item.channel} />
         <div className="min-w-0">
-          <p className="truncate text-body-14 font-semibold text-neutral-900">{name ?? t("untitledContact")}</p>
-          <p className={cn("truncate text-body-12", contactLine ? "text-neutral-500" : "italic text-neutral-500")}>{contactLine ?? t("panelNoContact")}</p>
+          <p className="truncate text-copy font-semibold text-foreground">{name ?? t("untitledContact")}</p>
+          <p className={cn("truncate text-caption", contactLine ? "text-muted-foreground" : "italic text-muted-foreground")}>{contactLine ?? t("panelNoContact")}</p>
         </div>
       </div>
       <dl className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-x-2 gap-y-3">
@@ -55,14 +55,14 @@ function ContactDetails({ item, stageTitles, t }: Omit<Props, "className">) {
         <Field label={t("panelStage")}>{stageText}</Field>
         {item.crmTitle && <Field label={t("panelDeal")}>{item.crmTitle}</Field>}
         {stateKey && <Field label={t("panelStatus")}>{t(stateKey as AttendeInboxKey)}</Field>}
-        <Field label={t("panelAssigned")}>{item.assignedUserName ?? <span className="text-neutral-500">{t("panelUnassigned")}</span>}</Field>
+        <Field label={t("panelAssigned")}>{item.assignedUserName ?? <span className="text-muted-foreground">{t("panelUnassigned")}</span>}</Field>
         <Field label={t("panelLabels")}>
           {item.labels.length === 0 ? (
-            <span className="text-neutral-500">{t("panelNoLabels")}</span>
+            <span className="text-muted-foreground">{t("panelNoLabels")}</span>
           ) : (
             <span className="flex flex-wrap gap-1.5">
               {item.labels.map((label) => (
-                <span key={label.id} className="rounded-full bg-neutral-10 px-2 py-0.5 text-body-12 text-neutral-700">
+                <span key={label.id} className="rounded-full bg-muted px-2 py-0.5 text-caption text-neutral-700">
                   {label.text}
                 </span>
               ))}
@@ -75,7 +75,7 @@ function ContactDetails({ item, stageTitles, t }: Omit<Props, "className">) {
           <Link href={funnelDealHref(item.linkedCardId)} className={actionClass({ variant: "secondary", size: "sm", block: true })} aria-describedby={hintId}>
             {t("panelOpenFunnel")}
           </Link>
-          <p id={hintId} className="text-body-11 text-neutral-500">
+          <p id={hintId} className="text-body-11 text-muted-foreground">
             {t("panelOpenFunnelHint")}
           </p>
         </div>
@@ -101,16 +101,16 @@ export function ContactSheet({ item, stageTitles, t, open, onOpenChange }: Omit<
         side="right"
         hideCloseButton
         overlayClassName="z-[60]"
-        className="z-[60] flex w-full flex-col gap-5 overflow-y-auto border-neutral-border bg-white p-0 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:max-w-sm dark:bg-white"
+        className="z-[60] flex w-full flex-col gap-5 overflow-y-auto p-0 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:max-w-sm"
       >
-        <div className="flex items-center gap-2 border-b border-neutral-border px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
-          <SheetTitle className="flex-1 text-body-16 font-semibold text-neutral-900">{t("panelTitle")}</SheetTitle>
+        <div className="flex items-center gap-2 border-b border-border px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
+          <SheetTitle className="flex-1">{t("panelTitle")}</SheetTitle>
           <SheetDescription className="sr-only">{displayNameOf(item) ?? t("untitledContact")}</SheetDescription>
           <button
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label={t("panelClose")}
-            className="flex size-9 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-10 hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            className="flex size-9 items-center justify-center rounded-lg text-neutral-600 hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <CloseCircle size={20} aria-hidden />
           </button>

@@ -51,11 +51,11 @@ function PeriodSummary({ overview, filters, i18n }: { overview: OverviewResponse
   const lastSyncAt = overview?.status?.lastSyncAt ?? null
   const updatedAt = lastSyncAt ? formatTime(lastSyncAt, language) : ""
   return (
-    <div className="flex flex-col gap-1 text-body-12 text-neutral-700 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4" data-testid="report-period">
+    <div className="flex flex-col gap-1 text-caption text-neutral-700 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4" data-testid="report-period">
       <span className="inline-flex items-center gap-1.5">
         <Calendar size={14} aria-hidden className="shrink-0" />
         <span>
-          <span className="font-semibold text-neutral-900">{t("periodLabel")}: </span>
+          <span className="font-semibold text-foreground">{t("periodLabel")}: </span>
           {t("periodValue", { range: formatDayRange(range.from, range.to, language, { withYear: true }) })}
         </span>
       </span>
@@ -147,7 +147,7 @@ export function ReportsView({ initial }: Props) {
     body = (
       <div className={cn("flex flex-col gap-6 transition-opacity", loading && "opacity-60")} aria-busy={loading}>
         {error && (
-          <p role="alert" className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-error-clean px-4 py-2.5 text-body-13 text-error-darkest">
+          <p role="alert" className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-error-clean px-4 py-2.5 text-label text-error-darkest">
             {t("loadErrorStale")}
             <button type="button" className="font-semibold underline underline-offset-2" onClick={reload}>
               {t("retry")}
@@ -170,7 +170,7 @@ export function ReportsView({ initial }: Props) {
         </div>
         {secondary.length > 0 && (
           <section aria-labelledby="reports-secondary" className="flex flex-col gap-3">
-            <h2 id="reports-secondary" className="text-body-16 font-semibold text-neutral-900">
+            <h2 id="reports-secondary" className="text-lead font-semibold text-foreground">
               {t("secondaryTitle")}
             </h2>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{secondary.map((spec) => tile(spec, true))}</div>
@@ -189,7 +189,7 @@ export function ReportsView({ initial }: Props) {
       actions={
         <>
           {loading && (
-            <span className="text-body-12 text-neutral-700" role="status">
+            <span className="text-caption text-neutral-700" role="status">
               {t("updating")}
             </span>
           )}

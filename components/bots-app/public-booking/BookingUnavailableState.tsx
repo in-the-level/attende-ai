@@ -12,16 +12,16 @@ export function BookingUnavailableState({ title, hint, logoUrl, pageTitle }: Pro
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center gap-4 px-4 py-6 text-center">
       {logoUrl ? (
-        <div className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-neutral-10">
+        <div className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-muted">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={logoUrl} alt="" className="size-full object-cover" />
         </div>
       ) : (
         <CalendarRemove size={48} className="text-neutral-200" />
       )}
-      {pageTitle && <p className="text-body-14 text-neutral-300">{pageTitle}</p>}
-      <p className="text-body-18 font-semibold text-neutral-900">{title}</p>
-      {hint && <p className="max-w-sm text-body-14 text-neutral-500">{hint}</p>}
+      {pageTitle && <p className="text-copy text-neutral-300">{pageTitle}</p>}
+      <p className="text-title font-semibold text-foreground">{title}</p>
+      {hint && <p className="max-w-sm text-copy text-muted-foreground">{hint}</p>}
     </div>
   )
 }

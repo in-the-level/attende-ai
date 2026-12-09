@@ -34,14 +34,14 @@ type Props = {
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <dt className="text-body-12 font-medium text-neutral-500">{label}</dt>
-      <dd className="text-body-14 text-neutral-800">{children}</dd>
+      <dt className="text-caption font-medium text-muted-foreground">{label}</dt>
+      <dd className="text-copy text-foreground">{children}</dd>
     </div>
   )
 }
 
 const itemLinkClass =
-  "flex items-center justify-between gap-3 rounded-lg border border-neutral-50 px-3 py-2.5 text-body-14 font-medium text-neutral-800 no-underline transition-colors hover:border-neutral-100 hover:bg-neutral-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+  "flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5 text-copy font-medium text-foreground no-underline transition-colors hover:border-neutral-100 hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
 
 /** Everything about one channel: its connection, what runs on it (AI agents, automations) and how options are delivered. */
 export function LineDetailsSheet({ line, onOpenChange, onReconnect, reconnecting = false, botsUnavailable = false }: Props) {
@@ -51,15 +51,15 @@ export function LineDetailsSheet({ line, onOpenChange, onReconnect, reconnecting
 
   return (
     <Sheet open={!!line} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="flex w-full flex-col gap-0 overflow-y-auto bg-white p-0 sm:max-w-md" hideCloseButton={false}>
+      <SheetContent side="right" className="flex w-full flex-col gap-0 overflow-y-auto p-0 sm:max-w-md" hideCloseButton={false}>
         {line && (
           <>
-            <SheetHeader className="gap-3 border-b border-neutral-50 p-5 text-left sm:p-6">
+            <SheetHeader className="gap-3 border-b border-border p-5 text-left sm:p-6">
               <div className="flex items-center gap-3.5 pr-6">
                 <ChannelGlyph channel={line.channel} />
                 <div className="flex min-w-0 flex-col gap-1">
-                  <SheetTitle className="truncate text-body-18 font-semibold text-neutral-900">{line.label}</SheetTitle>
-                  <SheetDescription className="text-body-13 text-neutral-500">
+                  <SheetTitle className="truncate">{line.label}</SheetTitle>
+                  <SheetDescription className="text-label text-muted-foreground">
                     {line.identifier ? `${t(LINE_CHANNEL_KEY[line.channel])} · ${line.identifier}` : t(LINE_CHANNEL_KEY[line.channel])}
                   </SheetDescription>
                 </div>
@@ -67,32 +67,32 @@ export function LineDetailsSheet({ line, onOpenChange, onReconnect, reconnecting
             </SheetHeader>
 
             <div className="flex flex-1 flex-col gap-6 p-5 sm:p-6">
-              <section aria-labelledby="line-connection" className="flex flex-col gap-2 rounded-xl border border-neutral-50 bg-neutral-10 p-4">
+              <section aria-labelledby="line-connection" className="flex flex-col gap-2 rounded-control border border-border bg-muted p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 id="line-connection" className="text-body-13 font-semibold text-neutral-900">
+                  <h4 id="line-connection" className="text-label font-semibold text-foreground">
                     {t("lineDrawerConnection")}
                   </h4>
                   <LineStatusChip status={line.status} label={t(LINE_STATE_KEY[line.status])} />
                 </div>
-                <p className="text-body-13 leading-relaxed text-neutral-700">{t(LINE_IMPACT_KEY[line.status])}</p>
-                {line.status === "pending_setup" && <p className="text-body-13 leading-relaxed text-neutral-700">{t("lineDrawerSetupHint")}</p>}
+                <p className="text-label leading-relaxed text-neutral-700">{t(LINE_IMPACT_KEY[line.status])}</p>
+                {line.status === "pending_setup" && <p className="text-label leading-relaxed text-neutral-700">{t("lineDrawerSetupHint")}</p>}
               </section>
 
               <dl className="grid grid-cols-1 gap-4">
                 <Row label={t("lineDrawerTransport")}>{t(LINE_TRANSPORT_KEY[line.transport])}</Row>
                 <Row label={t("lineDrawerProviderStatus")}>
-                  <code className="rounded bg-neutral-10 px-1.5 py-0.5 text-body-12 text-neutral-600">{line.rawStatus}</code>
+                  <code className="rounded bg-muted px-1.5 py-0.5 text-caption text-neutral-600">{line.rawStatus}</code>
                 </Row>
               </dl>
 
               <section aria-labelledby="line-agents" className="flex flex-col gap-3">
-                <h4 id="line-agents" className="text-body-13 font-semibold text-neutral-900">
+                <h4 id="line-agents" className="text-label font-semibold text-foreground">
                   {t("lineDrawerAgents")}
                 </h4>
                 {!line.agents ? (
-                  <p className="text-body-13 text-neutral-500">{t("lineDrawerAgentsUnavailable")}</p>
+                  <p className="text-label text-muted-foreground">{t("lineDrawerAgentsUnavailable")}</p>
                 ) : line.agents.length === 0 ? (
-                  <p className="text-body-13 text-neutral-500">{t("lineDrawerNoAgents")}</p>
+                  <p className="text-label text-muted-foreground">{t("lineDrawerNoAgents")}</p>
                 ) : (
                   <ul className="flex flex-col gap-2">
                     {line.agents.map((agent) => (
@@ -103,7 +103,7 @@ export function LineDetailsSheet({ line, onOpenChange, onReconnect, reconnecting
                           aria-label={t("lineDrawerOpenAgentAria", { name: agent.name })}
                         >
                           <span className="truncate">{agent.name}</span>
-                          <span className={cn("shrink-0 text-body-12 font-semibold", agent.active ? "text-primary-darkest" : "text-neutral-600")}>
+                          <span className={cn("shrink-0 text-caption font-semibold", agent.active ? "text-primary-darkest" : "text-neutral-600")}>
                             {t(lineAgentStateKey(agent))}
                           </span>
                         </Link>
@@ -114,13 +114,13 @@ export function LineDetailsSheet({ line, onOpenChange, onReconnect, reconnecting
               </section>
 
               <section aria-labelledby="line-bots" className="flex flex-col gap-3">
-                <h4 id="line-bots" className="text-body-13 font-semibold text-neutral-900">
+                <h4 id="line-bots" className="text-label font-semibold text-foreground">
                   {t("lineDrawerBots")}
                 </h4>
                 {botsUnavailable ? (
-                  <p className="text-body-13 text-neutral-500">{t("lineDrawerBotsUnavailable")}</p>
+                  <p className="text-label text-muted-foreground">{t("lineDrawerBotsUnavailable")}</p>
                 ) : line.bots.length === 0 ? (
-                  <p className="text-body-13 text-neutral-500">{t("lineDrawerNoBots")}</p>
+                  <p className="text-label text-muted-foreground">{t("lineDrawerNoBots")}</p>
                 ) : (
                   <ul className="flex flex-col gap-2">
                     {line.bots.map((bot) => (
@@ -131,7 +131,7 @@ export function LineDetailsSheet({ line, onOpenChange, onReconnect, reconnecting
                           aria-label={t("lineDrawerOpenBotAria", { name: bot.name })}
                         >
                           <span className="truncate">{bot.name}</span>
-                          <span className="shrink-0 text-body-12 font-semibold text-neutral-600">{t(LINE_BOT_STATUS_KEY[bot.status])}</span>
+                          <span className="shrink-0 text-caption font-semibold text-neutral-600">{t(LINE_BOT_STATUS_KEY[bot.status])}</span>
                         </Link>
                       </li>
                     ))}
@@ -139,15 +139,15 @@ export function LineDetailsSheet({ line, onOpenChange, onReconnect, reconnecting
                 )}
               </section>
 
-              <section aria-labelledby="line-delivery" className="flex flex-col gap-2 rounded-xl border border-neutral-50 bg-neutral-10 p-4">
-                <h4 id="line-delivery" className="text-body-13 font-semibold text-neutral-900">
+              <section aria-labelledby="line-delivery" className="flex flex-col gap-2 rounded-control border border-border bg-muted p-4">
+                <h4 id="line-delivery" className="text-label font-semibold text-foreground">
                   {t("lineDrawerDelivery")}
                 </h4>
-                <p className="text-body-13 leading-relaxed text-neutral-600">{t(LINE_DELIVERY_KEY[line.choiceDelivery])}</p>
+                <p className="text-label leading-relaxed text-neutral-600">{t(LINE_DELIVERY_KEY[line.choiceDelivery])}</p>
               </section>
             </div>
 
-            <div className="flex flex-col-reverse gap-2.5 border-t border-neutral-50 p-5 sm:flex-row sm:flex-wrap sm:items-center sm:p-6">
+            <div className="flex flex-col-reverse gap-2.5 border-t border-border p-5 sm:flex-row sm:flex-wrap sm:items-center sm:p-6">
               <a href={jsynqLinesUrl(line.channel)} target="_blank" rel="noopener noreferrer" className={actionClass({ variant: "secondary" })}>
                 <ExternalLink className="size-4" aria-hidden />
                 {reconnectOutside ? t("lineReconnectInJsynq") : t("lineManageInJsynq")}

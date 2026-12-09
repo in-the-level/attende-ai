@@ -24,7 +24,7 @@ export function BotsBrandPanel() {
           <h2 className="bots-text-gradient text-[40px] font-semibold leading-[1.08] tracking-tight xl:text-[46px]">
             {t("brandHeadline")}
           </h2>
-          <p className="max-w-md text-body-16 text-white/65">{t("brandSubline")}</p>
+          <p className="max-w-md text-lead text-white/65">{t("brandSubline")}</p>
         </div>
 
         <div className="-mx-2 self-center">
@@ -34,7 +34,7 @@ export function BotsBrandPanel() {
         <ul className="flex flex-col gap-2.5">
           {points.map((point) => (
             <li key={point.label}>
-              <GlassPanel className="flex items-center gap-3 px-4 py-3 text-body-14 text-white/85">
+              <GlassPanel className="flex items-center gap-3 px-4 py-3 text-copy text-white/85">
                 <span className="flex size-7 items-center justify-center rounded-lg bg-primary/25 text-primary-light">
                   {point.icon}
                 </span>

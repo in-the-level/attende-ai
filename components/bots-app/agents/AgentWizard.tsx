@@ -7,13 +7,13 @@ import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 import { createAttendeAgentAction, getAttendeAgentAction } from "actions/attende/agents"
-import { businessContext } from "lib/attende/agents/context"
+import { businessContext, MIN_DESCRIPTION_CHARS } from "lib/attende/agents/context"
 import { clearDraft, loadDraft, newRequestId, saveDraft } from "lib/attende/agents/draft"
 import { cleanForm, type FieldIssue, initialForm } from "lib/attende/agents/form"
 import { serverIssuesToMap } from "lib/attende/agents/issueText"
 import { pickLocal } from "lib/attende/agents/localize"
 import type { AgentActionError, AgentForm, AgentLine, AgentTemplate, AgentView, TemplateKey, TestResult } from "lib/attende/agents/types"
-import { buildFlow, clampStep, firstInvalidStep, issuesForStep, stepForServerError, visibleProgress, type WizardStep } from "lib/attende/agents/wizard"
+import { buildFlow, buildQuickFlow, clampStep, firstInvalidStep, hiddenInvalidStep, issuesForStep, QUICK_FIELD_PATHS, quickTemplateStep, stepForServerError, visibleProgress, type WizardMode, type WizardStep } from "lib/attende/agents/wizard"
 import { localeOf, plural } from "lib/attende/format"
 import type { BotsLine } from "lib/bots-app/lines"
 import { refreshLinesAction } from "lib/bots-app/linesActions"
@@ -46,9 +46,13 @@ type Props = {
   workspaceId: string
   /** From `?template=`: a refresh lands back on the same model (and its saved answers). */
   initialTemplateKey?: TemplateKey | null
+  /** Prefills the business name of a new agent (the company the workspace is for). */
+  workspaceName?: string
 }
 
 type Session = {
+  /** `quick` (default for a new agent): one screen, defaults for the rest. `full`: every question, step by step. */
+  mode: WizardMode
   form: AgentForm
   lines: AgentLine[]
   step: number
@@ -65,6 +69,8 @@ function stepTitle(step: WizardStep, template: AgentTemplate, t: AttendeAgentsT,
   switch (step.kind) {
     case "schema":
       return pickLocal(template.steps.find((s) => s.key === step.key)?.title, language)
+    case "quick":
+      return t("quickTitle")
     case "lines":
       return t("linesTitle")
     case "documents":
@@ -99,15 +105,15 @@ const joinList = (items: string[], appLanguage: string): string => {
  * the channels. Answers are saved per tab (sessionStorage) on every change and restored after a refresh; picked
  * files cannot be kept that way, so their names are kept and the user is asked to pick them again.
  */
-export function AgentWizard({ templates, templatesError = null, lines: initialLines, linesFailed = false, workspaceId, initialTemplateKey = null }: Props) {
+export function AgentWizard({ templates, templatesError = null, lines: initialLines, linesFailed = false, workspaceId, initialTemplateKey = null, workspaceName = "" }: Props) {
   const { t, language, appLanguage } = useAttendeAgentsT()
   const router = useRouter()
   const [templateKey, setTemplateKey] = useState<TemplateKey | null>(() => (initialTemplateKey && templates.some((x) => x.key === initialTemplateKey) ? initialTemplateKey : null))
   const [lastKey, setLastKey] = useState<TemplateKey | null>(templateKey)
   const template = useMemo(() => templates.find((x) => x.key === templateKey) ?? null, [templates, templateKey])
-  const flow = useMemo(() => (template ? buildFlow(template) : []), [template])
-
   const [session, setSession] = useState<Session | null>(null)
+  const mode: WizardMode = session?.mode ?? "quick"
+  const flow = useMemo(() => (template ? (mode === "quick" ? buildQuickFlow() : buildFlow(template)) : []), [template, mode])
   const [restored, setRestored] = useState(false)
   const [lostDocs, setLostDocs] = useState<string[]>([])
   const [issues, setIssues] = useState<FieldIssue[]>([])
@@ -141,13 +147,17 @@ export function AgentWizard({ templates, templatesError = null, lines: initialLi
       return
     }
     const draft = loadDraft(workspaceId, template.key)
-    const tryIndex = buildFlow(template).length - 1
     if (draft) {
+      // Drafts saved before the quick setup existed have no mode: their step index is in the full flow.
+      const draftMode: WizardMode = draft.mode ?? "full"
+      const draftFlow = draftMode === "quick" ? buildQuickFlow() : buildFlow(template)
+      const tryIndex = draftFlow.length - 1
       const created = !!draft.createdAgentId
       setSession({
+        mode: draftMode,
         form: draft.form,
         lines: draft.lines ?? [],
-        step: created ? tryIndex : clampStep(buildFlow(template), draft.step, false),
+        step: created ? tryIndex : clampStep(draftFlow, draft.step, false),
         clientRequestId: draft.clientRequestId || newRequestId(),
         createdAgentId: draft.createdAgentId,
         returnToReview: draft.returnToReview,
@@ -156,7 +166,7 @@ export function AgentWizard({ templates, templatesError = null, lines: initialLi
       setLostDocs(created ? [] : (draft.docNames ?? []))
       setRestored(draft.step > 0 || created)
     } else {
-      setSession({ form: initialForm(template, language), lines: [], step: 0, clientRequestId: newRequestId() })
+      setSession(newSession(template))
       setLostDocs([])
       setRestored(false)
     }
@@ -189,9 +199,30 @@ export function AgentWizard({ templates, templatesError = null, lines: initialLi
     if (!moved.current || !ready) return
     moved.current = false
     headingRef.current?.focus()
-  }, [session?.step, templateKey, ready])
+  }, [session?.step, session?.mode, templateKey, ready])
 
   const update = useCallback((change: Partial<Session>) => setSession((s) => (s ? { ...s, ...change } : s)), [])
+
+  /**
+   * A new agent starts in the quick setup with sensible defaults: the template's answers, the company's name and, when
+   * exactly one connected channel fits the model, that channel already chosen.
+   */
+  function newSession(tpl: AgentTemplate): Session {
+    const base = initialForm(tpl, language)
+    const form = workspaceName && !base.businessName ? { ...base, businessName: workspaceName.slice(0, 120) } : base
+    const fits = new Set(tpl.channels.filter((c) => c.available).map((c) => c.key))
+    const connected = lines.filter((l) => fits.has(l.channel) && l.status === "connected")
+    const preset: AgentLine[] = connected.length === 1 ? [{ channel: connected[0]!.channel, sessionId: connected[0]!.id }] : []
+    return { mode: "quick", form, lines: preset, step: 0, clientRequestId: newRequestId() }
+  }
+
+  /** Quick → full keeps every answer and opens the first question; full → quick comes back to the one screen. */
+  const switchMode = (next: WizardMode, step = 0) => {
+    moved.current = true
+    setIssues([])
+    setError(null)
+    update({ mode: next, step, returnToReview: false })
+  }
 
   const goTo = (index: number, extra: Partial<Session> = {}) => {
     moved.current = true
@@ -227,10 +258,13 @@ export function AgentWizard({ templates, templatesError = null, lines: initialLi
     setError(null)
     setConfirmStartOver(false)
     moved.current = true
-    setSession({ form: initialForm(template, language), lines: [], step: 0, clientRequestId: newRequestId() })
+    setSession(newSession(template))
   }
 
-  const hasData = (s: Session, tpl: AgentTemplate) => JSON.stringify(s.form) !== JSON.stringify(initialForm(tpl, language)) || s.lines.length > 0 || uploads.state.items.length > 0 || s.step > 0
+  const hasData = (s: Session, tpl: AgentTemplate) => {
+    const fresh = newSession(tpl)
+    return JSON.stringify(s.form) !== JSON.stringify(fresh.form) || JSON.stringify(s.lines) !== JSON.stringify(fresh.lines) || uploads.state.items.length > 0 || s.step > 0 || s.mode !== "quick"
+  }
   const startOver = () => {
     if (!template || !session) return
     if (hasData(session, template)) setConfirmStartOver(true)
@@ -264,9 +298,19 @@ export function AgentWizard({ templates, templatesError = null, lines: initialLi
     if (!template || !session || creatingRef.current) return
     const invalid = firstInvalidStep(flow, template, session.form)
     if (invalid >= 0) {
-      goTo(invalid, { returnToReview: true })
+      goTo(invalid, { returnToReview: session.mode === "full" })
       showIssues(issuesForStep(flow[invalid]!, template, session.form))
       return
+    }
+    if (session.mode === "quick") {
+      // A default the quick screen does not show is invalid (rare): open the full setup on that question.
+      const hidden = hiddenInvalidStep(template, session.form)
+      if (hidden >= 0) {
+        const fullFlow = buildFlow(template)
+        switchMode("full", hidden)
+        showIssues(issuesForStep(fullFlow[hidden]!, template, session.form))
+        return
+      }
     }
     creatingRef.current = true
     setCreating(true)
@@ -276,8 +320,17 @@ export function AgentWizard({ templates, templatesError = null, lines: initialLi
     creatingRef.current = false
     setCreating(false)
     if (!result.success) {
-      const target = stepForServerError(flow, template, result)
-      if (target !== null && target >= 0 && target !== session.step) goTo(target, { returnToReview: true })
+      if (session.mode === "quick") {
+        // The quick screen shows the essentials and the channels; a rejected answer elsewhere opens the full setup there.
+        const fullFlow = buildFlow(template)
+        const target = stepForServerError(fullFlow, template, result)
+        const paths = (result.details?.issues ?? []).map((i) => i.path.replace(/^form\./, ""))
+        const onQuickScreen = target === null || fullFlow[target]?.kind === "lines" || paths.every((path) => (QUICK_FIELD_PATHS as readonly string[]).includes(path))
+        if (!onQuickScreen && target !== null && target >= 0) switchMode("full", target)
+      } else {
+        const target = stepForServerError(flow, template, result)
+        if (target !== null && target >= 0 && target !== session.step) goTo(target, { returnToReview: true })
+      }
       setError(result)
       setServerErrors(Object.fromEntries(Object.entries(serverIssuesToMap(result.details?.issues)).map(([path, message]) => [path.replace(/^form\./, ""), message])))
       return
@@ -320,7 +373,7 @@ export function AgentWizard({ templates, templatesError = null, lines: initialLi
   if (!session)
     return (
       <PageLayout title={t("newAgent")} width="narrow">
-        <p className="text-body-14 text-neutral-600" role="status">
+        <p className="text-copy text-neutral-600" role="status">
           {t("loading")}
         </p>
       </PageLayout>
@@ -341,12 +394,19 @@ export function AgentWizard({ templates, templatesError = null, lines: initialLi
     <PageLayout title={t("newAgent")} subtitle={t(TEMPLATE_COPY[template.key].outcome)} width="narrow">
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-body-13 text-neutral-600">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-label text-neutral-600">
             <span aria-hidden>{t("stepOf", { current: progress.current, total: progress.total })}</span>
             {!created && (
-              <button type="button" onClick={startOver} className={actionClass({ variant: "ghost", size: "sm" })}>
-                {t("startOver")}
-              </button>
+              <span className="flex flex-wrap items-center gap-1">
+                {session.mode === "full" && (
+                  <button type="button" onClick={() => switchMode("quick")} className={actionClass({ variant: "ghost", size: "sm" })}>
+                    {t("quickBackToQuick")}
+                  </button>
+                )}
+                <button type="button" onClick={startOver} className={actionClass({ variant: "ghost", size: "sm" })}>
+                  {t("startOver")}
+                </button>
+              </span>
             )}
           </div>
           <div
@@ -365,17 +425,38 @@ export function AgentWizard({ templates, templatesError = null, lines: initialLi
         </div>
 
         {restored && !created && (
-          <p role="status" className="rounded-2xl bg-info-clean px-4 py-3 text-body-14 text-info-darkest">
+          <p role="status" className="rounded-card bg-info-clean px-4 py-3 text-copy text-info-darkest">
             {t("restoredDraft")}
           </p>
         )}
 
         <PremiumCard className="flex flex-col gap-6 p-5 sm:p-8 [&_input]:scroll-mb-36 [&_select]:scroll-mb-36 [&_textarea]:scroll-mb-36">
-          <h2 ref={headingRef} tabIndex={-1} className="text-[22px] font-semibold tracking-tight text-neutral-900 focus:outline-none">
+          <h2 ref={headingRef} tabIndex={-1} className="text-headline font-semibold tracking-tight text-foreground focus:outline-none">
             {title}
           </h2>
 
           <IssuesSummary ref={summaryRef} template={template} issues={issues} serverErrors={step.kind === "schema" ? serverErrors : {}} />
+
+          {step.kind === "quick" && (
+            <QuickSetup
+              template={template}
+              form={session.form}
+              onFormChange={(form) => {
+                update({ form })
+                if (issues.length > 0) setIssues(issuesForStep(step, template, form))
+              }}
+              issues={issues}
+              serverErrors={serverErrors}
+              lines={lines}
+              linesFailed={linesFailed}
+              selectedLines={session.lines}
+              onLinesChange={(nextLines) => update({ lines: nextLines })}
+              onConnect={() => setConnectOpen(true)}
+              onAdvanced={() => switchMode("full")}
+              t={t}
+            />
+          )}
+          {step.kind === "quick" && <WhatsAppConnect open={connectOpen} onOpenChange={setConnectOpen} onSessionUpsert={() => void refreshLines()} />}
 
           {step.kind === "schema" && (
             <AgentSetupForm
@@ -393,7 +474,7 @@ export function AgentWizard({ templates, templatesError = null, lines: initialLi
 
           {step.kind === "lines" && (
             <div className="flex flex-col gap-4">
-              <p className="text-body-14 text-neutral-600">{t("linesHint")}</p>
+              <p className="text-copy text-neutral-600">{t("linesHint")}</p>
               <LinesPicker lines={lines} channels={template.channels} selected={session.lines} onChange={(nextLines) => update({ lines: nextLines })} onConnect={() => setConnectOpen(true)} loadFailed={linesFailed} />
               <WhatsAppConnect open={connectOpen} onOpenChange={setConnectOpen} onSessionUpsert={() => void refreshLines()} />
             </div>
@@ -401,42 +482,42 @@ export function AgentWizard({ templates, templatesError = null, lines: initialLi
 
           {step.kind === "documents" && (
             <div className="flex flex-col gap-4">
-              <p className="text-body-14 text-neutral-600">{t("docsHint")}</p>
+              <p className="text-copy text-neutral-600">{t("docsHint")}</p>
               {lostDocs.length > 0 && uploads.state.items.length === 0 && (
-                <p role="status" className="rounded-2xl border border-warning-lighter bg-warning-clean px-4 py-3 text-body-14 text-neutral-900">
+                <p role="status" className="rounded-card border border-warning-lighter bg-warning-clean px-4 py-3 text-copy text-foreground">
                   {t("docsRefreshLost", { names: joinList(lostDocs, appLanguage) })}
                 </p>
               )}
               <DocumentsDropzone queue={uploads.state} t={t} appLanguage={appLanguage} onAddFiles={uploads.addFiles} onRemove={uploads.remove} onRetry={uploads.retry} onClearRejected={uploads.clearRejected} waitingForAgent />
-              {uploads.state.items.length === 0 && <p className="text-body-13 text-neutral-600">{t("docsSkipHint")}</p>}
+              {uploads.state.items.length === 0 && <p className="text-label text-neutral-600">{t("docsSkipHint")}</p>}
             </div>
           )}
 
           {step.kind === "review" && (
             <div className="flex flex-col gap-4">
-              <p className="text-body-14 text-neutral-600">{t("reviewHint")}</p>
+              <p className="text-copy text-neutral-600">{t("reviewHint")}</p>
               {lostDocs.length > 0 && uploads.state.items.length === 0 && (
-                <p role="status" className="rounded-2xl border border-warning-lighter bg-warning-clean px-4 py-3 text-body-14 text-neutral-900">
+                <p role="status" className="rounded-card border border-warning-lighter bg-warning-clean px-4 py-3 text-copy text-foreground">
                   {t("docsRefreshLost", { names: joinList(lostDocs, appLanguage) })}
                 </p>
               )}
               <ReviewSummary template={template} form={session.form} lines={session.lines} knownLines={lines} documents={queuedNames} onEdit={edit} />
-              <p className="text-body-13 text-neutral-700">{t("reviewCreateNote")}</p>
+              <p className="text-label text-neutral-700">{t("reviewCreateNote")}</p>
             </div>
           )}
 
           {step.kind === "try" && session.createdAgentId && (
             <div className="flex flex-col gap-8">
-              <p role="status" className="flex items-start gap-2 rounded-2xl bg-success-clean px-4 py-3 text-body-14 text-success-darkest">
+              <p role="status" className="flex items-start gap-2 rounded-card bg-success-clean px-4 py-3 text-copy text-success-darkest">
                 <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden />
                 {t("createdHint")}
               </p>
 
               <section id="agent-created-docs" aria-labelledby="agent-created-docs-title" className="flex flex-col gap-3">
-                <h3 id="agent-created-docs-title" className="text-body-18 font-semibold text-neutral-900">
+                <h3 id="agent-created-docs-title" className="text-title font-semibold text-foreground">
                   {t("createdDocsTitle")}
                 </h3>
-                <p className="text-body-14 text-neutral-600">{t("docsHint")}</p>
+                <p className="text-copy text-neutral-600">{t("docsHint")}</p>
                 <DocumentsDropzone queue={uploads.state} t={t} appLanguage={appLanguage} onAddFiles={uploads.addFiles} onRemove={uploads.remove} onRetry={uploads.retry} onClearRejected={uploads.clearRejected} statusOf={statusOf} />
               </section>
 
@@ -449,7 +530,7 @@ export function AgentWizard({ templates, templatesError = null, lines: initialLi
             </div>
           )}
 
-          <ErrorNotice error={error} onRetry={step.kind === "review" ? () => void create() : undefined} />
+          <ErrorNotice error={error} onRetry={step.kind === "review" || step.kind === "quick" ? () => void create() : undefined} />
 
           <WizardNav>
             {step.kind === "try" ? (
@@ -466,7 +547,7 @@ export function AgentWizard({ templates, templatesError = null, lines: initialLi
                   <ArrowLeft className="size-4" aria-hidden />
                   {session.step === 0 ? t("chooseAnotherModel") : t("back")}
                 </button>
-                {step.kind === "review" ? (
+                {step.kind === "review" || step.kind === "quick" ? (
                   <button type="button" onClick={() => void create()} disabled={creating} aria-busy={creating || undefined} className={primaryButton}>
                     {creating && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />}
                     {creating ? t("creating") : t("createAgent")}
@@ -524,14 +605,14 @@ function ActivateSection({
   if (!agent) return null
   const name = String(agent.form?.assistantName || agent.name || "")
   return (
-    <section aria-labelledby="agent-activate-title" className="flex flex-col gap-3 rounded-2xl border border-neutral-border bg-white p-4 sm:p-5">
-      <h3 id="agent-activate-title" className="text-body-18 font-semibold text-neutral-900">
+    <section aria-labelledby="agent-activate-title" className="flex flex-col gap-3 rounded-card border border-border bg-white p-4 sm:p-5">
+      <h3 id="agent-activate-title" className="text-title font-semibold text-foreground">
         {t("activateTitle")}
       </h3>
       {agent.lines.length > 0 ? (
         <>
-          <p className="text-body-14 text-neutral-700">{t("activateWho", { agent: name })}</p>
-          <ul className="flex flex-col gap-1 text-body-14 text-neutral-900">
+          <p className="text-copy text-neutral-700">{t("activateWho", { agent: name })}</p>
+          <ul className="flex flex-col gap-1 text-copy text-foreground">
             {agent.lines.map((line) => (
               <li key={`${line.channel}:${line.sessionId}`}>
                 {t("channelWithState", {
@@ -544,13 +625,13 @@ function ActivateSection({
           </ul>
         </>
       ) : (
-        <p className="text-body-14 text-neutral-700">{t("errorNotReadyNoLines")}</p>
+        <p className="text-copy text-neutral-700">{t("errorNotReadyNoLines")}</p>
       )}
 
       {!context.enough && (
-        <div role="status" className="flex flex-col gap-2 rounded-xl border border-warning-lighter bg-warning-clean p-3.5 text-body-14 text-neutral-900">
+        <div role="status" className="flex flex-col gap-2 rounded-control border border-warning-lighter bg-warning-clean p-3.5 text-copy text-foreground">
           <p>{t("activateBlockedContext")}</p>
-          {context.readingDocuments > 0 && <p className="text-body-13">{plural(context.readingDocuments, appLanguage, { one: t("activateReadingOne"), other: t("activateReadingOther") })}</p>}
+          {context.readingDocuments > 0 && <p className="text-label">{plural(context.readingDocuments, appLanguage, { one: t("activateReadingOne"), other: t("activateReadingOther") })}</p>}
           <div className="flex flex-wrap gap-2">
             <Link href={`/ai-agents/${encodeURIComponent(agent.id)}?tab=setup`} className={actionClass({ variant: "secondary", size: "sm" })}>
               {t("pendingCompleteDescription")}
@@ -571,9 +652,65 @@ function ActivateSection({
   )
 }
 
+/**
+ * The quick setup: the company's name (prefilled), what it does (with a live "enough to turn it on" counter) and where
+ * the agent answers. Everything else starts from the model's defaults and stays editable in the agent's Setup tab.
+ */
+function QuickSetup({
+  template,
+  form,
+  onFormChange,
+  issues,
+  serverErrors,
+  lines,
+  linesFailed,
+  selectedLines,
+  onLinesChange,
+  onConnect,
+  onAdvanced,
+  t,
+}: {
+  template: AgentTemplate
+  form: AgentForm
+  onFormChange: (form: AgentForm) => void
+  issues: FieldIssue[]
+  serverErrors: Record<string, string>
+  lines: BotsLine[]
+  linesFailed: boolean
+  selectedLines: AgentLine[]
+  onLinesChange: (lines: AgentLine[]) => void
+  onConnect: () => void
+  onAdvanced: () => void
+  t: AttendeAgentsT
+}) {
+  const quickTemplate = useMemo(() => ({ ...template, steps: [quickTemplateStep(template)] }), [template])
+  const count = typeof form.businessDescription === "string" ? form.businessDescription.trim().length : 0
+  const enough = count >= MIN_DESCRIPTION_CHARS
+  return (
+    <div className="flex flex-col gap-8">
+      <p className="-mt-3 text-copy text-muted-foreground">{t("quickHint")}</p>
+      <div className="flex flex-col gap-2">
+        <AgentSetupForm template={quickTemplate} form={form} onChange={onFormChange} issues={issues} serverErrors={serverErrors} stepKey="__quick" />
+        <p className={cn("text-caption", enough ? "text-success-darkest" : "text-muted-foreground")} aria-live="polite">
+          {enough ? `✓ ${t("quickDescriptionEnough")}` : t("quickDescriptionCount", { count, min: MIN_DESCRIPTION_CHARS })}
+        </p>
+      </div>
+      <section aria-labelledby="quick-lines-title" className="flex flex-col gap-3">
+        <h3 id="quick-lines-title" className="text-lead font-semibold text-foreground">
+          {t("quickLinesTitle")}
+        </h3>
+        <LinesPicker lines={lines} channels={template.channels} selected={selectedLines} onChange={onLinesChange} onConnect={onConnect} loadFailed={linesFailed} />
+      </section>
+      <button type="button" onClick={onAdvanced} className="self-start text-label font-semibold text-primary-dark underline-offset-4 hover:underline">
+        {t("quickAdvanced")}
+      </button>
+    </div>
+  )
+}
+
 function WizardHeader({ title, headingRef }: { title: string; headingRef: React.Ref<HTMLHeadingElement> }) {
   return (
-    <h2 ref={headingRef} tabIndex={-1} className="text-[22px] font-semibold leading-tight tracking-tight text-neutral-900 focus:outline-none">
+    <h2 ref={headingRef} tabIndex={-1} className="text-headline font-semibold leading-tight tracking-tight text-foreground focus:outline-none">
       {title}
     </h2>
   )
@@ -582,7 +719,7 @@ function WizardHeader({ title, headingRef }: { title: string; headingRef: React.
 /** Sticky at the bottom (above the phone tab bar and the safe area); fields scroll clear of it (scroll-mb on controls). */
 function WizardNav({ children }: { children: React.ReactNode }) {
   return (
-    <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-5 flex flex-col-reverse gap-3 border-t border-neutral-50 bg-white/95 px-5 py-4 backdrop-blur sm:-mx-8 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:bottom-0">
+    <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-5 flex flex-col-reverse gap-3 border-t border-border bg-white/95 px-5 py-4 backdrop-blur sm:-mx-8 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:bottom-0">
       {children}
     </div>
   )

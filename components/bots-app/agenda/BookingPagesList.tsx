@@ -168,13 +168,13 @@ export function BookingPagesList({ pages, onEdit, onUpdated, onChanged }: Props)
       </button>
 
       <AlertDialog open={Boolean(deleteTarget)} onOpenChange={(open) => !open && !isDeleting && setDeleteTarget(null)}>
-        <AlertDialogContent className="w-[calc(100vw-2rem)] max-w-sm rounded-lg border-neutral-border">
+        <AlertDialogContent className="w-[calc(100vw-2rem)] max-w-sm">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-body-16 font-semibold text-neutral-900">{t("agendaPageDeleteTitle")}</AlertDialogTitle>
-            <AlertDialogDescription className="text-body-14 text-neutral-600">{t("agendaPageDeleteConfirm")}</AlertDialogDescription>
+            <AlertDialogTitle>{t("agendaPageDeleteTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("agendaPageDeleteConfirm")}</AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="gap-2 sm:space-x-0">
-            <AlertDialogCancel disabled={isDeleting} className={actionClass({ variant: "secondary", size: "md", className: "mt-0 sm:mt-0" })}>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting} className={actionClass({ variant: "secondary", size: "md" })}>
               {t("agendaPageDeleteNo")}
             </AlertDialogCancel>
             <AlertDialogAction
@@ -185,7 +185,7 @@ export function BookingPagesList({ pages, onEdit, onUpdated, onChanged }: Props)
                 e.preventDefault()
                 void confirmDelete()
               }}
-              className={actionClass({ variant: "primary", size: "md", className: "border-error-dark bg-error-dark hover:border-error-darkest hover:bg-error-darkest" })}
+              className={actionClass({ variant: "danger", size: "md" })}
             >
               {isDeleting ? <Loader2 className="size-4 animate-spin" aria-hidden /> : t("agendaPageDeleteYes")}
             </AlertDialogAction>

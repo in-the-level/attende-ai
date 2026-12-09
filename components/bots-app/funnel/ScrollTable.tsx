@@ -70,7 +70,7 @@ export function ScrollTable<T>({ rows, rowKey, renderRow, header, ariaLabel, min
     <div
       ref={scroller}
       // The page bar stays on top (PageLayout); the table scrolls in its own box under it so the header row stays put.
-      className={cn("max-h-[calc(100dvh-300px)] min-h-[320px] overflow-auto rounded-xl border border-neutral-50 bg-white shadow-sm transition-opacity", busy && "opacity-60")}
+      className={cn("max-h-[calc(100dvh-300px)] min-h-[320px] overflow-auto rounded-control border border-border bg-white shadow-sm transition-opacity", busy && "opacity-60")}
       aria-busy={busy}
       onScroll={onScrollTop ? (e) => onScrollTop(e.currentTarget.scrollTop) : undefined}
     >
@@ -96,6 +96,6 @@ export function ScrollTable<T>({ rows, rowKey, renderRow, header, ariaLabel, min
   )
 }
 
-export const TH_CLASS = "h-11 whitespace-nowrap border-b border-neutral-50 bg-neutral-10 px-4 text-left align-middle text-body-12 font-semibold text-neutral-700 first:pl-5 last:pr-5"
-export const TD_CLASS = "border-b border-neutral-50 px-4 py-3 align-middle text-body-14 leading-5 text-neutral-700 first:pl-5 last:pr-5"
-export const STICKY_TD_CLASS = "sticky left-0 z-[1] bg-white group-hover:bg-neutral-10 group-aria-selected:bg-primary-clean"
+export const TH_CLASS = "h-11 whitespace-nowrap border-b border-border bg-muted px-4 text-left align-middle text-caption font-semibold text-neutral-700 first:pl-5 last:pr-5"
+export const TD_CLASS = "border-b border-border px-4 py-3 align-middle text-copy leading-5 text-neutral-700 first:pl-5 last:pr-5"
+export const STICKY_TD_CLASS = "sticky left-0 z-[1] bg-white group-hover:bg-muted group-aria-selected:bg-primary-clean"

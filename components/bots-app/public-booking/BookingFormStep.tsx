@@ -25,7 +25,7 @@ type Props = {
 }
 
 const inputClass =
-  "h-11 w-full rounded-lg border border-neutral-50 bg-white px-3 text-body-14 text-neutral-900 outline-none transition-colors placeholder:text-neutral-200 focus:border-primary"
+  "h-11 w-full rounded-lg border border-border bg-white px-3 text-copy text-foreground outline-none transition-colors placeholder:text-neutral-200 focus:border-primary"
 
 /** When and where, then the visitor's name, e-mail and WhatsApp (all required: every Attende page asks for WhatsApp). */
 export function BookingFormStep({ page, slot, visitorTimeZone, visitorTimeZoneLabel, values, onChange, saving, notice, onBack, onSubmit, language, t }: Props) {
@@ -36,7 +36,7 @@ export function BookingFormStep({ page, slot, visitorTimeZone, visitorTimeZoneLa
 
   const field = (key: keyof BookingFormValues, label: string, input: { type: string; autoComplete: string; maxLength: number; inputMode?: "tel" | "email" }) => (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={`pb-${key}`} className="text-body-14 font-semibold text-neutral-700 after:ml-0.5 after:font-normal after:text-error after:content-['*']">
+      <label htmlFor={`pb-${key}`} className="text-copy font-semibold text-neutral-700 after:ml-0.5 after:font-normal after:text-error after:content-['*']">
         {label}
       </label>
       <input
@@ -55,13 +55,13 @@ export function BookingFormStep({ page, slot, visitorTimeZone, visitorTimeZoneLa
   )
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-2xl border border-neutral-50 bg-white p-4 shadow-sm sm:p-6">
+    <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-card border border-border bg-white p-4 shadow-sm sm:p-6">
       <div className="flex items-center gap-4 sm:gap-6">
         <CompanyAvatar logoUrl={page.company.logoUrl} size="lg" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="truncate text-body-14 font-semibold text-neutral-500">{page.company.name}</p>
-          <p className="text-body-16 font-bold text-neutral-700">{page.title}</p>
-          <div className="text-body-14 text-neutral-500">
+          <p className="truncate text-copy font-semibold text-muted-foreground">{page.company.name}</p>
+          <p className="text-lead font-bold text-neutral-700">{page.title}</p>
+          <div className="text-copy text-muted-foreground">
             <p className="first-letter:uppercase">
               {dayLabel}, {timeRange}
             </p>
@@ -73,11 +73,11 @@ export function BookingFormStep({ page, slot, visitorTimeZone, visitorTimeZoneLa
         </div>
       </div>
 
-      {page.location.kind === "jsynq_video" && <p className="text-body-12 text-neutral-300">{t("pbVideoInfoHint")}</p>}
+      {page.location.kind === "jsynq_video" && <p className="text-caption text-neutral-300">{t("pbVideoInfoHint")}</p>}
 
       <div className="h-px w-full bg-neutral-50" />
 
-      <h2 className="text-body-14 font-semibold text-neutral-700">{t("pbYourDetails")}</h2>
+      <h2 className="text-copy font-semibold text-neutral-700">{t("pbYourDetails")}</h2>
 
       {/* Honeypot: people never see or fill it; bots that do are rejected server side. */}
       <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
@@ -95,10 +95,10 @@ export function BookingFormStep({ page, slot, visitorTimeZone, visitorTimeZoneLa
       <div className="h-px w-full bg-neutral-50" />
 
       <div className="flex justify-between gap-3">
-        <Button type="button" variant="outline" size="sm" onClick={onBack} className="border-neutral-50">
+        <Button type="button" variant="outline" size="sm" onClick={onBack} className="border-border">
           {t("pbBack")}
         </Button>
-        <Button type="submit" size="sm" disabled={saving} className="bg-primary px-4 text-body-14 font-semibold text-white hover:bg-primary-dark">
+        <Button type="submit" size="sm" disabled={saving} className="bg-primary px-4 text-copy font-semibold text-white hover:bg-primary-dark">
           {saving ? (
             <>
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />

@@ -56,8 +56,8 @@ export function SetupWizard({ data }: Props) {
               <TickCircle size={24} variant="Bold" aria-hidden />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <h2 className="text-body-16 font-semibold text-neutral-900">{t("onbActivatedTitle")}</h2>
-              <p className="text-body-14 text-neutral-700">{t("onbActivatedText")}</p>
+              <h2 className="text-lead font-semibold text-foreground">{t("onbActivatedTitle")}</h2>
+              <p className="text-copy text-neutral-700">{t("onbActivatedText")}</p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Link href={BOTS_ROUTES.inbox} className={actionClass()}>
@@ -84,17 +84,17 @@ export function SetupWizard({ data }: Props) {
                     onClick={() => setChosen(s.id)}
                     aria-current={active ? "step" : undefined}
                     className={cn(
-                      "flex w-full min-w-[200px] items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-[background-color,border-color,box-shadow] duration-150",
+                      "flex w-full min-w-[200px] items-center gap-3 rounded-control border px-3.5 py-3 text-left transition-[background-color,border-color,box-shadow] duration-150",
                       "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                       active
                         ? "border-primary-dark bg-primary-clean ring-1 ring-inset ring-primary-dark"
-                        : "border-neutral-50 bg-white hover:border-neutral-200 hover:bg-neutral-10"
+                        : "border-border bg-white hover:border-neutral-200 hover:bg-muted"
                     )}
                   >
                     <StepBadge state={s.state} index={i} active={s.id === nextId} />
                     <span className="flex min-w-0 flex-col gap-0.5">
-                      <span className={cn("text-body-14", active ? "font-semibold text-neutral-900" : "font-medium text-neutral-800")}>{sCopy.title}</span>
-                      <span className="text-body-12 text-neutral-700">{sCopy.state}</span>
+                      <span className={cn("text-copy", active ? "font-semibold text-foreground" : "font-medium text-foreground")}>{sCopy.title}</span>
+                      <span className="text-caption text-neutral-700">{sCopy.state}</span>
                     </span>
                   </button>
                 </li>
@@ -104,14 +104,14 @@ export function SetupWizard({ data }: Props) {
 
           <PremiumCard className="flex min-h-[340px] flex-col gap-6 p-5 sm:p-8">
             <div className="flex flex-col gap-2">
-              <span className="text-body-13 font-medium text-neutral-700">{t("actStepOf", { current: index + 1, total: activation.total })}</span>
-              <h2 className="text-[22px] font-semibold leading-tight tracking-tight text-neutral-900">{copy.title}</h2>
-              <p className="max-w-xl text-body-14 leading-relaxed text-neutral-700">{copy.text}</p>
+              <span className="text-label font-medium text-neutral-700">{t("actStepOf", { current: index + 1, total: activation.total })}</span>
+              <h2 className="text-headline font-semibold leading-tight tracking-tight text-foreground">{copy.title}</h2>
+              <p className="max-w-xl text-copy leading-relaxed text-neutral-700">{copy.text}</p>
             </div>
 
             <div className="flex flex-col items-start gap-2">
               <StateLabel state={step.state}>{copy.state}</StateLabel>
-              <p className="text-body-14 font-medium text-neutral-900">{copy.reason}</p>
+              <p className="text-copy font-medium text-foreground">{copy.reason}</p>
             </div>
 
             <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
@@ -137,9 +137,9 @@ export function SetupWizard({ data }: Props) {
               </button>
             </div>
 
-            <p className="text-body-13 text-neutral-700">{t("onbFromAccount")}</p>
+            <p className="text-label text-neutral-700">{t("onbFromAccount")}</p>
 
-            <div className="mt-auto flex flex-wrap items-center justify-between gap-2.5 border-t border-neutral-50 pt-5">
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-2.5 border-t border-border pt-5">
               <button
                 type="button"
                 className={actionClass({ variant: "ghost" })}

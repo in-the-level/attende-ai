@@ -11,7 +11,7 @@ import { PremiumCard } from "../ui/PremiumCard"
 type Tone = "neutral" | "primary" | "info" | "warning" | "error"
 
 const TONE: Record<Tone, string> = {
-  neutral: "bg-neutral-10 text-neutral-600",
+  neutral: "bg-muted text-neutral-600",
   primary: "bg-primary-clean text-primary-dark",
   info: "bg-info-clean text-info-darkest",
   warning: "bg-warning-clean text-warning-darkest",
@@ -34,13 +34,13 @@ function Tile({
   return (
     <PremiumCard className="flex items-start justify-between gap-3 p-4">
       <div className="flex min-w-0 flex-col gap-1">
-        <span className="text-body-12 font-medium text-neutral-500">{label}</span>
-        <span className="text-[26px] font-semibold tabular-nums leading-none tracking-tight text-neutral-900">
+        <span className="text-caption font-medium text-muted-foreground">{label}</span>
+        <span className="text-display font-semibold tabular-nums leading-none tracking-tight text-foreground">
           {value}
         </span>
-        <span className="text-body-12 text-neutral-500">{hint}</span>
+        <span className="text-caption text-muted-foreground">{hint}</span>
       </div>
-      <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px]", TONE[tone])} aria-hidden>
+      <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-control", TONE[tone])} aria-hidden>
         <Icon size={18} />
       </span>
     </PremiumCard>

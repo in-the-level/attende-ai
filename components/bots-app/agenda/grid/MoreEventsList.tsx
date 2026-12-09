@@ -55,7 +55,7 @@ export function MoreEventsList({
       <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
         <SheetContent
           side="bottom"
-          className="max-h-[80vh] rounded-t-xl bg-white px-0 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+          className="max-h-[80vh] rounded-t-modal px-0 pb-[calc(1rem+env(safe-area-inset-bottom))]"
         >
           <SheetHeader className="px-4 text-left">
             <SheetTitle>{title}</SheetTitle>

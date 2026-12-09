@@ -27,7 +27,7 @@ type Props = {
 const CHIP: Record<HandlingMode, { tone: string; Icon: typeof Flash }> = {
   ai: { tone: "bg-primary-clean text-primary-dark", Icon: Flash },
   human: { tone: "bg-info-clean text-info-darkest", Icon: Profile },
-  none: { tone: "bg-neutral-10 text-neutral-700", Icon: Slash },
+  none: { tone: "bg-muted text-neutral-700", Icon: Slash },
 }
 
 /**
@@ -51,13 +51,13 @@ export function HandlingBar({ handling, agentName, state, pending, error, t, onT
           : t("handlingNoneDesc")
 
   return (
-    <div role="region" aria-label={t("handlingRegion")} className="border-b border-neutral-border bg-white px-3 py-2 sm:px-5">
+    <div role="region" aria-label={t("handlingRegion")} className="border-b border-border bg-white px-3 py-2 sm:px-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className={cn("inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-body-12 font-semibold", tone)} data-testid="handling-state">
+        <span className={cn("inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-caption font-semibold", tone)} data-testid="handling-state">
           <Icon size={13} variant="Bold" aria-hidden />
           {chip}
         </span>
-        <p className="min-w-0 flex-1 basis-48 text-body-12 text-neutral-700">
+        <p className="min-w-0 flex-1 basis-48 text-caption text-neutral-700">
           {description}{" "}
           <Link
             href={BOTS_ROUTES.agents}
@@ -97,7 +97,7 @@ export function HandlingBar({ handling, agentName, state, pending, error, t, onT
         )}
       </div>
       {error && (
-        <p role="alert" className="mt-1.5 flex items-center gap-1.5 text-body-12 text-error-dark">
+        <p role="alert" className="mt-1.5 flex items-center gap-1.5 text-caption text-error-dark">
           <Danger size={13} aria-hidden />
           {error}
         </p>

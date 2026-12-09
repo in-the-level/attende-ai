@@ -12,7 +12,7 @@ import { ChannelGlyph } from "../lines/ChannelGlyph"
 /** Tone + icon per state: color is never the only signal (each pill has an icon and a word). */
 const STATUS: Record<AgentDisplayStatus, { tone: string; Icon: typeof CirclePlay }> = {
   live: { tone: "bg-success-clean text-success-darkest ring-success-lighter", Icon: CirclePlay },
-  paused: { tone: "bg-neutral-10 text-neutral-700 ring-neutral-100", Icon: CirclePause },
+  paused: { tone: "bg-muted text-neutral-700 ring-neutral-100", Icon: CirclePause },
   no_channels: { tone: "bg-info-clean text-info-darkest ring-info-lighter", Icon: CircleDashed },
   incomplete: { tone: "bg-warning-clean text-warning-darkest ring-warning-lighter", Icon: PencilLine },
 }
@@ -71,7 +71,7 @@ export function StatusPill({ agent, t, appLanguage, template }: { agent: StatusA
   const status = displayStatus(agent, template)
   const { tone, Icon } = liveButBlocked(agent, template) ? { tone: STATUS.incomplete.tone, Icon: AlertTriangle } : STATUS[status]
   return (
-    <span data-status={status} className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-body-12 font-semibold ring-1 ring-inset", tone)}>
+    <span data-status={status} className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold ring-1 ring-inset", tone)}>
       <Icon className="size-3.5 shrink-0" aria-hidden />
       {statusLabel(agent, t, appLanguage, template)}
     </span>
@@ -83,7 +83,7 @@ export function AttentionPill({ agent, t, appLanguage }: { agent: Pick<AgentView
   const count = brokenLines(agent).length
   if (count === 0) return null
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-clean px-2.5 py-1 text-body-12 font-semibold text-warning-darkest ring-1 ring-inset ring-warning-lighter">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-clean px-2.5 py-1 text-caption font-semibold text-warning-darkest ring-1 ring-inset ring-warning-lighter">
       <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
       {plural(count, appLanguage, { one: t("attentionOne"), other: t("attentionOther") })}
     </span>
@@ -91,7 +91,7 @@ export function AttentionPill({ agent, t, appLanguage }: { agent: Pick<AgentView
 }
 
 export function TemplateBadge({ templateKey, t }: { templateKey: TemplateKey; t: AttendeAgentsT }) {
-  return <span className="inline-flex items-center rounded-full border border-neutral-border bg-white px-2.5 py-1 text-body-12 font-medium text-neutral-600">{t(TEMPLATE_KEY[templateKey] ?? "templateSdr")}</span>
+  return <span className="inline-flex items-center rounded-full border border-border bg-white px-2.5 py-1 text-caption font-medium text-neutral-600">{t(TEMPLATE_KEY[templateKey] ?? "templateSdr")}</span>
 }
 
 /** Connection of an attached channel, in words. The API only says whether it exists and is connected. */
@@ -107,7 +107,7 @@ export const lineName = (line: AgentLineView, t: AttendeAgentsT): string => line
 
 /** Channels an agent is attached to: icon, name, channel type, connection and whether the agent answers there. */
 export function LinesList({ lines, t, showAgentState = false }: { lines: AgentLineView[]; t: AttendeAgentsT; showAgentState?: boolean }) {
-  if (lines.length === 0) return <p className="text-body-13 text-neutral-500">{t("noLines")}</p>
+  if (lines.length === 0) return <p className="text-label text-muted-foreground">{t("noLines")}</p>
   return (
     <ul className="flex flex-col gap-2.5" aria-label={t("linesServed")}>
       {lines.map((line) => (
@@ -124,8 +124,8 @@ export function LineText({ line, t, showAgentState }: { line: AgentLineView; t: 
   const broken = isBrokenLine(line)
   return (
     <span className="flex min-w-0 flex-1 basis-40 flex-col">
-      <span className="truncate text-body-14 font-medium text-neutral-800">{lineName(line, t)}</span>
-      <span className="flex flex-wrap items-center gap-x-1.5 text-body-12 text-neutral-500">
+      <span className="truncate text-copy font-medium text-foreground">{lineName(line, t)}</span>
+      <span className="flex flex-wrap items-center gap-x-1.5 text-caption text-muted-foreground">
         <span>{t(CHANNEL_KEY[line.channel])}</span>
         <span aria-hidden>·</span>
         <span className={cn(broken && "inline-flex items-center gap-1 font-semibold text-warning-darkest")}>

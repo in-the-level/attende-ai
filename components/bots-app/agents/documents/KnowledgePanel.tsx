@@ -76,7 +76,7 @@ export function KnowledgePanel({ agentId, initialDocuments, initialError = null,
 
       <section aria-labelledby="agent-docs-heading" className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h2 id="agent-docs-heading" className="text-body-16 font-semibold text-neutral-900">
+          <h2 id="agent-docs-heading" className="text-lead font-semibold text-foreground">
             {t("docsTitle")}
           </h2>
           <button type="button" onClick={() => void refresh()} disabled={refreshing} aria-busy={refreshing || undefined} title={t("docsRefresh")} className={actionClass({ variant: "ghost", size: "sm" })}>
@@ -85,23 +85,23 @@ export function KnowledgePanel({ agentId, initialDocuments, initialError = null,
           </button>
         </div>
         {documents.length === 0 && loadError ? null : documents.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-neutral-border p-6 text-center text-body-14 text-neutral-400">{t("docsEmpty")}</p>
+          <p className="rounded-card border border-dashed border-border p-6 text-center text-copy text-muted-foreground">{t("docsEmpty")}</p>
         ) : (
           <ul className="flex flex-col gap-2" aria-label={t("docsListAria")}>
             {documents.map((doc) => (
-              <li key={doc.documentId} className="flex items-center gap-3 rounded-2xl border border-neutral-border bg-white p-3.5">
+              <li key={doc.documentId} className="flex items-center gap-3 rounded-card border border-border bg-white p-3.5">
                 <FileText className="size-5 shrink-0 text-neutral-300" aria-hidden />
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-body-14 font-medium text-neutral-900">{doc.name}</span>
-                  <span className="text-body-12 text-neutral-600">
+                  <span className="truncate text-copy font-medium text-foreground">{doc.name}</span>
+                  <span className="text-caption text-neutral-600">
                     {formatBytes(doc.sizeBytes, appLanguage)}
                     {doc.pageCount ? ` · ${plural(doc.pageCount, appLanguage, { one: t("docsPagesOne"), other: t("docsPagesOther") })}` : ""}
                   </span>
-                  {doc.indexStatus === "failed" && <span className="text-body-12 font-medium text-error-dark">{t("docsFailedHint")}</span>}
-                  {doc.indexStatus === "skipped" && <span className="text-body-12 text-neutral-600">{t("docsSkippedHint")}</span>}
+                  {doc.indexStatus === "failed" && <span className="text-caption font-medium text-error-dark">{t("docsFailedHint")}</span>}
+                  {doc.indexStatus === "skipped" && <span className="text-caption text-neutral-600">{t("docsSkippedHint")}</span>}
                 </div>
-                <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-body-12 font-semibold", STATUS_TONE[doc.indexStatus])}>{t(STATUS_KEY[doc.indexStatus])}</span>
-                <button type="button" onClick={() => setToRemove(doc)} aria-label={t("docsRemove", { name: doc.name })} className="flex size-11 shrink-0 items-center justify-center rounded-lg text-neutral-500 hover:bg-error-clean hover:text-error-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-caption font-semibold", STATUS_TONE[doc.indexStatus])}>{t(STATUS_KEY[doc.indexStatus])}</span>
+                <button type="button" onClick={() => setToRemove(doc)} aria-label={t("docsRemove", { name: doc.name })} className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-error-clean hover:text-error-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
                   <Trash2 className="size-4" aria-hidden />
                 </button>
               </li>

@@ -37,7 +37,7 @@ type Props = {
 
 const TAB_KEY = { overview: "tabOverview", setup: "tabSetup", knowledge: "tabKnowledge", activity: "tabActivity" } as const
 const TAB_TRIGGER =
-  "-mb-px min-h-11 shrink-0 border-b-2 border-transparent px-3 text-body-14 font-medium text-neutral-500 transition-colors hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary data-[state=active]:border-primary-dark data-[state=active]:font-semibold data-[state=active]:text-neutral-900 sm:px-4"
+  "-mb-px min-h-11 shrink-0 border-b-2 border-transparent px-3 text-copy font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary data-[state=active]:border-primary-dark data-[state=active]:font-semibold data-[state=active]:text-foreground sm:px-4"
 
 /**
  * /ai-agents/[id]: the agent's state (on in N channels / paused / no channels / setup incomplete), its channels with
@@ -93,7 +93,7 @@ export function AgentDetail({ agent: initialAgent, template, templatesError = nu
         }
       >
         <div className="flex flex-col gap-5">
-          <Link href="/ai-agents" className="inline-flex min-h-11 w-fit items-center gap-2 text-body-14 font-medium text-neutral-600 hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <Link href="/ai-agents" className="inline-flex min-h-11 w-fit items-center gap-2 text-copy font-medium text-neutral-600 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
             <ArrowLeft className="size-4" aria-hidden />
             {t("backToAgents")}
           </Link>
@@ -106,7 +106,7 @@ export function AgentDetail({ agent: initialAgent, template, templatesError = nu
                 <StatusPill agent={agent} t={t} appLanguage={appLanguage} template={template} />
                 <AttentionPill agent={agent} t={t} appLanguage={appLanguage} />
               </div>
-              <p className="text-body-14 text-neutral-700" role="status">
+              <p className="text-copy text-neutral-700" role="status">
                 {statusHint(agent, t, appLanguage, template)}
               </p>
             </PremiumCard>
@@ -119,11 +119,11 @@ export function AgentDetail({ agent: initialAgent, template, templatesError = nu
             {/* 3. Pending items, only when there are any. */}
             {(broken.length > 0 || (goLiveBlocked && status !== "incomplete") || status === "incomplete") && (
               <PremiumCard className="flex flex-col gap-3 p-5 sm:p-6" aria-labelledby="agent-pending-title">
-                <h2 id="agent-pending-title" className="text-body-16 font-semibold text-neutral-900">
+                <h2 id="agent-pending-title" className="text-lead font-semibold text-foreground">
                   {t("overviewPendingTitle")}
                 </h2>
                 {broken.length > 0 && (
-                  <p className="text-body-14 text-neutral-900">
+                  <p className="text-copy text-foreground">
                     {t("errorLineNotConnected")}{" "}
                     <Link href="/lines" className="font-semibold text-primary-dark underline underline-offset-2">
                       {t("linesManage")}
@@ -131,7 +131,7 @@ export function AgentDetail({ agent: initialAgent, template, templatesError = nu
                   </p>
                 )}
                 {goLiveBlocked && status !== "incomplete" && (
-                  <div role="status" className="flex flex-col items-start gap-2 rounded-xl border border-warning-lighter bg-warning-clean p-3.5 text-body-14 text-neutral-900">
+                  <div role="status" className="flex flex-col items-start gap-2 rounded-control border border-warning-lighter bg-warning-clean p-3.5 text-copy text-foreground">
                     <p>{t("activateBlockedContext")}</p>
                     <div className="flex flex-wrap gap-2">
                       <button type="button" onClick={() => changeTab("setup")} className={actionClass({ variant: "secondary", size: "sm" })}>
@@ -145,7 +145,7 @@ export function AgentDetail({ agent: initialAgent, template, templatesError = nu
                 )}
                 {status === "incomplete" && (
                   <div className="flex flex-col items-start gap-2">
-                    <p className="text-body-14 text-neutral-900">{t("hintIncomplete")}</p>
+                    <p className="text-copy text-foreground">{t("hintIncomplete")}</p>
                     <button type="button" onClick={() => changeTab("setup")} className={actionClass({ variant: "secondary", size: "sm" })}>
                       {t("tabSetup")}
                     </button>
@@ -181,19 +181,19 @@ export function AgentDetail({ agent: initialAgent, template, templatesError = nu
                 aria-expanded={diagnosticsOpen}
                 aria-controls="agent-diagnostics"
                 onClick={() => setDiagnosticsOpen((v) => !v)}
-                className="flex min-h-12 w-full flex-wrap items-center justify-between gap-2 rounded-2xl p-5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:p-6"
+                className="flex min-h-12 w-full flex-wrap items-center justify-between gap-2 rounded-card p-5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:p-6"
               >
                 <span className="flex flex-col gap-0.5">
-                  <span className="text-body-16 font-semibold text-neutral-900">{t("diagnosticsTitle")}</span>
-                  <span className="text-body-13 text-neutral-600">
+                  <span className="text-lead font-semibold text-foreground">{t("diagnosticsTitle")}</span>
+                  <span className="text-label text-neutral-600">
                     {t("lastTestPassed")}: {agent.lastTestPassedAt ? t("lastTestPassedAt", { date: formatDateTime(agent.lastTestPassedAt, appLanguage) }) : t("neverTested")}
                   </span>
                 </span>
-                <ChevronDown className={cn("size-5 shrink-0 text-neutral-500 transition-transform motion-reduce:transition-none", diagnosticsOpen && "rotate-180")} aria-hidden />
+                <ChevronDown className={cn("size-5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none", diagnosticsOpen && "rotate-180")} aria-hidden />
               </button>
-              <div id="agent-diagnostics" hidden={!diagnosticsOpen} className="flex flex-col gap-3 border-t border-neutral-50 p-5 sm:p-6">
+              <div id="agent-diagnostics" hidden={!diagnosticsOpen} className="flex flex-col gap-3 border-t border-border p-5 sm:p-6">
                 <PreviewChat agentId={agent.id} onResult={(result: TestResult) => result.passed && setAgent((a) => ({ ...a, lastTestPassedAt: new Date().toISOString() }))} />
-                <p className="text-body-13 text-neutral-600">{t("diagnosticsNoLiveTest")}</p>
+                <p className="text-label text-neutral-600">{t("diagnosticsNoLiveTest")}</p>
               </div>
             </PremiumCard>
           </Tabs.Content>
@@ -211,7 +211,7 @@ export function AgentDetail({ agent: initialAgent, template, templatesError = nu
           </Tabs.Content>
 
           <Tabs.Content value="knowledge" className="flex flex-col gap-4 focus:outline-none data-[state=inactive]:hidden">
-            <p className="max-w-2xl text-body-14 text-neutral-600">{t("docsHint")}</p>
+            <p className="max-w-2xl text-copy text-neutral-600">{t("docsHint")}</p>
             <KnowledgePanel agentId={agent.id} initialDocuments={documents} initialError={documentsError} onDocumentsChange={setDocs} />
           </Tabs.Content>
 

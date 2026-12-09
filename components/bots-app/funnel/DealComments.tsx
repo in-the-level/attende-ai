@@ -20,23 +20,23 @@ function CommentItem({ comment, t, language, now, onDelete }: { comment: DealCom
       <Avatar name={comment.authorName || name} url={comment.authorAvatar} size={28} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex min-h-8 items-center gap-2">
-          <span className="truncate text-body-13 font-semibold text-neutral-900">{name}</span>
-          <span className="shrink-0 text-body-12 text-neutral-500">{formatRelativeTime(comment.createdAt, now, language)}</span>
+          <span className="truncate text-label font-semibold text-foreground">{name}</span>
+          <span className="shrink-0 text-caption text-muted-foreground">{formatRelativeTime(comment.createdAt, now, language)}</span>
           {comment.mine && !confirming && (
             <IconAction label={t("commentDelete")} onClick={() => setConfirming(true)} danger className="ml-auto">
               <Trash size={15} aria-hidden />
             </IconAction>
           )}
         </div>
-        <p className="whitespace-pre-wrap break-words text-body-13 text-neutral-700">{comment.text}</p>
+        <p className="whitespace-pre-wrap break-words text-label text-neutral-700">{comment.text}</p>
         {confirming && (
           <div className="flex flex-wrap items-center gap-2 rounded-lg bg-error-clean px-3 py-2" role="group" aria-label={t("commentDeleteConfirm")}>
-            <span className="text-body-12 font-medium text-error-darkest">{t("commentDeleteConfirm")}</span>
+            <span className="text-caption font-medium text-error-darkest">{t("commentDeleteConfirm")}</span>
             <span className="ml-auto flex gap-2">
-              <button type="button" onClick={() => setConfirming(false)} className="h-7 rounded-md px-2.5 text-body-12 font-semibold text-neutral-700 hover:bg-white">
+              <button type="button" onClick={() => setConfirming(false)} className="h-7 rounded-md px-2.5 text-caption font-semibold text-neutral-700 hover:bg-white">
                 {t("cancel")}
               </button>
-              <button type="button" onClick={onDelete} className="h-7 rounded-md bg-error-dark px-2.5 text-body-12 font-semibold text-white hover:bg-error-darkest">
+              <button type="button" onClick={onDelete} className="h-7 rounded-control bg-destructive px-2.5 text-caption font-semibold text-destructive-foreground hover:bg-destructive/90">
                 {t("commentDeleteYes")}
               </button>
             </span>
@@ -153,18 +153,18 @@ export function DealComments({ dealRef, t, language, now }: Props) {
         )}
       </form>
       {error && (
-        <p role="alert" className="text-body-12 text-error-dark">
+        <p role="alert" className="text-caption text-error-dark">
           {error}
         </p>
       )}
       {loadError ? (
-        <p className="text-body-13 text-neutral-500">{t("commentsLoadFailed")}</p>
+        <p className="text-label text-muted-foreground">{t("commentsLoadFailed")}</p>
       ) : items === null ? (
-        <p className="text-body-13 text-neutral-500" aria-live="polite">
+        <p className="text-label text-muted-foreground" aria-live="polite">
           {t("loading")}
         </p>
       ) : items.length === 0 ? (
-        <p className="text-body-13 text-neutral-500">{t("commentsEmpty")}</p>
+        <p className="text-label text-muted-foreground">{t("commentsEmpty")}</p>
       ) : (
         <ul className="flex flex-col gap-4" aria-labelledby="deal-comments">
           {items.map((c) => (

@@ -3,6 +3,8 @@ import type { AgentForm, AgentLine, TemplateKey } from "./types"
 /** Wizard answers survive a refresh in sessionStorage (cleared when the tab closes, never shared across users on a device). */
 export type AgentDraft = {
   templateKey: TemplateKey
+  /** Quick setup (one screen) or the full step-by-step flow. Missing in drafts saved before the quick setup: full. */
+  mode?: "quick" | "full"
   form: AgentForm
   lines: AgentLine[]
   /** Index in the wizard flow. */

@@ -70,7 +70,7 @@ function LinkMarks({ done = false }: { done?: boolean }) {
 
 function Footer({ children }: { children: ReactNode }) {
   return (
-    <div className="sticky bottom-0 mt-auto flex flex-col-reverse gap-2.5 border-t border-neutral-50 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-6">
+    <div className="sticky bottom-0 mt-auto flex flex-col-reverse gap-2.5 border-t border-border bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-6">
       {children}
     </div>
   )
@@ -317,17 +317,16 @@ export function ConnectWhatsAppDialog({ open, onOpenChange, initialSession = nul
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         hideCloseButton
-        overlayClassName="bg-black/50 backdrop-blur-[2px]"
         className={cn(
           // Phones: a full-screen sheet. Larger screens: a centered card.
-          "left-0 top-0 flex h-[100dvh] max-h-none w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-y-auto rounded-none border-0 bg-white p-0 pt-[env(safe-area-inset-top)] text-neutral-900 shadow-xl",
-          "sm:left-1/2 sm:top-1/2 sm:h-auto sm:max-h-[min(90dvh,760px)] sm:w-[calc(100vw-2rem)] sm:max-w-[520px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border sm:border-neutral-50 sm:pt-0"
+          "left-0 top-0 flex h-[100dvh] max-h-none w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-y-auto rounded-none border-0 p-0 pt-[env(safe-area-inset-top)]",
+          "sm:left-1/2 sm:top-1/2 sm:h-auto sm:max-h-[min(90dvh,760px)] sm:w-[calc(100vw-2rem)] sm:max-w-[520px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-modal sm:border sm:pt-0"
         )}
       >
         <header className="flex flex-col gap-4 p-5 sm:px-6 sm:pt-6">
           <div className="flex items-start justify-between gap-3">
             {step === "success" ? (
-              <span className="flex size-10 items-center justify-center rounded-xl bg-primary-clean text-primary-dark" aria-hidden>
+              <span className="flex size-10 items-center justify-center rounded-control bg-primary-clean text-primary-dark" aria-hidden>
                 <CheckCircle2 className="size-6" />
               </span>
             ) : (
@@ -337,14 +336,14 @@ export function ConnectWhatsAppDialog({ open, onOpenChange, initialSession = nul
               type="button"
               onClick={close}
               aria-label={t("connectClose")}
-              className="-mr-1.5 -mt-1 flex size-9 shrink-0 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-10 hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary active:bg-neutral-50"
+              className="-mr-1.5 -mt-1 flex size-8 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
-              <X className="size-5" aria-hidden />
+              <X className="size-4" aria-hidden />
             </button>
           </div>
           <div className="flex flex-col gap-1.5">
-            <DialogTitle className="text-[20px] font-semibold leading-tight tracking-tight text-neutral-900">{heading}</DialogTitle>
-            <DialogDescription className="text-body-14 leading-relaxed text-neutral-500">{subheading}</DialogDescription>
+            <DialogTitle>{heading}</DialogTitle>
+            <DialogDescription>{subheading}</DialogDescription>
           </div>
         </header>
 
@@ -365,14 +364,14 @@ export function ConnectWhatsAppDialog({ open, onOpenChange, initialSession = nul
         {step === "qr" && (
           <>
             <div className="flex flex-col gap-5 px-5 pb-6 sm:px-6">
-              <div className="flex flex-col items-center gap-3 rounded-2xl border border-neutral-50 bg-neutral-10 p-5">
+              <div className="flex flex-col items-center gap-3 rounded-card border border-border bg-muted p-5">
                 {/* The code is a picture on its own light backdrop, so it scans the same in both themes. */}
-                <div className="flex size-[216px] items-center justify-center overflow-hidden rounded-xl bg-white p-2 shadow-sm">
+                <div className="flex size-[216px] items-center justify-center overflow-hidden rounded-control bg-white p-2 shadow-sm">
                   {qrDataUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={qrDataUrl} alt={t("connectQrAlt")} className="size-full object-contain" />
                   ) : (
-                    <span className="flex flex-col items-center gap-2 text-body-13 text-neutral-500" role="status">
+                    <span className="flex flex-col items-center gap-2 text-label text-muted-foreground" role="status">
                       <Loader2 className="size-6 animate-spin motion-reduce:animate-none" aria-hidden />
                       {t("connectQrLoading")}
                     </span>
@@ -385,22 +384,22 @@ export function ConnectWhatsAppDialog({ open, onOpenChange, initialSession = nul
               </div>
 
               {qrFailed && (
-                <p role="alert" className="rounded-xl border border-error-lighter bg-error-clean px-4 py-3 text-body-13 text-error-darkest">
+                <p role="alert" className="rounded-control border border-error-lighter bg-error-clean px-4 py-3 text-label text-error-darkest">
                   {t("connectQrFailed")}
                 </p>
               )}
 
               <ol className="flex flex-col gap-3">
                 {(["connectQrStep1", "connectQrStep2", "connectQrStep3"] as const).map((key, index) => (
-                  <li key={key} className="flex items-start gap-3 text-body-14 text-neutral-700">
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-clean text-body-12 font-semibold text-primary-dark" aria-hidden>
+                  <li key={key} className="flex items-start gap-3 text-copy text-neutral-700">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-clean text-caption font-semibold text-primary-dark" aria-hidden>
                       {index + 1}
                     </span>
                     <span className="pt-0.5">{t(key)}</span>
                   </li>
                 ))}
               </ol>
-              <p className="text-body-13 text-neutral-500">{t("connectQrCloseHint")}</p>
+              <p className="text-label text-muted-foreground">{t("connectQrCloseHint")}</p>
             </div>
             <Footer>
               <button type="button" className={actionClass({ variant: "secondary" })} onClick={close}>
@@ -429,7 +428,7 @@ export function ConnectWhatsAppDialog({ open, onOpenChange, initialSession = nul
                     type="button"
                     aria-expanded={showManual}
                     onClick={() => setShowManual((v) => !v)}
-                    className="self-center rounded px-2 py-1 text-body-13 font-semibold text-primary-dark underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                    className="self-center rounded px-2 py-1 text-label font-semibold text-primary-dark underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     {showManual ? t("connectCloudHideManual") : t("connectCloudShowManual")}
                   </button>

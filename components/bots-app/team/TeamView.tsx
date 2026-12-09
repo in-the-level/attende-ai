@@ -16,6 +16,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "components/ui/alert-dialog"
+import { buttonVariants } from "components/ui/button"
 import { canManageTeam, isAlreadyOnTeam, isLastManager, isValidEmail, pickRoleId, resolveMemberAccess, roleIdForName, RoleLite, seatUsage, TeamInvite, TeamMember } from "lib/attende/team"
 import { InviteForm, InviteFormValue } from "./InviteForm"
 import { defaultTeamActions, TeamActions } from "./teamActions"
@@ -150,11 +151,11 @@ export function TeamView({ data, workspaceId, currentUserId, actions = defaultTe
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="flex flex-col gap-6">
         <section aria-labelledby="team-members">
-          <h2 id="team-members" className="mb-2 text-body-14 font-semibold text-neutral-900">
-            {t("teamMembers")} <span className="font-normal text-neutral-400">{members.length}</span>
+          <h2 id="team-members" className="mb-2 text-copy font-semibold text-foreground">
+            {t("teamMembers")} <span className="font-normal text-muted-foreground">{members.length}</span>
           </h2>
           <PremiumCard>
-            <ul className="divide-y divide-neutral-50">
+            <ul className="divide-y divide-border">
               {members.map((member) => (
                 <MemberRow
                   key={member.id}
@@ -172,11 +173,11 @@ export function TeamView({ data, workspaceId, currentUserId, actions = defaultTe
 
         {invites.length > 0 && (
           <section aria-labelledby="team-pending">
-            <h2 id="team-pending" className="mb-2 text-body-14 font-semibold text-neutral-900">
-              {t("teamPending")} <span className="font-normal text-neutral-400">{invites.length}</span>
+            <h2 id="team-pending" className="mb-2 text-copy font-semibold text-foreground">
+              {t("teamPending")} <span className="font-normal text-muted-foreground">{invites.length}</span>
             </h2>
             <PremiumCard>
-              <ul className="divide-y divide-neutral-50">
+              <ul className="divide-y divide-border">
                 {invites.map((invite) => (
                   <InviteRow key={invite.id} invite={invite} busy={busyId === invite.id} onResend={() => resend(invite)} onRevoke={() => revoke(invite)} />
                 ))}
@@ -190,11 +191,11 @@ export function TeamView({ data, workspaceId, currentUserId, actions = defaultTe
 
       <aside className="flex flex-col gap-4">
         <PremiumCard className="flex flex-col gap-5 p-5">
-          <h2 className="text-body-16 font-semibold text-neutral-900">{t("teamInviteTitle")}</h2>
+          <h2 className="text-lead font-semibold text-foreground">{t("teamInviteTitle")}</h2>
           <UsageMeter label={t("teamMembers")} used={usage.used} limit={usage.limit} />
-          <p className="text-body-12 text-neutral-700">{t("teamSeatsExplain")}</p>
+          <p className="text-caption text-neutral-700">{t("teamSeatsExplain")}</p>
           {overLimit && (
-            <div role="status" className="flex flex-col gap-2 rounded-xl bg-warning-clean p-3 text-body-13 text-warning-darkest">
+            <div role="status" className="flex flex-col gap-2 rounded-control bg-warning-clean p-3 text-label text-warning-darkest">
               <span>{t("teamSeatsOver", { used: usage.used, limit: usage.limit ?? 0 })}</span>
               <Link href={BOTS_ROUTES.billing} className="font-semibold underline underline-offset-2">
                 {t("teamSeatsUpgrade")}
@@ -202,7 +203,7 @@ export function TeamView({ data, workspaceId, currentUserId, actions = defaultTe
             </div>
           )}
           {usage.full && !overLimit && (
-            <div role="alert" className="flex flex-col gap-2 rounded-xl bg-warning-clean p-3 text-body-13 text-warning-darkest">
+            <div role="alert" className="flex flex-col gap-2 rounded-control bg-warning-clean p-3 text-label text-warning-darkest">
               <span>{t("teamSeatsFull")}</span>
               <Link href={BOTS_ROUTES.billing} className="font-semibold underline underline-offset-2">
                 {t("teamSeatsUpgrade")}
@@ -210,12 +211,12 @@ export function TeamView({ data, workspaceId, currentUserId, actions = defaultTe
             </div>
           )}
           {data.rolesFailed && (
-            <p role="alert" className="text-body-13 text-error-dark">
+            <p role="alert" className="text-label text-error-dark">
               {t("teamNoRoleAvailable")}
             </p>
           )}
           {/* With roles unreadable we can't tell who manages: keep the (disabled) form so the error explains why. */}
-          {canManage || data.rolesFailed ? <InviteForm onSubmit={handleInvite} disabled={inviteBlocked} /> : <p className="text-body-13 text-neutral-700">{t("teamReadOnly")}</p>}
+          {canManage || data.rolesFailed ? <InviteForm onSubmit={handleInvite} disabled={inviteBlocked} /> : <p className="text-label text-neutral-700">{t("teamReadOnly")}</p>}
         </PremiumCard>
       </aside>
 
@@ -227,7 +228,7 @@ export function TeamView({ data, workspaceId, currentUserId, actions = defaultTe
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("teamCancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmRemove}>{t("teamRemoveConfirm")}</AlertDialogAction>
+            <AlertDialogAction className={buttonVariants({ variant: "destructive" })} onClick={confirmRemove}>{t("teamRemoveConfirm")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

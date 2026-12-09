@@ -46,19 +46,19 @@ export function PricingView({ plans = [] }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-10">
-      <header className="border-b border-neutral-50 bg-white">
+    <div className="min-h-screen bg-muted">
+      <header className="border-b border-border bg-white">
         <div className="mx-auto flex h-16 w-full max-w-[1120px] items-center justify-between gap-3 px-4 sm:px-6">
           <Link href={BOTS_ROUTES.pricing} className="flex items-center gap-2.5 no-underline" aria-label={BOTS_BRAND.name}>
             <BrandMark size={30} />
           </Link>
           <div className="flex items-center gap-3">
-            <Link href={BOTS_ROUTES.login} className="text-body-14 font-medium text-neutral-500 hover:text-neutral-900">
+            <Link href={BOTS_ROUTES.login} className="text-copy font-medium text-muted-foreground hover:text-foreground">
               {t("pricingSignIn")}
             </Link>
             <Link
               href={BOTS_ROUTES.signup}
-              className="hidden h-9 items-center rounded-lg bg-primary px-3.5 text-body-14 font-semibold text-white no-underline hover:bg-primary-dark sm:inline-flex"
+              className="hidden h-9 items-center rounded-lg bg-primary px-3.5 text-copy font-semibold text-white no-underline hover:bg-primary-dark sm:inline-flex"
             >
               {t("startTrial")}
             </Link>
@@ -68,11 +68,11 @@ export function PricingView({ plans = [] }: Props) {
 
       <main className="mx-auto flex w-full max-w-[1120px] flex-col gap-16 px-4 pb-24 pt-14 sm:px-6">
         <section className="mx-auto flex max-w-2xl flex-col items-center gap-4 text-center">
-          <span className="inline-flex h-7 items-center rounded-full bg-primary-clean px-3 text-body-12 font-semibold text-primary-dark">
+          <span className="inline-flex h-7 items-center rounded-full bg-primary-clean px-3 text-caption font-semibold text-primary-dark">
             {t("pricingTrialBadge")}
           </span>
-          <h1 className="text-[34px] font-semibold leading-tight tracking-tight text-neutral-900 sm:text-[42px]">{t("pricingTitle")}</h1>
-          <p className="text-body-16 text-neutral-500">{t("pricingSubtitle")}</p>
+          <h1 className="text-[34px] font-semibold leading-tight tracking-tight text-foreground sm:text-[42px]">{t("pricingTitle")}</h1>
+          <p className="text-lead text-muted-foreground">{t("pricingSubtitle")}</p>
         </section>
 
         <section aria-label={t("pricingTitle")} className="grid gap-5 md:grid-cols-3">
@@ -87,49 +87,49 @@ export function PricingView({ plans = [] }: Props) {
                 key={tier.id}
                 data-tier={tier.id}
                 className={cn(
-                  "relative flex flex-col gap-5 rounded-[18px] border bg-white p-6",
-                  tier.popular ? "border-primary shadow-[0_24px_48px_-24px_rgb(31_122_90/0.45)]" : "border-neutral-50 shadow-[var(--bots-shadow-card)]"
+                  "relative flex flex-col gap-5 rounded-card border bg-white p-6",
+                  tier.popular ? "border-primary shadow-[0_24px_48px_-24px_rgb(31_122_90/0.45)]" : "border-border shadow-[var(--bots-shadow-card)]"
                 )}
               >
                 {tier.popular && (
-                  <span className="absolute -top-3 left-6 inline-flex h-6 items-center rounded-full bg-primary px-3 text-body-12 font-semibold text-white">
+                  <span className="absolute -top-3 left-6 inline-flex h-6 items-center rounded-full bg-primary px-3 text-caption font-semibold text-white">
                     {t("tierPopular")}
                   </span>
                 )}
                 <div className="flex flex-col gap-1">
-                  <h2 className="text-body-18 font-semibold text-neutral-900">{t(keys.name)}</h2>
-                  <p className="text-body-13 text-neutral-500">{t(keys.forWho)}</p>
+                  <h2 className="text-title font-semibold text-foreground">{t(keys.name)}</h2>
+                  <p className="text-label text-muted-foreground">{t(keys.forWho)}</p>
                 </div>
 
                 <div className="min-h-[52px]" data-testid={`price-${tier.id}`}>
                   {price ? (
                     <p className="flex items-baseline gap-1.5">
-                      <span className="text-[32px] font-semibold tracking-tight text-neutral-900">{formatSignupPrice(price, locale)}</span>
-                      <span className="text-body-14 text-neutral-500">{t("perMonth")}</span>
+                      <span className="text-[32px] font-semibold tracking-tight text-foreground">{formatSignupPrice(price, locale)}</span>
+                      <span className="text-copy text-muted-foreground">{t("perMonth")}</span>
                     </p>
                   ) : (
-                    <p className="pt-2 text-body-14 font-medium text-neutral-500">{t("pricePending")}</p>
+                    <p className="pt-2 text-copy font-medium text-muted-foreground">{t("pricePending")}</p>
                   )}
                 </div>
 
                 <Link
                   href={`${BOTS_ROUTES.signup}?plan=${tier.id}`}
                   className={cn(
-                    "inline-flex h-11 items-center justify-center rounded-xl px-4 text-body-14 font-semibold no-underline transition-colors",
-                    tier.popular ? "bg-primary text-white hover:bg-primary-dark" : "border border-neutral-100 bg-white text-neutral-900 hover:bg-neutral-10"
+                    "inline-flex h-11 items-center justify-center rounded-control px-4 text-copy font-semibold no-underline transition-colors",
+                    tier.popular ? "bg-primary text-white hover:bg-primary-dark" : "border border-neutral-100 bg-white text-foreground hover:bg-muted"
                   )}
                 >
                   {t("startTrial")}
                 </Link>
 
-                <ul className="flex flex-col gap-2.5 border-t border-neutral-50 pt-5">
+                <ul className="flex flex-col gap-2.5 border-t border-border pt-5">
                   {limitLines(tier).map((line) => (
-                    <li key={line} className="flex items-start gap-2.5 text-body-14 text-neutral-900">
+                    <li key={line} className="flex items-start gap-2.5 text-copy text-foreground">
                       <TickCircle size={18} variant="Bold" className="mt-0.5 shrink-0 text-primary" aria-hidden />
                       {line}
                     </li>
                   ))}
-                  <li className="flex items-start gap-2.5 text-body-13 text-neutral-500">
+                  <li className="flex items-start gap-2.5 text-label text-muted-foreground">
                     <TickCircle size={18} className="mt-0.5 shrink-0 text-neutral-300" aria-hidden />
                     {t("includedAll")}
                   </li>
@@ -139,34 +139,34 @@ export function PricingView({ plans = [] }: Props) {
           })}
         </section>
 
-        <p className="-mt-8 text-center text-body-13 text-neutral-500">{t("pricingTrialNote")}</p>
+        <p className="-mt-8 text-center text-label text-muted-foreground">{t("pricingTrialNote")}</p>
 
-        <section className="flex flex-col items-center gap-4 rounded-[18px] border border-neutral-50 bg-white px-6 py-10 text-center shadow-[var(--bots-shadow-card)]">
-          <h2 className="text-body-18 font-semibold text-neutral-900">{t("bookDemo")}</h2>
-          <p className="max-w-md text-body-14 text-neutral-500">{t("bookDemoHint")}</p>
+        <section className="flex flex-col items-center gap-4 rounded-card border border-border bg-white px-6 py-10 text-center shadow-[var(--bots-shadow-card)]">
+          <h2 className="text-title font-semibold text-foreground">{t("bookDemo")}</h2>
+          <p className="max-w-md text-copy text-muted-foreground">{t("bookDemoHint")}</p>
           <BookDemoButton appearance="solid" className="h-11 px-5" />
         </section>
 
         <section aria-labelledby="pricing-faq" className="mx-auto flex w-full max-w-2xl flex-col gap-4">
-          <h2 id="pricing-faq" className="text-center text-body-18 font-semibold text-neutral-900">
+          <h2 id="pricing-faq" className="text-center text-title font-semibold text-foreground">
             {t("faqTitle")}
           </h2>
-          <div className="divide-y divide-neutral-50 rounded-[14px] border border-neutral-50 bg-white">
+          <div className="divide-y divide-border rounded-card border border-border bg-white">
             {FAQ.map((item) => (
               <details key={item.q} className="group px-5 py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-body-14 font-semibold text-neutral-900 marker:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-copy font-semibold text-foreground marker:hidden">
                   {t(item.q)}
-                  <span aria-hidden className="text-neutral-400 transition-transform group-open:rotate-45">
+                  <span aria-hidden className="text-muted-foreground transition-transform group-open:rotate-45">
                     +
                   </span>
                 </summary>
-                <p className="mt-2 text-body-14 leading-relaxed text-neutral-500">{t(item.a)}</p>
+                <p className="mt-2 text-copy leading-relaxed text-muted-foreground">{t(item.a)}</p>
               </details>
             ))}
           </div>
         </section>
 
-        <footer className="flex flex-col items-center gap-2 text-body-13 text-neutral-500">
+        <footer className="flex flex-col items-center gap-2 text-label text-muted-foreground">
           <p>
             {t("pricingHaveAccount")}{" "}
             <Link href={BOTS_ROUTES.login} className="font-semibold text-primary-dark underline underline-offset-2">

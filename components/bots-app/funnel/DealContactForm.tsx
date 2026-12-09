@@ -89,7 +89,7 @@ export function DealContactForm({ contactId, fallback, t, onSaved, onCancel }: P
         </FormField>
       </div>
       {error && (
-        <p role="alert" className="text-body-12 text-error-dark">
+        <p role="alert" className="text-caption text-error-dark">
           {error}
         </p>
       )}

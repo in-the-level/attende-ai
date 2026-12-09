@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 
 /** Inputs of the funnel drawer, on theme tokens only (surface, border, ink) so they read the same in both themes. */
 export const INPUT_CLASS =
-  "block w-full rounded-lg border border-neutral-50 bg-white px-3 text-body-13 text-neutral-900 placeholder:text-neutral-400 transition-colors focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-error-dark"
+  "block w-full rounded-lg border border-border bg-white px-3 text-label text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-error-dark"
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...props }, ref) {
   return <input ref={ref} className={cn(INPUT_CLASS, "h-9", className)} {...props} />
@@ -19,12 +19,12 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
 export function FormField({ id, label, error, children }: { id: string; label: string; error?: string | null; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-body-12 font-medium text-neutral-700">
+      <label htmlFor={id} className="text-caption font-medium text-neutral-700">
         {label}
       </label>
       {children}
       {error && (
-        <p id={`${id}-error`} className="text-body-12 text-error-dark">
+        <p id={`${id}-error`} className="text-caption text-error-dark">
           {error}
         </p>
       )}
@@ -42,7 +42,7 @@ export function IconAction({ label, onClick, children, danger, disabled, classNa
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-10 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50",
         danger && "hover:bg-error-clean hover:text-error-dark",
         className
       )}
@@ -57,7 +57,7 @@ export function Section({ id, title, aside, children, className }: { id: string;
   return (
     <section aria-labelledby={id} className={cn("flex flex-col gap-3", className)}>
       <div className="flex items-center justify-between gap-3">
-        <h3 id={id} className="text-body-13 font-semibold text-neutral-900">
+        <h3 id={id} className="text-label font-semibold text-foreground">
           {title}
         </h3>
         {aside}

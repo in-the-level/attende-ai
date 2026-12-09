@@ -57,7 +57,7 @@ export function LineCard({ line, onOpen, onReconnect, reconnecting = false, bots
   return (
     <article
       className={cn(
-        "group relative flex h-full flex-col gap-4 rounded-[14px] border border-neutral-50 bg-white p-4 shadow-[var(--bots-shadow-card)] transition-[border-color,box-shadow] duration-200 sm:p-5",
+        "group relative flex h-full flex-col gap-4 rounded-card border border-border bg-white p-4 shadow-[var(--bots-shadow-card)] transition-[border-color,box-shadow] duration-200 sm:p-5",
         "hover:border-neutral-100 hover:shadow-[var(--bots-shadow-lift)] focus-within:border-primary-dark",
         className
       )}
@@ -66,39 +66,39 @@ export function LineCard({ line, onOpen, onReconnect, reconnecting = false, bots
       <div className="flex items-start gap-3">
         <ChannelGlyph channel={line.channel} className={cn("size-10", line.status === "disabled" && "opacity-60")} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h3 className="truncate text-body-16 font-semibold text-neutral-900">
+          <h3 className="truncate text-lead font-semibold text-foreground">
             {/* Stretched over the card: one tab stop, the card's name is the accessible label. */}
             <button
               type="button"
               onClick={() => onOpen(line)}
               aria-label={t("lineDetailsAria", { name: line.label })}
-              className="text-left after:absolute after:inset-0 after:rounded-[14px] after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-primary"
+              className="text-left after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-primary"
             >
               {line.label}
             </button>
           </h3>
-          <p className="truncate text-body-13 text-neutral-500">
+          <p className="truncate text-label text-muted-foreground">
             {line.identifier ? `${line.identifier} · ${t(LINE_TRANSPORT_KEY[line.transport])}` : t(LINE_TRANSPORT_KEY[line.transport])}
           </p>
         </div>
       </div>
 
-      <div className="flex flex-col gap-1.5 rounded-xl bg-neutral-10 px-3 py-2.5">
+      <div className="flex flex-col gap-1.5 rounded-control bg-muted px-3 py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-body-12 font-medium text-neutral-500">{t("lineCardConnection")}</span>
+          <span className="text-caption font-medium text-muted-foreground">{t("lineCardConnection")}</span>
           <LineStatusChip status={line.status} label={t(LINE_STATE_KEY[line.status])} />
         </div>
-        <p className="text-body-12 leading-snug text-neutral-700">{t(LINE_IMPACT_KEY[line.status])}</p>
+        <p className="text-caption leading-snug text-neutral-700">{t(LINE_IMPACT_KEY[line.status])}</p>
       </div>
 
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1.5 text-body-13">
-        <dt className="text-neutral-500">{t("lineCardAgent")}</dt>
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1.5 text-label">
+        <dt className="text-muted-foreground">{t("lineCardAgent")}</dt>
         <dd className="flex min-w-0 items-center justify-end gap-2 text-right">
-          <span className={cn("truncate", firstAgent ? "font-medium text-neutral-900" : "text-neutral-600")}>{agentsLabel}</span>
+          <span className={cn("truncate", firstAgent ? "font-medium text-foreground" : "text-neutral-600")}>{agentsLabel}</span>
           {firstAgent && (
             <span
               className={cn(
-                "shrink-0 rounded-full px-2 py-0.5 text-body-12 font-semibold",
+                "shrink-0 rounded-full px-2 py-0.5 text-caption font-semibold",
                 firstAgent.active ? "bg-primary-clean text-primary-darkest" : "bg-neutral-50 text-neutral-700"
               )}
             >
@@ -106,12 +106,12 @@ export function LineCard({ line, onOpen, onReconnect, reconnecting = false, bots
             </span>
           )}
         </dd>
-        <dt className="text-neutral-500">{t("lineCardAutomations")}</dt>
-        <dd className={cn("truncate text-right", running > 0 ? "font-medium text-neutral-900" : "text-neutral-600")}>{botsLabel}</dd>
+        <dt className="text-muted-foreground">{t("lineCardAutomations")}</dt>
+        <dd className={cn("truncate text-right", running > 0 ? "font-medium text-foreground" : "text-neutral-600")}>{botsLabel}</dd>
       </dl>
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-neutral-50 pt-3.5">
-        <span className="min-w-0 truncate text-body-12 text-neutral-500">{lastEvent}</span>
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border pt-3.5">
+        <span className="min-w-0 truncate text-caption text-muted-foreground">{lastEvent}</span>
         <div className="flex items-center gap-2">
           {reconnectHere && (
             <button
@@ -137,7 +137,7 @@ export function LineCard({ line, onOpen, onReconnect, reconnecting = false, bots
               {t("lineReconnectInJsynq")}
             </a>
           )}
-          <span className="flex items-center gap-0.5 text-body-13 font-semibold text-neutral-600 transition-colors group-hover:text-neutral-900" aria-hidden>
+          <span className="flex items-center gap-0.5 text-label font-semibold text-neutral-600 transition-colors group-hover:text-foreground" aria-hidden>
             {t("lineDetails")}
             <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none" />
           </span>

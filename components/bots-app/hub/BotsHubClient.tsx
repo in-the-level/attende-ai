@@ -22,6 +22,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "components/ui/alert-dialog"
+import { buttonVariants } from "components/ui/button"
 import { Input } from "components/ui/input"
 import { formatNumber, formatPercent, plural } from "lib/attende/format"
 import { HUB_PAGE_SIZE } from "lib/automations/hubConstants"
@@ -97,9 +98,9 @@ export function BotsHubClient({ initial }: { initial: BotsHubInitial }) {
       {pages > 1 && (
         <nav
           aria-label={t("botsHubPage", { page: hub.page, pages })}
-          className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-50 px-4 py-3 sm:px-5"
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-5"
         >
-          <span className="text-body-12 text-neutral-500">{t("botsHubPage", { page: n(hub.page), pages: n(pages) })}</span>
+          <span className="text-caption text-muted-foreground">{t("botsHubPage", { page: n(hub.page), pages: n(pages) })}</span>
           <div className="flex gap-2">
             <button
               type="button"
@@ -126,7 +127,7 @@ export function BotsHubClient({ initial }: { initial: BotsHubInitial }) {
   return (
     <PageLayout title={t("botsHubTitle")} subtitle={t("botsHubSubtitle")} actions={newButton}>
       <div className="flex flex-col gap-6">
-        <p className="max-w-3xl text-body-14 leading-relaxed text-neutral-600">
+        <p className="max-w-3xl text-copy leading-relaxed text-neutral-600">
           {t("botsHubExplainer")}{" "}
           <Link
             href={BOTS_ROUTES.agents}
@@ -155,16 +156,16 @@ export function BotsHubClient({ initial }: { initial: BotsHubInitial }) {
             <HubMetrics metrics={metrics} />
 
             <PremiumCard className="flex flex-col overflow-hidden p-0">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-50 px-4 py-3 sm:px-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
                 <label className="relative flex w-full items-center sm:w-auto">
-                  <SearchNormal1 size={16} className="pointer-events-none absolute left-2.5 text-neutral-500" aria-hidden />
+                  <SearchNormal1 size={16} className="pointer-events-none absolute left-2.5 text-muted-foreground" aria-hidden />
                   <Input
                     type="search"
                     value={hub.query}
                     onChange={(e) => hub.setQuery(e.target.value)}
                     aria-label={t("botsHubSearch")}
                     placeholder={t("botsHubSearch")}
-                    className="h-9 w-full pl-8 pr-3 text-body-14 sm:w-64"
+                    className="h-9 w-full pl-8 pr-3 text-copy sm:w-64"
                   />
                 </label>
                 <ChannelFilter value={hub.channel} onChange={hub.setChannel} />
@@ -183,6 +184,7 @@ export function BotsHubClient({ initial }: { initial: BotsHubInitial }) {
             <AlertDialogFooter>
               <AlertDialogCancel disabled={actions.deleting}>{t("botsHubDeleteCancel")}</AlertDialogCancel>
               <AlertDialogAction
+                className={buttonVariants({ variant: "destructive" })}
                 disabled={actions.deleting}
                 onClick={(e) => {
                   e.preventDefault()

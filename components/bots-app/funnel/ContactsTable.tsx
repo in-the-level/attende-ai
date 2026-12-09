@@ -26,7 +26,7 @@ type Props = {
 /** A missing value in a cell: a dash on screen, words for a screen reader. */
 const Missing = ({ label }: { label: string }) => (
   <>
-    <span aria-hidden className="text-neutral-500">
+    <span aria-hidden className="text-muted-foreground">
       –
     </span>
     <span className="sr-only">{label}</span>
@@ -39,15 +39,15 @@ export function ContactsTable({ rows, hasMore, loadingMore, busy, t, tn, onOpenD
     (c: ContactRow) => {
       const name = displayName(c) || t("unnamed")
       return (
-        <tr key={c.id} data-testid="funnel-contact-row" className="group bg-white hover:bg-neutral-10">
+        <tr key={c.id} data-testid="funnel-contact-row" className="group bg-white hover:bg-muted">
           <td className={cn(TD_CLASS, STICKY_TD_CLASS, "min-w-[200px]")}>
             <span className="flex min-w-0 items-center gap-3">
               <Avatar name={c.name} url={c.avatarUrl} />
-              <span className="truncate text-body-14 font-medium text-neutral-900">{name}</span>
+              <span className="truncate text-copy font-medium text-foreground">{name}</span>
             </span>
           </td>
           {lacksPhoneAndEmail(c) ? (
-            <td colSpan={2} className={cn(TD_CLASS, "min-w-[320px] text-neutral-500")}>
+            <td colSpan={2} className={cn(TD_CLASS, "min-w-[320px] text-muted-foreground")}>
               {t("noPhoneOrEmail")}
             </td>
           ) : (
@@ -62,7 +62,7 @@ export function ContactsTable({ rows, hasMore, loadingMore, busy, t, tn, onOpenD
             {c.deals.total > 0 ? (
               t("contactDealsSummary", { deals: tn("dealsCountOne", "dealsCountOther", c.deals.total), open: tn("openCountOne", "openCountOther", c.deals.open) })
             ) : (
-              <span className="text-neutral-500">{t("contactNoDeals")}</span>
+              <span className="text-muted-foreground">{t("contactNoDeals")}</span>
             )}
           </td>
           <td className={cn(TD_CLASS, "min-w-[140px]")}>

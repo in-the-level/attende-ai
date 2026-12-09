@@ -108,28 +108,28 @@ export function OfferingsField({ path, rows, onChange, agentLanguage, appLanguag
         const priced = draft.mode === "fixed" || draft.mode === "from"
         const nameMissing = invalid && !(row.name ?? "").trim()
         return (
-          <div key={index} className="flex flex-col gap-3 rounded-2xl border border-neutral-border bg-neutral-10/60 p-4" role="group" aria-label={t("rowItem", { number: index + 1 })}>
+          <div key={index} className="flex flex-col gap-3 rounded-card border border-border bg-muted/60 p-4" role="group" aria-label={t("rowItem", { number: index + 1 })}>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="flex min-w-0 flex-col gap-1 sm:col-span-2">
-                <label htmlFor={`${base}-name`} className="text-body-12 font-medium text-neutral-600">
+                <label htmlFor={`${base}-name`} className="text-caption font-medium text-neutral-600">
                   {t("offeringName")}
                 </label>
                 <input id={`${base}-name`} type="text" value={row.name ?? ""} maxLength={OFFERING_LIMITS.name} aria-invalid={nameMissing || undefined} onChange={(e) => setRow(index, { name: e.target.value })} className={controlClass} />
               </div>
               <div className="flex min-w-0 flex-col gap-1 sm:col-span-2">
-                <label htmlFor={`${base}-description`} className="text-body-12 font-medium text-neutral-600">
+                <label htmlFor={`${base}-description`} className="text-caption font-medium text-neutral-600">
                   {t("offeringDescription")}
-                  <span className="ml-1.5 font-normal text-neutral-400">({t("optional")})</span>
+                  <span className="ml-1.5 font-normal text-muted-foreground">({t("optional")})</span>
                 </label>
                 <input id={`${base}-description`} type="text" value={row.description ?? ""} maxLength={OFFERING_LIMITS.description} onChange={(e) => setRow(index, { description: e.target.value })} className={controlClass} />
               </div>
             </div>
 
-            <fieldset className="flex min-w-0 flex-col gap-3 rounded-xl border border-neutral-border bg-white p-3">
-              <legend className="px-1 text-body-12 font-semibold text-neutral-700">{t("priceLabel")}</legend>
+            <fieldset className="flex min-w-0 flex-col gap-3 rounded-control border border-border bg-white p-3">
+              <legend className="px-1 text-caption font-semibold text-neutral-700">{t("priceLabel")}</legend>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="flex min-w-0 flex-col gap-1">
-                  <label htmlFor={`${base}-mode`} className="text-body-12 font-medium text-neutral-600">
+                  <label htmlFor={`${base}-mode`} className="text-caption font-medium text-neutral-600">
                     {t("priceType")}
                   </label>
                   <select id={`${base}-mode`} value={draft.mode} onChange={(e) => setPrice(index, { mode: e.target.value as PriceDraft["mode"] })} className={controlClass}>
@@ -142,7 +142,7 @@ export function OfferingsField({ path, rows, onChange, agentLanguage, appLanguag
                 </div>
                 {priced && (
                   <div className="flex min-w-0 flex-col gap-1">
-                    <label htmlFor={`${base}-currency`} className="text-body-12 font-medium text-neutral-600">
+                    <label htmlFor={`${base}-currency`} className="text-caption font-medium text-neutral-600">
                       {t("priceCurrency")}
                     </label>
                     <select
@@ -164,7 +164,7 @@ export function OfferingsField({ path, rows, onChange, agentLanguage, appLanguag
                 )}
                 {priced && (
                   <div className="flex min-w-0 flex-col gap-1">
-                    <label htmlFor={`${base}-amount`} className="text-body-12 font-medium text-neutral-600">
+                    <label htmlFor={`${base}-amount`} className="text-caption font-medium text-neutral-600">
                       {t("priceAmount")}
                     </label>
                     <input
@@ -183,7 +183,7 @@ export function OfferingsField({ path, rows, onChange, agentLanguage, appLanguag
                 )}
                 {priced && (
                   <div className="flex min-w-0 flex-col gap-1">
-                    <label htmlFor={`${base}-unit`} className="text-body-12 font-medium text-neutral-600">
+                    <label htmlFor={`${base}-unit`} className="text-caption font-medium text-neutral-600">
                       {t("priceUnit")}
                     </label>
                     <select id={`${base}-unit`} value={draft.unit} onChange={(e) => setPrice(index, { unit: e.target.value as PriceUnit })} className={controlClass}>
@@ -197,7 +197,7 @@ export function OfferingsField({ path, rows, onChange, agentLanguage, appLanguag
                 )}
                 {draft.mode === "custom" && (
                   <div className="flex min-w-0 flex-col gap-1">
-                    <label htmlFor={`${base}-custom`} className="text-body-12 font-medium text-neutral-600">
+                    <label htmlFor={`${base}-custom`} className="text-caption font-medium text-neutral-600">
                       {t("priceCustomText")}
                     </label>
                     <input
@@ -213,13 +213,13 @@ export function OfferingsField({ path, rows, onChange, agentLanguage, appLanguag
                 )}
               </div>
               {visibleProblem ? (
-                <p id={`${base}-problem`} className="text-body-13 font-medium text-error-dark">
+                <p id={`${base}-problem`} className="text-label font-medium text-error-dark">
                   {problemText(visibleProblem)}
                 </p>
               ) : (
-                <p className="text-body-13 text-neutral-600" aria-live="polite">
+                <p className="text-label text-neutral-600" aria-live="polite">
                   {draft.mode === "none" ? t("priceNoneNote") : text ? t("pricePreview", { text }) : null}
-                  {draft.mode === "custom" && text ? <span className="block text-body-12 text-neutral-500">{t("priceCustomNote")}</span> : null}
+                  {draft.mode === "custom" && text ? <span className="block text-caption text-muted-foreground">{t("priceCustomNote")}</span> : null}
                 </p>
               )}
             </fieldset>
@@ -233,9 +233,9 @@ export function OfferingsField({ path, rows, onChange, agentLanguage, appLanguag
     <div className="flex flex-col gap-3">
       {compact ? (
         rows.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-neutral-border p-4 text-body-14 text-neutral-600">{t("productsZero")}</p>
+          <p className="rounded-control border border-dashed border-border p-4 text-copy text-neutral-600">{t("productsZero")}</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-neutral-50 rounded-2xl border border-neutral-border bg-white" aria-label={t("productsListAria")}>
+          <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-white" aria-label={t("productsListAria")}>
             {rows.map((row, index) =>
               editing === index ? (
                 <li key={index} className="p-2">
@@ -249,8 +249,8 @@ export function OfferingsField({ path, rows, onChange, agentLanguage, appLanguag
                 <li key={index} className="flex flex-wrap items-center gap-2 px-4 py-3">
                   {/* basis: on a phone the text keeps the full width and the actions go to the next line. */}
                   <span className="flex min-w-0 flex-1 basis-48 flex-col">
-                    <span className="break-words text-body-14 font-medium text-neutral-900">{(row.name ?? "").trim() || t("offeringUnnamed")}</span>
-                    <span className="text-body-13 text-neutral-600">{priceLine(draftOf(row))}</span>
+                    <span className="break-words text-copy font-medium text-foreground">{(row.name ?? "").trim() || t("offeringUnnamed")}</span>
+                    <span className="text-label text-neutral-600">{priceLine(draftOf(row))}</span>
                   </span>
                   <button type="button" onClick={() => setEditing(index)} aria-label={t("offeringEditNamed", { name: (row.name ?? "").trim() || t("offeringUnnamed") })} className={actionClass({ variant: "ghost", size: "sm" })}>
                     <Pencil className="size-3.5" aria-hidden />
@@ -271,7 +271,7 @@ export function OfferingsField({ path, rows, onChange, agentLanguage, appLanguag
             <button
               type="button"
               onClick={() => onChange(rows.filter((_, i) => i !== index))}
-              className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-lg text-body-13 font-medium text-neutral-600 hover:text-error-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+              className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-lg text-label font-medium text-neutral-600 hover:text-error-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
             >
               <Trash2 className="size-4" aria-hidden />
               {t("removeItem")}
@@ -288,8 +288,8 @@ export function OfferingsField({ path, rows, onChange, agentLanguage, appLanguag
           if (compact) setEditing(rows.length)
         }}
         className={cn(
-          "inline-flex min-h-11 w-fit items-center gap-2 rounded-xl border border-dashed border-primary px-4 text-body-14 font-semibold text-primary-dark transition-colors hover:bg-primary-clean",
-          "disabled:cursor-not-allowed disabled:border-neutral-border disabled:text-neutral-400"
+          "inline-flex min-h-11 w-fit items-center gap-2 rounded-control border border-dashed border-primary px-4 text-copy font-semibold text-primary-dark transition-colors hover:bg-primary-clean",
+          "disabled:cursor-not-allowed disabled:border-border disabled:text-muted-foreground"
         )}
       >
         <Plus className="size-4" aria-hidden />

@@ -273,7 +273,7 @@ export function AgendaView({ initialTab = "calendar" }: { initialTab?: AgendaTab
 
       {narrow && (
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-          <SheetContent side="bottom" aria-describedby={undefined} className="flex max-h-[85dvh] flex-col gap-3 rounded-t-2xl px-3 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4">
+          <SheetContent side="bottom" aria-describedby={undefined} className="flex max-h-[85dvh] flex-col gap-3 rounded-t-modal px-3 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4">
             <SheetTitle className="sr-only">{t("agendaPanelLabel")}</SheetTitle>
             <LeftPanelTabBar tab={leftTab} onTabChange={setLeftTab} />
             <div className="min-h-0 overflow-y-auto rounded-lg bg-neutral-10 p-2.5">

@@ -56,7 +56,7 @@ export function ChipListField({ path, value, onChange, placeholder, itemMax, max
     if (text && !items.some((i, n) => n !== editing.index && i.toLowerCase() === text.toLowerCase())) onChange(items.map((i, n) => (n === editing.index ? (itemMax ? text.slice(0, itemMax) : text) : i)))
     setEditing(null)
   }
-  const iconButton = "flex size-9 shrink-0 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40"
+  const iconButton = "flex size-9 shrink-0 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40"
   const toggleSuggestion = (text: string) => (has(text) ? onChange(items.filter((i) => i.toLowerCase() !== text.toLowerCase())) : add(text))
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -72,7 +72,7 @@ export function ChipListField({ path, value, onChange, placeholder, itemMax, max
     <div className="flex flex-col gap-2.5">
       {suggestions.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          {suggestionsLabel && <span className="text-body-12 font-medium text-neutral-500">{suggestionsLabel}</span>}
+          {suggestionsLabel && <span className="text-caption font-medium text-muted-foreground">{suggestionsLabel}</span>}
           <div className="flex flex-wrap gap-2" role="group" aria-label={suggestionsLabel}>
             {suggestions.map((s) => (
               <button
@@ -92,7 +92,7 @@ export function ChipListField({ path, value, onChange, placeholder, itemMax, max
         <ul className={cn("flex gap-2", wide ? "flex-col" : "flex-wrap")}>
           {items.map((item, index) =>
             orderable ? (
-              <li key={item} className="flex items-center gap-1 rounded-xl border border-neutral-100 bg-neutral-10 py-1 pl-3 pr-1 text-body-14 text-neutral-800">
+              <li key={item} className="flex items-center gap-1 rounded-control border border-neutral-100 bg-muted py-1 pl-3 pr-1 text-copy text-foreground">
                 {editing?.index === index ? (
                   <>
                     <input
@@ -109,7 +109,7 @@ export function ChipListField({ path, value, onChange, placeholder, itemMax, max
                       }}
                       className={cn(controlClass, "py-2")}
                     />
-                    <button type="button" onClick={saveEdit} className="shrink-0 rounded-lg px-3 py-2 text-body-13 font-semibold text-primary-dark hover:bg-primary-clean">
+                    <button type="button" onClick={saveEdit} className="shrink-0 rounded-lg px-3 py-2 text-label font-semibold text-primary-dark hover:bg-primary-clean">
                       {orderable.save}
                     </button>
                   </>
@@ -132,9 +132,9 @@ export function ChipListField({ path, value, onChange, placeholder, itemMax, max
                 )}
               </li>
             ) : (
-              <li key={item} className={cn(chipClass, "border-neutral-100 bg-neutral-10 text-neutral-800", wide && "justify-between rounded-xl")}>
+              <li key={item} className={cn(chipClass, "border-neutral-100 bg-muted text-foreground", wide && "justify-between rounded-control")}>
                 <span className="min-w-0 break-words">{item}</span>
-                <button type="button" onClick={() => remove(item)} aria-label={removeLabel(item)} className="flex size-6 shrink-0 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900">
+                <button type="button" onClick={() => remove(item)} aria-label={removeLabel(item)} className="flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-neutral-100 hover:text-foreground">
                   <X className="size-3.5" aria-hidden />
                 </button>
               </li>
@@ -160,7 +160,7 @@ export function ChipListField({ path, value, onChange, placeholder, itemMax, max
           type="button"
           onClick={() => add(draft)}
           disabled={!normalize(draft) || atLimit}
-          className="shrink-0 rounded-xl border border-primary bg-white px-4 text-body-14 font-semibold text-primary-dark transition-colors hover:bg-primary-clean disabled:cursor-not-allowed disabled:border-neutral-100 disabled:text-neutral-400"
+          className="shrink-0 rounded-control border border-primary bg-white px-4 text-copy font-semibold text-primary-dark transition-colors hover:bg-primary-clean disabled:cursor-not-allowed disabled:border-neutral-100 disabled:text-muted-foreground"
         >
           {addLabel}
         </button>

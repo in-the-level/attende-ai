@@ -24,9 +24,47 @@
   text-rendering: optimizeLegibility;
 }
 
+/*
+ * Design tokens of the app (docs/design-tokens.md). One small semantic set, exposed to Tailwind
+ * (tailwind.config.js) under shadcn-compatible names: `bg-background`, `bg-surface`, `text-foreground`,
+ * `text-muted-foreground`, `border-border`, `border-input`, `ring-ring`, `bg-overlay`, `rounded-control`,
+ * `rounded-card`, `rounded-modal`, `text-caption` ... `text-display`. Components use these, not raw
+ * slate/gray/black or one-off pixel values, so light and dark always match. Values are RGB channels
+ * (alpha works: `bg-overlay/50`). The dark theme below redefines only the colors.
+ */
+[data-app="bots"] {
+  /* Ground of every page. */
+  --background: var(--bots-surface);
+  /* Raised surfaces: cards, modals, sheets, menus, popovers, inputs. */
+  --surface: var(--color-white, 255 255 255);
+  /* Inset panels, hovers, table heads, skeletons. */
+  --muted: 241 242 246;
+  --foreground: 23 22 30;
+  /* Secondary text, hints, placeholders (>= 4.5:1 on surface and muted). */
+  --muted-foreground: 96 94 112;
+  /* Hairlines between and around surfaces. */
+  --border: 228 229 235;
+  /* Edges of form controls: one step stronger than --border. */
+  --input: 208 210 219;
+  /* Focus ring: the brand glow. */
+  --ring: 69 173 126;
+  /* Behind modals and sheets: brand ink, not pure black. */
+  --overlay: 7 12 11;
+  --overlay-alpha: 0.44;
+  /* Text on a solid brand (primary-dark) fill. */
+  --primary-foreground: 255 255 255;
+  --destructive: 200 36 36;
+  --destructive-foreground: 255 255 255;
+
+  /* Radius: controls (buttons, inputs, menu items), cards and panels, modals and sheets. */
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-modal: 20px;
+}
+
 [data-app="bots"] body {
-  background: rgb(var(--bots-surface));
-  color: rgb(var(--color-neutral-700, 40 39 51));
+  background: rgb(var(--background));
+  color: rgb(var(--foreground));
 }
 
 /*
@@ -41,6 +79,16 @@
   --bots-surface: 14 16 19;
   --bots-shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
   --bots-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -16px rgb(0 0 0 / 0.6);
+
+  --muted: 30 34 40;
+  --foreground: 236 238 242;
+  --muted-foreground: 160 167 178;
+  --border: 40 45 52;
+  --input: 62 68 78;
+  --overlay-alpha: 0.62;
+  --primary-foreground: 14 16 19;
+  --destructive: 239 98 98;
+  --destructive-foreground: 14 16 19;
 
   --color-white: 21 24 28;
   --color-neutral-900: 242 244 247;

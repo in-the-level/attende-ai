@@ -47,15 +47,15 @@ export function JsynqAgentCard({ agent, onChange }: Props) {
     <PremiumCard className="flex w-full flex-col gap-5 p-5 sm:p-6" data-testid="jsynq-agent-card">
       <div className="flex flex-col gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-full border border-neutral-border bg-white px-2.5 py-1 text-body-12 font-medium text-neutral-600">
+          <span className="inline-flex items-center rounded-full border border-border bg-white px-2.5 py-1 text-caption font-medium text-neutral-600">
             {t("jsynqBadge")}
           </span>
           <StatusPill agent={{ status: agent.status, lines: agent.lines, form: {} }} t={t} appLanguage={appLanguage} />
           <AttentionPill agent={agent} t={t} appLanguage={appLanguage} />
         </div>
-        <h2 className="break-words text-body-18 font-semibold text-neutral-900">{agent.name}</h2>
+        <h2 className="break-words text-title font-semibold text-foreground">{agent.name}</h2>
         {(agent.role || agent.model) && (
-          <p className="flex flex-wrap gap-x-2 text-body-13 text-neutral-600">
+          <p className="flex flex-wrap gap-x-2 text-label text-neutral-600">
             {agent.role && <span className="capitalize">{agent.role}</span>}
             {agent.role && agent.model && <span aria-hidden>·</span>}
             {agent.model && <span>{t("jsynqModel", { model: agent.model })}</span>}
@@ -64,9 +64,9 @@ export function JsynqAgentCard({ agent, onChange }: Props) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-body-12 font-semibold uppercase tracking-wide text-neutral-500">{t("linesServed")}</h3>
+        <h3 className="text-caption font-semibold uppercase tracking-wide text-muted-foreground">{t("linesServed")}</h3>
         {agent.lines.length === 0 ? (
-          <p className="text-body-13 text-neutral-500">{t("jsynqNoChannels")}</p>
+          <p className="text-label text-muted-foreground">{t("jsynqNoChannels")}</p>
         ) : (
           <div className="flex flex-col gap-2">
             {agent.lines.map((line) => {
@@ -92,7 +92,7 @@ export function JsynqAgentCard({ agent, onChange }: Props) {
       </div>
 
       <div className="mt-auto flex flex-col gap-3">
-        <p className="flex items-start gap-2 text-body-13 text-neutral-600">
+        <p className="flex items-start gap-2 text-label text-neutral-600">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
           {t("jsynqNotEditable")}
         </p>

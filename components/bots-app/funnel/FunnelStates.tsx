@@ -11,7 +11,7 @@ import { serviceErrorKey } from "lib/attende/result"
 
 export function FunnelTableSkeleton({ rows = 8 }: { rows?: number }) {
   return (
-    <div className="flex flex-col divide-y divide-neutral-50 rounded-[14px] border border-neutral-50 bg-white" aria-busy="true" data-testid="funnel-skeleton">
+    <div className="flex flex-col divide-y divide-border rounded-card border border-border bg-white" aria-busy="true" data-testid="funnel-skeleton">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-4 px-4 py-3">
           <Skeleton className="size-8 shrink-0 rounded-full" />

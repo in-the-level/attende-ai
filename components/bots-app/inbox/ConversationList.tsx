@@ -121,7 +121,7 @@ export const ConversationList = memo(function ConversationList({
         ))}
       </ul>
       <div ref={sentinel} className="flex flex-col items-center gap-2 py-3">
-        <p className="text-body-11 text-neutral-500" data-testid="list-count">
+        <p className="text-body-11 text-muted-foreground" data-testid="list-count">
           {footer}
         </p>
         {hasMore && (

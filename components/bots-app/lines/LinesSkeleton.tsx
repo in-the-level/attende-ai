@@ -8,12 +8,12 @@ export function LinesSkeleton({ label }: { label: string }) {
         <Skeleton className="h-7 w-40" />
         <Skeleton className="h-4 w-72" />
       </div>
-      <Skeleton className="h-[152px] rounded-[14px] sm:h-[76px]" />
+      <Skeleton className="h-[152px] rounded-card sm:h-[76px]" />
       <div className="flex flex-col gap-4">
-        <Skeleton className="h-10 w-72 max-w-full rounded-xl" />
+        <Skeleton className="h-10 w-72 max-w-full rounded-control" />
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-[168px] rounded-[14px]" />
+            <Skeleton key={i} className="h-[168px] rounded-card" />
           ))}
         </div>
       </div>

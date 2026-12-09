@@ -31,14 +31,14 @@ export function RowsField({ path, rows, columns, onChange, addLabel, removeLabel
   return (
     <div className="flex flex-col gap-3">
       {rows.map((row, index) => (
-        <div key={index} className="flex flex-col gap-3 rounded-2xl border border-neutral-border bg-neutral-10/60 p-4" role="group" aria-label={rowLabel(index)}>
+        <div key={index} className="flex flex-col gap-3 rounded-card border border-border bg-muted/60 p-4" role="group" aria-label={rowLabel(index)}>
           <div className="grid gap-3 sm:grid-cols-2">
             {columns.map((column, ci) => {
               const id = `${fieldId(path)}-${index}-${column.key}`
               const Control = column.multiline ? "textarea" : "input"
               return (
                 <div key={column.key} className={cn("flex min-w-0 flex-col gap-1", (column.wide || column.multiline) && "sm:col-span-2")}>
-                  <label htmlFor={id} className="text-body-12 font-medium text-neutral-500">
+                  <label htmlFor={id} className="text-caption font-medium text-muted-foreground">
                     {column.label}
                   </label>
                   <Control
@@ -55,7 +55,7 @@ export function RowsField({ path, rows, columns, onChange, addLabel, removeLabel
               )
             })}
           </div>
-          <button type="button" onClick={() => remove(index)} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-body-13 font-medium text-neutral-600 hover:text-error-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <button type="button" onClick={() => remove(index)} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-label font-medium text-neutral-600 hover:text-error-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
             <Trash2 className="size-4" aria-hidden />
             {removeLabel}
             <span className="sr-only">: {rowLabel(index)}</span>
@@ -66,7 +66,7 @@ export function RowsField({ path, rows, columns, onChange, addLabel, removeLabel
         type="button"
         disabled={atLimit}
         onClick={() => onChange([...rows, emptyRow(columns)])}
-        className="inline-flex min-h-11 w-fit items-center gap-2 rounded-xl border border-dashed border-primary px-4 text-body-14 font-semibold text-primary-dark transition-colors hover:bg-primary-clean disabled:cursor-not-allowed disabled:border-neutral-border disabled:text-neutral-200"
+        className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control border border-dashed border-primary px-4 text-copy font-semibold text-primary-dark transition-colors hover:bg-primary-clean disabled:cursor-not-allowed disabled:border-border disabled:text-neutral-200"
       >
         <Plus className="size-4" aria-hidden />
         {addLabel}

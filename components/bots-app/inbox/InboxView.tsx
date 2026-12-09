@@ -341,7 +341,7 @@ export function InboxView({ initialPage, initialFailed = false, overview, transp
           selected && !panelOpen && "xl:grid-cols-[21.25rem_minmax(0,1fr)]"
         )}
       >
-        <div className={cn("flex min-h-0 flex-col bg-white lg:border-r lg:border-neutral-border", selected ? "hidden lg:flex" : "flex")}>
+        <div className={cn("flex min-h-0 flex-col bg-white lg:border-r lg:border-border", selected ? "hidden lg:flex" : "flex")}>
           <div className="px-3.5 pb-2.5 pt-3.5">
             <FiltersBar filters={list.filters} counts={counts} live={isConnected} language={language} t={t} onChange={list.updateFilters} />
           </div>
@@ -401,7 +401,7 @@ export function InboxView({ initialPage, initialFailed = false, overview, transp
                 onTemplateSent={() => void thread.refresh()}
               />
             </div>
-            {panelOpen && <ContactPanel item={selected} stageTitles={stageTitles} t={t} className="hidden border-l border-neutral-border bg-white xl:flex" />}
+            {panelOpen && <ContactPanel item={selected} stageTitles={stageTitles} t={t} className="hidden border-l border-border bg-white xl:flex" />}
             <ContactSheet item={selected} stageTitles={stageTitles} t={t} open={detailsOpen} onOpenChange={setDetailsOpen} />
           </>
         ) : (

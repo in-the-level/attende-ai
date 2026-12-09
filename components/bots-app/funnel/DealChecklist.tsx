@@ -27,7 +27,7 @@ function ItemRow({ item, t, onToggle, onRename, onDelete }: { item: ChecklistIte
   }
 
   return (
-    <li className="group flex min-h-10 items-center gap-2.5 rounded-lg px-2 hover:bg-neutral-10" data-testid="checklist-item">
+    <li className="group flex min-h-10 items-center gap-2.5 rounded-lg px-2 hover:bg-muted" data-testid="checklist-item">
       <input
         type="checkbox"
         className="size-4 shrink-0 cursor-pointer accent-primary"
@@ -59,7 +59,7 @@ function ItemRow({ item, t, onToggle, onRename, onDelete }: { item: ChecklistIte
           className="h-8"
         />
       ) : (
-        <label htmlFor={`funnel-check-${item.id}`} className={cn("min-w-0 flex-1 cursor-pointer break-words py-2 text-body-13", item.done ? "text-neutral-500 line-through" : "text-neutral-900")}>
+        <label htmlFor={`funnel-check-${item.id}`} className={cn("min-w-0 flex-1 cursor-pointer break-words py-2 text-label", item.done ? "text-muted-foreground line-through" : "text-foreground")}>
           {item.title || t("checklistUntitled")}
         </label>
       )}
@@ -157,7 +157,7 @@ export function DealChecklist({ dealRef, t }: Props) {
     <Section
       id="deal-checklist"
       title={t("checklistTitle")}
-      aside={total > 0 ? <span className="text-body-12 tabular-nums text-neutral-500">{t("checklistProgress", { done, total })}</span> : null}
+      aside={total > 0 ? <span className="text-caption tabular-nums text-muted-foreground">{t("checklistProgress", { done, total })}</span> : null}
     >
       {total > 0 && (
         <div aria-hidden className="h-1 overflow-hidden rounded-full bg-neutral-50">
@@ -165,9 +165,9 @@ export function DealChecklist({ dealRef, t }: Props) {
         </div>
       )}
       {loadError ? (
-        <p className="text-body-13 text-neutral-500">{t("checklistLoadFailed")}</p>
+        <p className="text-label text-muted-foreground">{t("checklistLoadFailed")}</p>
       ) : items === null ? (
-        <p className="text-body-13 text-neutral-500" aria-live="polite">
+        <p className="text-label text-muted-foreground" aria-live="polite">
           {t("loading")}
         </p>
       ) : (
@@ -198,7 +198,7 @@ export function DealChecklist({ dealRef, t }: Props) {
             <button
               type="submit"
               disabled={adding || draft.trim() === ""}
-              className="h-9 shrink-0 rounded-lg border border-neutral-50 bg-white px-3 text-body-13 font-semibold text-neutral-900 transition-colors hover:bg-neutral-10 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-9 shrink-0 rounded-lg border border-border bg-white px-3 text-label font-semibold text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t("checklistAddButton")}
             </button>
@@ -206,7 +206,7 @@ export function DealChecklist({ dealRef, t }: Props) {
         </>
       )}
       {error && (
-        <p role="alert" className="text-body-12 text-error-dark">
+        <p role="alert" className="text-caption text-error-dark">
           {error}
         </p>
       )}

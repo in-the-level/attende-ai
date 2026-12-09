@@ -12,7 +12,15 @@ const twMerge = extendTailwindMerge({
         { "text-display": ["72", "80"] },
         "text-heading-72",
         "text-heading-80",
+        // Type scale tokens (docs/design-tokens.md).
+        { text: ["caption", "label", "copy", "lead", "title", "headline", "display"] },
       ],
+      // Radius tokens: without these, `rounded-modal` and `rounded-none` would both survive a merge.
+      rounded: [{ rounded: ["control", "card", "modal"] }],
+      "rounded-t": [{ "rounded-t": ["control", "card", "modal"] }],
+      "rounded-b": [{ "rounded-b": ["control", "card", "modal"] }],
+      "rounded-l": [{ "rounded-l": ["control", "card", "modal"] }],
+      "rounded-r": [{ "rounded-r": ["control", "card", "modal"] }],
     },
   },
 })

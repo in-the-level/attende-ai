@@ -25,7 +25,7 @@ type View = "chart" | "table"
 
 function Legend({ labels }: { labels: { started: string; completed: string } }) {
   return (
-    <ul className="flex items-center gap-4 text-body-12 text-neutral-600" aria-hidden>
+    <ul className="flex items-center gap-4 text-caption text-neutral-600" aria-hidden>
       <li className="flex items-center gap-1.5">
         <svg width="22" height="8" aria-hidden>
           <line
@@ -57,7 +57,7 @@ function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => voi
     <div
       role="group"
       aria-label={t("viewAria")}
-      className="inline-flex gap-0.5 rounded-lg border border-neutral-50 bg-neutral-10 p-1"
+      className="inline-flex gap-0.5 rounded-lg border border-border bg-muted p-1"
     >
       {(["chart", "table"] as const).map((v) => (
         <button
@@ -66,8 +66,8 @@ function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => voi
           aria-pressed={view === v}
           onClick={() => onChange(v)}
           className={cn(
-            "h-7 rounded-md px-2.5 text-body-12 font-medium transition-colors",
-            view === v ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500 hover:text-neutral-900"
+            "h-7 rounded-md px-2.5 text-caption font-medium transition-colors",
+            view === v ? "bg-white text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
           )}
         >
           {t(v === "chart" ? "viewChart" : "viewTable")}
@@ -81,9 +81,9 @@ function DataTable({ series }: { series: DailyStatsPoint[] }) {
   const { t, language } = useStatsT()
   const n = (v: number) => formatCount(v, language)
   return (
-    <div className="max-h-[300px] overflow-auto rounded-lg border border-neutral-50">
-      <table className="w-full text-left text-body-13 tabular-nums">
-        <thead className="sticky top-0 bg-neutral-10 text-body-12 text-neutral-500">
+    <div className="max-h-[300px] overflow-auto rounded-lg border border-border">
+      <table className="w-full text-left text-label tabular-nums">
+        <thead className="sticky top-0 bg-muted text-caption text-muted-foreground">
           <tr>
             {(
               [
@@ -103,7 +103,7 @@ function DataTable({ series }: { series: DailyStatsPoint[] }) {
         </thead>
         <tbody>
           {[...series].reverse().map((p) => (
-            <tr key={p.day} className="border-t border-neutral-50 text-neutral-900">
+            <tr key={p.day} className="border-t border-border text-foreground">
               <th scope="row" className="px-3 py-1.5 font-medium text-neutral-700">
                 {formatDay(p.day, language, true)}
               </th>
@@ -151,7 +151,7 @@ export function TrendChart({ series }: { series: DailyStatsPoint[] }) {
   return (
     <PremiumCard className={cn("flex flex-col gap-4 p-5", COLORS)}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-body-16 font-semibold text-neutral-900">{t("trendTitle")}</h2>
+        <h2 className="text-lead font-semibold text-foreground">{t("trendTitle")}</h2>
         <div className="flex flex-wrap items-center gap-4">
           {view === "chart" && (
             <Legend labels={{ started: t("trendSeriesStarted"), completed: t("trendSeriesCompleted") }} />
@@ -272,10 +272,10 @@ export function TrendChart({ series }: { series: DailyStatsPoint[] }) {
           {activePoint && active !== null && (
             <div
               role="status"
-              className="pointer-events-none absolute top-2 z-10 min-w-[150px] -translate-x-1/2 rounded-lg border border-neutral-50 bg-white px-3 py-2 text-body-12 shadow-[var(--bots-shadow-lift)]"
+              className="pointer-events-none absolute top-2 z-10 min-w-[150px] -translate-x-1/2 rounded-lg border border-border bg-white px-3 py-2 text-caption shadow-[var(--bots-shadow-lift)]"
               style={{ left: `${Math.min(88, Math.max(12, (geo.x(active) / BOX.width) * 100))}%` }}
             >
-              <div className="font-semibold text-neutral-900">{formatDay(activePoint.day, language, true)}</div>
+              <div className="font-semibold text-foreground">{formatDay(activePoint.day, language, true)}</div>
               <div className="mt-1 flex items-center gap-1.5 text-neutral-700">
                 <span className="size-2 rounded-full" style={{ background: "var(--c-started)" }} aria-hidden />
                 {t("trendSeriesStarted")}: <b className="tabular-nums">{formatCount(activePoint.started, language)}</b>

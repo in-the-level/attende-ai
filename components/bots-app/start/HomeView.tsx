@@ -65,12 +65,12 @@ function NextStepCard({ activation, step, describe }: { activation: Activation; 
     <PremiumCard className="flex flex-col gap-5 p-5 sm:p-7">
       <ActivationProgress done={activation.done} total={activation.total} />
       <div className="flex flex-col gap-2">
-        <span className="text-body-13 font-semibold text-primary-dark">
+        <span className="text-label font-semibold text-primary-dark">
           {t("homeNextStep")} · {t("actStepOf", { current: index + 1, total: activation.total })}
         </span>
-        <h2 className="text-[22px] font-semibold leading-tight tracking-tight text-neutral-900">{copy.title}</h2>
-        <p className="max-w-2xl text-body-14 leading-relaxed text-neutral-700">{copy.text}</p>
-        <p className="max-w-2xl text-body-14 font-medium text-neutral-900">{copy.reason}</p>
+        <h2 className="text-headline font-semibold leading-tight tracking-tight text-foreground">{copy.title}</h2>
+        <p className="max-w-2xl text-copy leading-relaxed text-neutral-700">{copy.text}</p>
+        <p className="max-w-2xl text-copy font-medium text-foreground">{copy.reason}</p>
       </div>
       {copy.cta && (
         <Link href={step.href} className={actionClass({ size: "lg", className: "w-full sm:w-fit" })}>
@@ -89,10 +89,10 @@ function StepRow({ step, index, describe, isNext }: { step: ActivationStep; inde
       <StepBadge state={step.state} index={index} active={isNext} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-body-14 font-semibold text-neutral-900">{copy.title}</h3>
+          <h3 className="text-copy font-semibold text-foreground">{copy.title}</h3>
           <StateLabel state={step.state}>{copy.state}</StateLabel>
         </div>
-        <p className="text-body-13 text-neutral-700">{copy.reason}</p>
+        <p className="text-label text-neutral-700">{copy.reason}</p>
       </div>
       {copy.cta && (
         <Link
@@ -112,12 +112,12 @@ function Checklist({ activation, describe }: { activation: Activation; describe:
   return (
     <PremiumCard className="flex flex-col gap-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-body-16 font-semibold text-neutral-900">{t("homeChecklistTitle")}</h2>
-        <Link href={BOTS_ROUTES.onboarding} className="text-body-13 font-semibold text-primary-dark underline-offset-2 hover:underline">
+        <h2 className="text-lead font-semibold text-foreground">{t("homeChecklistTitle")}</h2>
+        <Link href={BOTS_ROUTES.onboarding} className="text-label font-semibold text-primary-dark underline-offset-2 hover:underline">
           {t("homeOpenSetup")}
         </Link>
       </div>
-      <ol className="flex flex-col divide-y divide-neutral-50">
+      <ol className="flex flex-col divide-y divide-border">
         {activation.steps.map((step, index) => (
           <StepRow key={step.id} step={step} index={index} describe={describe} isNext={activation.next === step} />
         ))}
@@ -133,18 +133,18 @@ function CompactChecklist({ activation, describe }: { activation: Activation; de
   return (
     <PremiumCard className="flex flex-col gap-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-body-16 font-semibold text-neutral-900">{t("homeChecklistTitle")}</h2>
-        <Link href={BOTS_ROUTES.onboarding} className="text-body-13 font-semibold text-primary-dark underline-offset-2 hover:underline">
+        <h2 className="text-lead font-semibold text-foreground">{t("homeChecklistTitle")}</h2>
+        <Link href={BOTS_ROUTES.onboarding} className="text-label font-semibold text-primary-dark underline-offset-2 hover:underline">
           {t("homeOpenSetup")}
         </Link>
       </div>
       <ActivationProgress done={activation.done} total={activation.total} className="max-w-xl" />
       {open.length === 0 ? (
-        <p className="text-body-14 text-neutral-700">{t("homeChecklistAllDone")}</p>
+        <p className="text-copy text-neutral-700">{t("homeChecklistAllDone")}</p>
       ) : (
         <div className="flex flex-col gap-3">
-          <h3 className="text-body-13 font-semibold text-neutral-700">{t("homeChecklistRemaining")}</h3>
-          <ol className="flex flex-col divide-y divide-neutral-50">
+          <h3 className="text-label font-semibold text-neutral-700">{t("homeChecklistRemaining")}</h3>
+          <ol className="flex flex-col divide-y divide-border">
             {open.map(({ step, index }) => (
               <StepRow key={step.id} step={step} index={index} describe={describe} isNext={false} />
             ))}
@@ -160,13 +160,13 @@ const LIST_LIMIT = 3
 function SummaryCard({ icon, title, value, children, href, cta }: { icon: ReactNode; title: string; value: string; children?: ReactNode; href: string; cta: string }) {
   return (
     <PremiumCard className="flex flex-col gap-3 p-5">
-      <div className="flex items-center gap-2 text-body-13 font-semibold text-neutral-700">
+      <div className="flex items-center gap-2 text-label font-semibold text-neutral-700">
         <span aria-hidden className="text-primary-dark">
           {icon}
         </span>
         <h2>{title}</h2>
       </div>
-      <p className="text-[20px] font-semibold leading-tight text-neutral-900">{value}</p>
+      <p className="text-headline font-semibold leading-tight text-foreground">{value}</p>
       {children}
       <Link href={href} className={actionClass({ variant: "secondary", size: "sm", className: "mt-auto w-fit" })}>
         {cta}
@@ -208,36 +208,36 @@ function DailyCards({ daily }: { daily: DailySummary }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <SummaryCard icon={<Messages2 size={18} />} title={t("dailyWaitingTitle")} value={waiting} href={`${BOTS_ROUTES.inbox}?filter=needs_reply`} cta={t("dailyOpenConversations")}>
-        {daily.unread !== null && daily.unread > 0 && <p className="text-body-13 text-neutral-700">{count(daily.unread, "dailyUnreadOne", "dailyUnreadOther")}</p>}
+        {daily.unread !== null && daily.unread > 0 && <p className="text-label text-neutral-700">{count(daily.unread, "dailyUnreadOne", "dailyUnreadOther")}</p>}
       </SummaryCard>
 
       <SummaryCard icon={<Wifi size={18} />} title={t("dailyChannelsTitle")} value={channelsValue} href={BOTS_ROUTES.lines} cta={t("actCtaOpenChannels")}>
         {attention.length > 0 && (
           <ul className="flex flex-col gap-1.5">
             {attention.slice(0, LIST_LIMIT).map((line) => (
-              <li key={`${line.channel}:${line.id}`} className="flex flex-wrap items-center gap-x-2 text-body-13">
-                <span className="min-w-0 truncate font-medium text-neutral-900">{line.label || line.identifier}</span>
+              <li key={`${line.channel}:${line.id}`} className="flex flex-wrap items-center gap-x-2 text-label">
+                <span className="min-w-0 truncate font-medium text-foreground">{line.label || line.identifier}</span>
                 <span className="text-neutral-700">
                   {t(CHANNEL_KEY[line.channel] ?? "channelWhatsapp")} · {t(LINE_STATE_KEY[line.status] ?? "lineStateDisconnected")}
                 </span>
               </li>
             ))}
-            {attention.length > LIST_LIMIT && <li className="text-body-13 text-neutral-700">{t("dailyMore", { count: attention.length - LIST_LIMIT })}</li>}
+            {attention.length > LIST_LIMIT && <li className="text-label text-neutral-700">{t("dailyMore", { count: attention.length - LIST_LIMIT })}</li>}
           </ul>
         )}
-        {attention.length > 0 && daily.channelsPartial && <p className="text-body-12 text-neutral-700">{t("dailyChannelsPartial")}</p>}
+        {attention.length > 0 && daily.channelsPartial && <p className="text-caption text-neutral-700">{t("dailyChannelsPartial")}</p>}
       </SummaryCard>
 
       <SummaryCard icon={<Cpu size={18} />} title={t("dailyAgentsTitle")} value={agentsValue} href={BOTS_ROUTES.agents} cta={t("actCtaOpenAgents")}>
         {agentRows.length > 0 && (
           <ul className="flex flex-col gap-1.5">
             {agentRows.slice(0, LIST_LIMIT).map(({ agent, ok }) => (
-              <li key={agent.id} className="flex flex-wrap items-center gap-x-2 text-body-13">
-                <span className="min-w-0 truncate font-medium text-neutral-900">{agent.name}</span>
+              <li key={agent.id} className="flex flex-wrap items-center gap-x-2 text-label">
+                <span className="min-w-0 truncate font-medium text-foreground">{agent.name}</span>
                 <span className={cn(ok ? "text-primary-dark" : "text-warning-darkest")}>{t(ok ? "dailyAgentAnswering" : "dailyAgentNotAnswering")}</span>
               </li>
             ))}
-            {agentRows.length > LIST_LIMIT && <li className="text-body-13 text-neutral-700">{t("dailyMore", { count: agentRows.length - LIST_LIMIT })}</li>}
+            {agentRows.length > LIST_LIMIT && <li className="text-label text-neutral-700">{t("dailyMore", { count: agentRows.length - LIST_LIMIT })}</li>}
           </ul>
         )}
       </SummaryCard>
@@ -253,20 +253,20 @@ function OptionalTasks({ teamMembers }: { teamMembers: number | null }) {
   return (
     <section aria-labelledby="home-optional" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id="home-optional" className="text-body-16 font-semibold text-neutral-900">
+        <h2 id="home-optional" className="text-lead font-semibold text-foreground">
           {t("homeOptionalTitle")}
         </h2>
-        <p className="text-body-13 text-neutral-700">{t("homeOptionalHint")}</p>
+        <p className="text-label text-neutral-700">{t("homeOptionalHint")}</p>
       </div>
       <ul className="grid gap-3 md:grid-cols-2">
         <li>
           <PremiumCard className="flex h-full flex-col gap-2 p-5">
             <div className="flex items-center gap-2">
               <People size={18} aria-hidden className="text-primary-dark" />
-              <h3 className="text-body-14 font-semibold text-neutral-900">{t("optTeamTitle")}</h3>
+              <h3 className="text-copy font-semibold text-foreground">{t("optTeamTitle")}</h3>
             </div>
-            <p className="text-body-13 text-neutral-700">{t("optTeamText")}</p>
-            <p className="text-body-13 font-medium text-neutral-900">{teamStatus}</p>
+            <p className="text-label text-neutral-700">{t("optTeamText")}</p>
+            <p className="text-label font-medium text-foreground">{teamStatus}</p>
             <Link href={BOTS_ROUTES.team} className={actionClass({ variant: "secondary", size: "sm", className: "mt-auto w-fit" })}>
               {t("optTeamCta")}
             </Link>
@@ -276,9 +276,9 @@ function OptionalTasks({ teamMembers }: { teamMembers: number | null }) {
           <PremiumCard className="flex h-full flex-col gap-2 p-5">
             <div className="flex items-center gap-2">
               <Calendar size={18} aria-hidden className="text-primary-dark" />
-              <h3 className="text-body-14 font-semibold text-neutral-900">{t("optDemoTitle")}</h3>
+              <h3 className="text-copy font-semibold text-foreground">{t("optDemoTitle")}</h3>
             </div>
-            <p className="text-body-13 text-neutral-700">{t("optDemoText")}</p>
+            <p className="text-label text-neutral-700">{t("optDemoText")}</p>
             <a
               href={BOTS_BRAND.bookingUrl}
               target="_blank"

@@ -13,7 +13,7 @@ export function StatsRangeSwitch({ current, basePath }: { current: StatsRange; b
   return (
     <nav
       aria-label={t("rangeAria")}
-      className="inline-flex gap-0.5 rounded-lg border border-neutral-50 bg-neutral-10 p-1"
+      className="inline-flex gap-0.5 rounded-lg border border-border bg-muted p-1"
     >
       {STATS_RANGES.map((range) => {
         const active = range === current
@@ -24,8 +24,8 @@ export function StatsRangeSwitch({ current, basePath }: { current: StatsRange; b
             scroll={false}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex h-8 items-center rounded-md px-3 text-body-13 font-medium no-underline transition-colors",
-              active ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500 hover:text-neutral-900"
+              "flex h-8 items-center rounded-md px-3 text-label font-medium no-underline transition-colors",
+              active ? "bg-white text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
             )}
           >
             {t(LABEL[range])}

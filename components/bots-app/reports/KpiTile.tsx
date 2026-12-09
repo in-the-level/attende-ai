@@ -28,7 +28,7 @@ type Props = ReportsI18n & {
 const TONE: Record<string, string> = {
   good: "bg-success-clean text-success-darkest",
   bad: "bg-error-clean text-error-darkest",
-  flat: "bg-neutral-10 text-neutral-700",
+  flat: "bg-muted text-neutral-700",
   neutral: "bg-info-clean text-info-darkest",
 }
 
@@ -59,7 +59,7 @@ export function KpiTile({ spec, kpi, copy, basis, previousRange, hasPrevious, t,
   return (
     <PremiumCard className={cn("flex flex-col gap-2", compact ? "p-3.5" : "p-4")} data-testid={`kpi-${spec.key}`}>
       <div className="flex items-start justify-between gap-2">
-        <h3 className="text-body-13 font-medium text-neutral-700">{label}</h3>
+        <h3 className="text-label font-medium text-neutral-700">{label}</h3>
         <span className="flex shrink-0 items-center gap-1">
           {spec.estimate && (
             <span className="rounded-full bg-warning-clean px-2 py-0.5 text-body-11 font-semibold text-warning-darkest" title={t("estimateBadgeAria")}>
@@ -70,20 +70,20 @@ export function KpiTile({ spec, kpi, copy, basis, previousRange, hasPrevious, t,
         </span>
       </div>
       {value === null ? (
-        <span className={cn("font-semibold leading-none text-neutral-700", compact ? "text-[18px]" : "text-[22px]")} title={t("noDataHint")}>
+        <span className={cn("font-semibold leading-none text-neutral-700", compact ? "text-title" : "text-headline")} title={t("noDataHint")}>
           {t("noData")}
         </span>
       ) : (
-        <span className={cn("font-semibold leading-none tracking-tight text-neutral-900 tabular-nums", compact ? "text-[22px]" : "text-[28px]")}>{value}</span>
+        <span className={cn("font-semibold leading-none tracking-tight text-foreground tabular-nums", compact ? "text-headline" : "text-display")}>{value}</span>
       )}
       {basis.length > 0 && (
-        <p className="flex flex-col text-body-12 leading-snug text-neutral-700" data-testid={`kpi-basis-${spec.key}`}>
+        <p className="flex flex-col text-caption leading-snug text-neutral-700" data-testid={`kpi-basis-${spec.key}`}>
           {basis.map((line) => (
             <span key={line}>{line}</span>
           ))}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-12">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption">
         {deltaText && delta ? (
           <>
             <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium", TONE[delta.tone])}>

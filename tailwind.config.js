@@ -33,6 +33,23 @@ module.exports = {
         "linear-right": "linear-gradient(270deg, #153426 0%, #45AD7E 100%)",
       },
       colors: {
+        // Semantic design tokens (styles/bots-theme.css, docs/design-tokens.md). Fallbacks are the light values.
+        background: "rgb(var(--background, 246 246 250) / <alpha-value>)",
+        foreground: "rgb(var(--foreground, 23 22 30) / <alpha-value>)",
+        surface: "rgb(var(--surface, 255 255 255) / <alpha-value>)",
+        card: { DEFAULT: "rgb(var(--surface, 255 255 255) / <alpha-value>)", foreground: "rgb(var(--foreground, 23 22 30) / <alpha-value>)" },
+        popover: { DEFAULT: "rgb(var(--surface, 255 255 255) / <alpha-value>)", foreground: "rgb(var(--foreground, 23 22 30) / <alpha-value>)" },
+        muted: {
+          DEFAULT: "rgb(var(--muted, 241 242 246) / <alpha-value>)",
+          foreground: "rgb(var(--muted-foreground, 96 94 112) / <alpha-value>)",
+        },
+        input: "rgb(var(--input, 208 210 219) / <alpha-value>)",
+        ring: "rgb(var(--ring, 69 173 126) / <alpha-value>)",
+        overlay: "rgb(var(--overlay, 7 12 11) / var(--overlay-alpha, 0.44))",
+        destructive: {
+          DEFAULT: "rgb(var(--destructive, 200 36 36) / <alpha-value>)",
+          foreground: "rgb(var(--destructive-foreground, 255 255 255) / <alpha-value>)",
+        },
         white: "rgb(var(--color-white, 255 255 255) / <alpha-value>)",
         // Every shade (not just DEFAULT) is backed by its own CSS variable — set inline per
         // workspace, all six at once, whenever a provider overrides primary/secondary (see
@@ -47,6 +64,7 @@ module.exports = {
           light: "rgb(var(--color-primary-light, 143 206 178) / <alpha-value>)",
           lighter: "rgb(var(--color-primary-lighter, 199 230 216) / <alpha-value>)",
           clean: "rgb(var(--color-primary-clean, 238 247 243) / <alpha-value>)",
+          foreground: "rgb(var(--primary-foreground, 255 255 255) / <alpha-value>)",
         },
         secondary: {
           darkest: "rgb(var(--color-secondary-darkest, 25 27 28) / <alpha-value>)",
@@ -72,6 +90,7 @@ module.exports = {
           transparent: "rgba(238, 247, 243, 0.10);",
         },
         border: {
+          DEFAULT: "rgb(var(--border, 228 229 235) / <alpha-value>)",
           request: "rgba(255, 255, 255, 0.20)",
         },
         warning: {
@@ -151,7 +170,20 @@ module.exports = {
       width: {
         "sidebar-safe": "calc(100vw - 72px)",
       },
+      borderRadius: {
+        control: "var(--radius-control, 10px)",
+        card: "var(--radius-card, 14px)",
+        modal: "var(--radius-modal, 20px)",
+      },
       fontSize: {
+        // Type scale tokens (docs/design-tokens.md): one size per role.
+        caption: ["12px", { lineHeight: "16px" }],
+        label: ["13px", { lineHeight: "18px" }],
+        copy: ["14px", { lineHeight: "20px" }],
+        lead: ["16px", { lineHeight: "24px" }],
+        title: ["18px", { lineHeight: "26px", letterSpacing: "-0.01em" }],
+        headline: ["22px", { lineHeight: "28px", letterSpacing: "-0.015em" }],
+        display: ["28px", { lineHeight: "34px", letterSpacing: "-0.02em" }],
         "display-80": [
           "80px",
           {

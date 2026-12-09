@@ -44,7 +44,7 @@ export function TrialBanner({ status, trialEndsAt, now, className }: TrialBanner
     <div
       role="status"
       className={cn(
-        "flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-body-13",
+        "flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-label",
         tone === "info" ? "bg-primary-clean text-primary-darkest" : "bg-warning-clean text-warning-darkest",
         className
       )}

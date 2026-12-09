@@ -71,7 +71,7 @@ export function LinesStatusPill({ status, variant = "sidebar", className }: { st
         title={label}
         className={cn(
           "relative flex size-10 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
-          degraded ? "bg-warning-clean text-warning-darkest" : "text-neutral-500 hover:bg-neutral-10",
+          degraded ? "bg-warning-clean text-warning-darkest" : "text-muted-foreground hover:bg-muted",
           className
         )}
       >
@@ -89,8 +89,8 @@ export function LinesStatusPill({ status, variant = "sidebar", className }: { st
         href={BOTS_ROUTES.lines}
         aria-label={aria}
         className={cn(
-          "flex min-h-9 items-center gap-2 rounded-md px-2.5 py-1.5 text-body-13 font-medium no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
-          degraded ? "text-warning-darkest hover:bg-warning-clean" : "text-neutral-500 hover:bg-neutral-10 hover:text-neutral-900",
+          "flex min-h-9 items-center gap-2 rounded-md px-2.5 py-1.5 text-label font-medium no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+          degraded ? "text-warning-darkest hover:bg-warning-clean" : "text-muted-foreground hover:bg-muted hover:text-foreground",
           className
         )}
       >
@@ -107,7 +107,7 @@ export function LinesStatusPill({ status, variant = "sidebar", className }: { st
   const more = affected.length - named.length
 
   return (
-    <section aria-label={aria} className={cn("rounded-lg bg-warning-clean px-3 py-2 text-body-13 text-warning-darkest", className)}>
+    <section aria-label={aria} className={cn("rounded-lg bg-warning-clean px-3 py-2 text-label text-warning-darkest", className)}>
       {/* Compact by default: the problem and the fastest fix on one line; names, impact and links behind "Details". */}
       <div className="flex items-start gap-2">
         <Warning2 size={16} className="mt-0.5 shrink-0" aria-hidden />
@@ -117,14 +117,14 @@ export function LinesStatusPill({ status, variant = "sidebar", className }: { st
           aria-expanded={open}
           aria-controls={detailsId}
           onClick={() => setOpen((v) => !v)}
-          className="-my-0.5 flex shrink-0 items-center gap-0.5 rounded px-1 py-0.5 text-body-12 font-medium hover:bg-warning-lighter/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          className="-my-0.5 flex shrink-0 items-center gap-0.5 rounded px-1 py-0.5 text-caption font-medium hover:bg-warning-lighter/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
           {open ? t("linesStatusHideDetails") : t("linesStatusShowDetails")}
           <ArrowDown2 size={12} aria-hidden className={cn("transition-transform", open && "rotate-180")} />
         </button>
       </div>
       {single?.reconnectHere && (
-        <Link href={lineHref(single, { reconnect: true })} className={cn(linkClass, "ml-6 mt-1 inline-block text-body-12")} aria-label={t("lineReconnectAria", { name: single.label })}>
+        <Link href={lineHref(single, { reconnect: true })} className={cn(linkClass, "ml-6 mt-1 inline-block text-caption")} aria-label={t("lineReconnectAria", { name: single.label })}>
           {t("lineReconnect")}
         </Link>
       )}
@@ -137,19 +137,19 @@ export function LinesStatusPill({ status, variant = "sidebar", className }: { st
                 <Link href={lineHref(line)} className={cn(linkClass, "truncate")} aria-label={t("linesStatusOpenAria", { name: line.label })}>
                   {line.label}
                 </Link>
-                <span className="text-body-12">{t(LINE_STATE_KEY[line.status])}</span>
+                <span className="text-caption">{t(LINE_STATE_KEY[line.status])}</span>
                 {line.reconnectHere && (
-                  <Link href={lineHref(line, { reconnect: true })} className={cn(linkClass, "text-body-12")} aria-label={t("lineReconnectAria", { name: line.label })}>
+                  <Link href={lineHref(line, { reconnect: true })} className={cn(linkClass, "text-caption")} aria-label={t("lineReconnectAria", { name: line.label })}>
                     {t("lineReconnect")}
                   </Link>
                 )}
               </li>
             ))}
-            {more > 0 && <li className="text-body-12">{t("linesStatusMore", { count: more })}</li>}
+            {more > 0 && <li className="text-caption">{t("linesStatusMore", { count: more })}</li>}
           </ul>
         )}
-        <p className="text-body-12 leading-snug">{plural(count, language, { one: t("linesStatusImpactOne"), other: t("linesStatusImpactOther") })}</p>
-        <Link href={single ? lineHref(single) : BOTS_ROUTES.lines} className={cn(linkClass, "text-body-12")}>
+        <p className="text-caption leading-snug">{plural(count, language, { one: t("linesStatusImpactOne"), other: t("linesStatusImpactOther") })}</p>
+        <Link href={single ? lineHref(single) : BOTS_ROUTES.lines} className={cn(linkClass, "text-caption")}>
           {single ? t("linesStatusOpenAria", { name: single.label }) : t("linesStatusSeeAll")}
         </Link>
       </div>

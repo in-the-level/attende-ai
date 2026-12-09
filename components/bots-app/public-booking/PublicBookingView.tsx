@@ -56,7 +56,7 @@ export function PublicBookingView({ token, page, language }: Props) {
     return (
       <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-8 sm:py-10">
         <BookingPageHeader page={page} t={t} />
-        <p className="text-body-14 text-neutral-300">{t("pbLoading")}</p>
+        <p className="text-copy text-neutral-300">{t("pbLoading")}</p>
       </main>
     )
   }
@@ -179,7 +179,7 @@ function BookingFlow({ token, page, language, timeZone }: Props & { timeZone: st
   }
 
   const notice = error ? (
-    <p role="alert" className="rounded-lg bg-error-clean px-3 py-2 text-body-14 text-error-darkest">
+    <p role="alert" className="rounded-lg bg-error-clean px-3 py-2 text-copy text-error-darkest">
       {t(error)}
     </p>
   ) : null

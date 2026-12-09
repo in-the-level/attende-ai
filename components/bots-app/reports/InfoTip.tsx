@@ -17,12 +17,12 @@ export function InfoTip({ ariaLabel, children }: Props) {
         <button
           type="button"
           aria-label={ariaLabel}
-          className="inline-flex size-6 items-center justify-center rounded-full text-neutral-500 transition-colors hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
           <InfoCircle size={15} aria-hidden />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-72 text-body-13 leading-relaxed text-neutral-700">
+      <PopoverContent align="start" className="w-72 text-label leading-relaxed text-neutral-700">
         {children}
       </PopoverContent>
     </Popover>

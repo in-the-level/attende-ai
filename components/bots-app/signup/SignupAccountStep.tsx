@@ -42,7 +42,7 @@ export function SignupAccountStep({ plans, planSlug, onPlanChange, initial, erro
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
       {error && (
-        <div role="alert" className="flex items-start gap-2.5 rounded-[10px] border border-error-lighter bg-error-clean px-3.5 py-3 text-body-13 text-error-darkest">
+        <div role="alert" className="flex items-start gap-2.5 rounded-control border border-error-lighter bg-error-clean px-3.5 py-3 text-label text-error-darkest">
           <Warning2 size={16} className="mt-0.5 shrink-0" aria-hidden />
           <span>
             {error}
@@ -76,23 +76,23 @@ export function SignupAccountStep({ plans, planSlug, onPlanChange, initial, erro
       <TextInput label={t("signupBusiness")} name="businessName" aria-label={t("signupBusiness")} autoComplete="organization" value={values.businessName} error={message("businessName")} onChange={(e) => set("businessName", e.target.value)} hideRequiredMark required />
 
       <div className="flex flex-col gap-2">
-        <span className="text-body-13 font-semibold text-neutral-900">{t("signupPlan")}</span>
+        <span className="text-label font-semibold text-foreground">{t("signupPlan")}</span>
         <PlanChoice value={planSlug} onChange={onPlanChange} plans={plans} />
       </div>
 
       <div className="flex flex-col gap-1">
         <label className="flex cursor-pointer items-start gap-2.5">
           <Checkbox size="medium" checked={values.acceptedTerms} onCheckedChange={(checked) => set("acceptedTerms", checked === true)} aria-label={t("signupTerms")} className="mt-0.5" />
-          <span className="text-body-13 text-neutral-700">{t("signupTerms")}</span>
+          <span className="text-label text-neutral-700">{t("signupTerms")}</span>
         </label>
-        {errors.acceptedTerms && <span className="text-body-12 text-error">{t(errors.acceptedTerms)}</span>}
+        {errors.acceptedTerms && <span className="text-caption text-error">{t(errors.acceptedTerms)}</span>}
       </div>
 
       <Button type="submit" size="large" loading={isLoading} className="h-11 w-full">
         {t("signupSubmit")}
       </Button>
 
-      <p className="text-center text-body-13 text-neutral-500">
+      <p className="text-center text-label text-muted-foreground">
         {t("signupHaveAccount")}{" "}
         <Link href={BOTS_ROUTES.login} className="font-semibold text-primary-dark hover:underline">
           {t("signupSignIn")}

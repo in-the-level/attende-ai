@@ -52,11 +52,11 @@ export function ErrorNotice({ error, onRetry, overrides, lineName }: Props) {
   const automationLink = key === "errorAutomationOnLine"
   const serverDetail = key === "errorGeneric" && error.message && error.message !== "network" ? error.message : null
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-2xl border border-warning-lighter bg-warning-clean p-4">
+    <div role="alert" className="flex items-start gap-3 rounded-card border border-warning-lighter bg-warning-clean p-4">
       <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning-darkest" aria-hidden />
       <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-        <p className="text-body-14 font-medium text-neutral-900">{text}</p>
-        {serverDetail && <p className="break-words text-body-13 text-neutral-700">{t("errorServerDetail", { message: serverDetail })}</p>}
+        <p className="text-copy font-medium text-foreground">{text}</p>
+        {serverDetail && <p className="break-words text-label text-neutral-700">{t("errorServerDetail", { message: serverDetail })}</p>}
         {(plan || automationLink || (onRetry && isRetryable(error))) && (
           <div className="flex flex-wrap gap-2">
             {automationLink && (

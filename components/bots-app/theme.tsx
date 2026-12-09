@@ -41,7 +41,7 @@ export function ThemeToggle({ labels, className }: { labels: { toDark: string; t
       aria-label={label}
       title={label}
       className={cn(
-        "flex size-8 shrink-0 items-center justify-center rounded-md border border-neutral-50 bg-neutral-10 text-neutral-500 transition-colors hover:text-neutral-900",
+        "flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground transition-colors hover:text-foreground",
         className
       )}
     >

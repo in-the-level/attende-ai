@@ -106,7 +106,7 @@ export function ProfilePhotoField() {
       onDrop={onDrop}
       data-testid="profile-photo-dropzone"
       className={cn(
-        "flex flex-col items-center gap-5 rounded-2xl border border-dashed p-5 text-center transition-colors sm:flex-row sm:text-left",
+        "flex flex-col items-center gap-5 rounded-card border border-dashed p-5 text-center transition-colors sm:flex-row sm:text-left",
         dragging ? "border-primary-dark bg-primary-clean" : "border-neutral-100"
       )}
     >
@@ -115,7 +115,7 @@ export function ProfilePhotoField() {
           src={photo}
           initials={initialsOf(user?.name, user?.email)}
           alt={t("mePhotoAlt", { name: user?.name || user?.email || "" })}
-          className="size-24 text-[28px]"
+          className="size-24 text-display"
         />
         {busy && (
           <span className="absolute inset-0 flex items-center justify-center rounded-full bg-neutral-900/60" aria-hidden>
@@ -126,8 +126,8 @@ export function ProfilePhotoField() {
 
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h2 className="text-body-16 font-semibold text-neutral-900">{t("mePhotoTitle")}</h2>
-          <p id={hintId} className="text-body-13 text-neutral-500">
+          <h2 className="text-lead font-semibold text-foreground">{t("mePhotoTitle")}</h2>
+          <p id={hintId} className="text-label text-muted-foreground">
             {dragging ? t("mePhotoDrop") : t("mePhotoHint")}
           </p>
         </div>
@@ -167,7 +167,7 @@ export function ProfilePhotoField() {
             event.target.value = ""
           }}
         />
-        <div aria-live="polite" className="min-h-5 text-body-13">
+        <div aria-live="polite" className="min-h-5 text-label">
           {status.kind === "uploading" && (
             <span className="flex items-center gap-2 text-neutral-600">
               <span
@@ -187,7 +187,7 @@ export function ProfilePhotoField() {
           {status.kind === "done" && <span className="font-medium text-success-darkest">{t(status.message)}</span>}
         </div>
         {status.kind === "error" && (
-          <p role="alert" className="-mt-2 text-body-13 font-medium text-error-dark">
+          <p role="alert" className="-mt-2 text-label font-medium text-error-dark">
             {t(status.message)}
           </p>
         )}

@@ -1,10 +1,10 @@
 import { cn } from "@/lib/utils"
 
-type Variant = "primary" | "secondary" | "ghost"
+type Variant = "primary" | "secondary" | "ghost" | "danger"
 type Size = "sm" | "md" | "lg"
 
 const BASE =
-  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold no-underline " +
+  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-control font-semibold no-underline " +
   "transition-[background-color,border-color,color,box-shadow,transform] duration-150 " +
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary " +
   "active:scale-[0.98] motion-reduce:transform-none " +
@@ -17,20 +17,23 @@ const BASE =
  */
 const VARIANT: Record<Variant, string> = {
   primary:
-    "border border-primary-dark bg-primary-dark text-white shadow-sm " +
+    "border border-primary-dark bg-primary-dark text-primary-foreground shadow-sm " +
     "hover:border-primary-darkest hover:bg-primary-darkest hover:shadow-md active:shadow-none",
   secondary:
-    "border border-neutral-100 bg-white text-neutral-800 shadow-sm " +
-    "hover:border-neutral-200 hover:bg-neutral-10 hover:text-neutral-900 active:bg-neutral-50",
+    "border border-input bg-surface text-foreground shadow-sm " +
+    "hover:border-neutral-200 hover:bg-muted active:bg-muted",
   ghost:
-    "border border-transparent bg-transparent text-neutral-600 " +
-    "hover:bg-neutral-10 hover:text-neutral-900 active:bg-neutral-50",
+    "border border-transparent bg-transparent text-muted-foreground " +
+    "hover:bg-muted hover:text-foreground active:bg-muted",
+  danger:
+    "border border-destructive bg-destructive text-destructive-foreground shadow-sm " +
+    "hover:border-destructive/90 hover:bg-destructive/90 active:shadow-none",
 }
 
 const SIZE: Record<Size, string> = {
-  sm: "h-8 px-3 text-body-13",
-  md: "h-10 px-4 text-body-14",
-  lg: "h-11 px-5 text-body-14",
+  sm: "h-8 px-3 text-label",
+  md: "h-10 px-4 text-copy",
+  lg: "h-11 px-5 text-copy",
 }
 
 /**

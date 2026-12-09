@@ -57,7 +57,7 @@ export function AgentSetupForm({ template, form, onChange, issues = [], serverEr
         return (
           <section key={step.key} aria-labelledby={showTitles || !stepKey ? `agent-step-${step.key}` : undefined} className="flex flex-col gap-6">
             {(showTitles || !stepKey) && (
-              <h2 id={`agent-step-${step.key}`} className="text-body-18 font-semibold text-neutral-900">
+              <h2 id={`agent-step-${step.key}`} className="text-title font-semibold text-foreground">
                 {pickLocal(step.title, language)}
               </h2>
             )}
@@ -80,19 +80,19 @@ function Customize({ id, label, hint, forceOpen, children }: { id: string; label
   const [open, setOpen] = useState(false)
   const expanded = open || forceOpen
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-neutral-border">
+    <div className="flex flex-col gap-4 rounded-card border border-border">
       <button
         type="button"
         aria-expanded={expanded}
         aria-controls={id}
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+        className="flex min-h-12 w-full items-center justify-between gap-3 rounded-card px-4 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
       >
         <span className="flex flex-col gap-0.5">
-          <span className="text-body-14 font-semibold text-neutral-900">{label}</span>
-          <span className="text-body-13 text-neutral-600">{hint}</span>
+          <span className="text-copy font-semibold text-foreground">{label}</span>
+          <span className="text-label text-neutral-600">{hint}</span>
         </span>
-        <ChevronDown className={cn("size-5 shrink-0 text-neutral-500 transition-transform motion-reduce:transition-none", expanded && "rotate-180")} aria-hidden />
+        <ChevronDown className={cn("size-5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none", expanded && "rotate-180")} aria-hidden />
       </button>
       <div id={id} hidden={!expanded} className="flex flex-col gap-6 px-4 pb-5">
         {children}
@@ -124,11 +124,11 @@ export const IssuesSummary = forwardRef<HTMLDivElement, SummaryProps>(function I
   const all = [...local, ...fromServer]
   if (all.length === 0) return null
   return (
-    <div ref={ref} tabIndex={-1} role="alert" aria-labelledby="agent-issues-title" className="flex flex-col gap-2 rounded-2xl border border-error-light bg-error-clean p-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-error/30">
-      <p id="agent-issues-title" className="text-body-14 font-semibold text-error-darkest">
+    <div ref={ref} tabIndex={-1} role="alert" aria-labelledby="agent-issues-title" className="flex flex-col gap-2 rounded-card border border-error-light bg-error-clean p-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-error/30">
+      <p id="agent-issues-title" className="text-copy font-semibold text-error-darkest">
         {plural(all.length, appLanguage, { one: t("issuesSummaryOne"), other: t("issuesSummaryOther") })}
       </p>
-      <ul className="flex list-disc flex-col gap-1 pl-5 text-body-13 text-neutral-900">
+      <ul className="flex list-disc flex-col gap-1 pl-5 text-label text-foreground">
         {all.map((item) => {
           const label = labelFor(item.path)
           return (

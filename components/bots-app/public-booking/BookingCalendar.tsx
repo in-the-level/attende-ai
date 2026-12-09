@@ -46,29 +46,29 @@ export function BookingCalendar({ visibleMonth, onVisibleMonthChange, slots, sel
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <p className="text-body-14 font-semibold capitalize text-neutral-900" aria-live="polite">{format(visibleMonth, "LLLL yyyy", { locale })}</p>
+        <p className="text-copy font-semibold capitalize text-foreground" aria-live="polite">{format(visibleMonth, "LLLL yyyy", { locale })}</p>
         <div className="flex items-center gap-1">
           <button
             type="button"
             disabled={isAtCurrentMonth}
             onClick={() => onVisibleMonthChange(addMonths(visibleMonth, -1))}
-            className="flex size-10 items-center justify-center rounded hover:bg-neutral-10 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
+            className="flex size-10 items-center justify-center rounded hover:bg-muted disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
             aria-label={t("pbPrevMonth")}
           >
-            <ArrowLeft2 size={16} className="text-neutral-500" />
+            <ArrowLeft2 size={16} className="text-muted-foreground" />
           </button>
           <button
             type="button"
             onClick={() => onVisibleMonthChange(addMonths(visibleMonth, 1))}
-            className="flex size-10 items-center justify-center rounded hover:bg-neutral-10"
+            className="flex size-10 items-center justify-center rounded hover:bg-muted"
             aria-label={t("pbNextMonth")}
           >
-            <ArrowRight2 size={16} className="text-neutral-500" />
+            <ArrowRight2 size={16} className="text-muted-foreground" />
           </button>
         </div>
       </div>
 
-      <p className="text-body-12 text-neutral-300">{t("pbSelectDay")}</p>
+      <p className="text-caption text-neutral-300">{t("pbSelectDay")}</p>
 
       <div ref={gridRef} role="group" aria-label={t("pbSelectDay")} tabIndex={-1} className="grid grid-cols-7 gap-1 text-center outline-none">
         {days.slice(0, 7).map((day) => (
@@ -94,10 +94,10 @@ export function BookingCalendar({ visibleMonth, onVisibleMonthChange, slots, sel
               aria-pressed={isCurrentMonth ? isSelected : undefined}
               onClick={() => onSelectDate(day)}
               className={cn(
-                "flex aspect-square items-center justify-center rounded-full text-body-14",
+                "flex aspect-square items-center justify-center rounded-full text-copy",
                 !isCurrentMonth && "text-transparent",
                 isCurrentMonth && !isAvailable && "text-neutral-100",
-                isAvailable && "font-semibold text-neutral-800 hover:bg-neutral-10",
+                isAvailable && "font-semibold text-foreground hover:bg-muted",
                 isSelected && "bg-primary text-white hover:bg-primary"
               )}
             >

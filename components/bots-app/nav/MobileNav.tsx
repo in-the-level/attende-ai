@@ -30,7 +30,7 @@ export function MobileNav({ className, footer }: Props) {
   return (
     <nav
       aria-label={t("navMain")}
-      className={cn("fixed inset-x-0 bottom-0 z-40 flex border-t border-neutral-border bg-white pb-[env(safe-area-inset-bottom)] shadow-top-sm", className)}
+      className={cn("fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-white pb-[env(safe-area-inset-bottom)] shadow-top-sm", className)}
     >
       {tabs.map((item) => {
         const active = isNavActive(pathname, item.href)
@@ -40,7 +40,7 @@ export function MobileNav({ className, footer }: Props) {
             key={item.id}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={cn(TAB, active ? "font-semibold text-primary-dark" : "text-neutral-400")}
+            className={cn(TAB, active ? "font-semibold text-primary-dark" : "text-muted-foreground")}
           >
             <Icon size={22} variant={active ? "Bold" : "Linear"} aria-hidden />
             {t(item.labelKey)}
@@ -49,7 +49,7 @@ export function MobileNav({ className, footer }: Props) {
       })}
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
-          <button type="button" aria-label={t("navOpenMenu")} className={cn(TAB, moreActive ? "font-semibold text-primary-dark" : "text-neutral-400")}>
+          <button type="button" aria-label={t("navOpenMenu")} className={cn(TAB, moreActive ? "font-semibold text-primary-dark" : "text-muted-foreground")}>
             <More size={22} aria-hidden />
             {t("navMore")}
           </button>
@@ -60,11 +60,11 @@ export function MobileNav({ className, footer }: Props) {
             <SheetDescription className="sr-only">{t("navMenuDescription")}</SheetDescription>
           </SheetHeader>
           <PrimaryNav variant="list" onNavigate={() => setOpen(false)} />
-          <div className="mt-2 flex flex-col gap-2 border-t border-neutral-50 pt-4">
-            <p className="text-body-12 text-neutral-400">{t("bookDemoHint")}</p>
+          <div className="mt-2 flex flex-col gap-2 border-t border-border pt-4">
+            <p className="text-caption text-muted-foreground">{t("bookDemoHint")}</p>
             <BookDemoButton appearance="solid" className="h-10 justify-center" />
           </div>
-          {footer && <div className="mt-auto flex flex-col gap-3 border-t border-neutral-50 pt-4">{footer}</div>}
+          {footer && <div className="mt-auto flex flex-col gap-3 border-t border-border pt-4">{footer}</div>}
         </SheetContent>
       </Sheet>
     </nav>

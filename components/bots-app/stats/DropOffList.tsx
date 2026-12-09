@@ -14,17 +14,17 @@ export function DropOffList({ top, enoughTraffic }: { top: FunnelStep[]; enoughT
   return (
     <PremiumCard className="flex flex-col gap-4 p-5">
       <header className="flex flex-col gap-0.5">
-        <h2 className="text-body-16 font-semibold text-neutral-900">{t("dropTitle")}</h2>
-        <p className="text-body-13 text-neutral-500">{t("dropSubtitle")}</p>
+        <h2 className="text-lead font-semibold text-foreground">{t("dropTitle")}</h2>
+        <p className="text-label text-muted-foreground">{t("dropSubtitle")}</p>
       </header>
       {top.length === 0 ? (
-        <p className="rounded-lg bg-neutral-10 p-3 text-body-13 text-neutral-600">
+        <p className="rounded-lg bg-muted p-3 text-label text-neutral-600">
           {enoughTraffic ? t("dropNone") : t("dropNeedMore")}
         </p>
       ) : (
         <ol className="flex flex-col gap-3">
           {top.map((step, i) => (
-            <li key={step.id} className="flex flex-col gap-2 rounded-lg border border-neutral-50 p-3">
+            <li key={step.id} className="flex flex-col gap-2 rounded-lg border border-border p-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-2">
                   <span
@@ -33,11 +33,11 @@ export function DropOffList({ top, enoughTraffic }: { top: FunnelStep[]; enoughT
                   >
                     <TrendingDown size={13} />
                   </span>
-                  <span className="min-w-0 truncate text-body-14 font-semibold text-neutral-900">
+                  <span className="min-w-0 truncate text-copy font-semibold text-foreground">
                     {i + 1}. {stepTitle(step.node, step.order)}
                   </span>
                 </div>
-                <span className="shrink-0 text-body-13 font-semibold tabular-nums text-warning-darkest">
+                <span className="shrink-0 text-label font-semibold tabular-nums text-warning-darkest">
                   {t("dropLost", { count: formatCount(step.dropOff, language) })}
                 </span>
               </div>
@@ -47,7 +47,7 @@ export function DropOffList({ top, enoughTraffic }: { top: FunnelStep[]; enoughT
                   style={{ width: `${Math.max(3, pct(step.dropOffRate))}%` }}
                 />
               </div>
-              <p className="text-body-12 text-neutral-500">
+              <p className="text-caption text-muted-foreground">
                 {t("dropRate", { pct: formatShare(step.dropOffRate, language), count: formatCount(step.reached, language) })}
               </p>
             </li>

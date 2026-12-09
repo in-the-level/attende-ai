@@ -26,7 +26,7 @@ type Props = {
 } & ({ multiple?: false; selected: string | null; onSelect: (id: string) => void } | { multiple: true; selected: string[]; onSelect: (ids: string[]) => void })
 
 const ITEM_CLASS =
-  "flex cursor-pointer select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-body-13 text-neutral-900 outline-none transition-colors focus:bg-neutral-10 data-[state=checked]:font-semibold data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+  "flex cursor-pointer select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-label text-foreground outline-none transition-colors focus:bg-muted data-[state=checked]:font-semibold data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
 
 /**
  * A themed single / multi choice menu (Radix dropdown: keyboard, focus and `menuitemradio` / `menuitemcheckbox`
@@ -50,23 +50,23 @@ export function Picker(props: Props) {
           aria-label={label}
           className={
             asButton
-              ? actionClass({ variant: "secondary", size: "sm", className: cn("h-9 data-[state=open]:border-neutral-200 data-[state=open]:bg-neutral-10", className) })
+              ? actionClass({ variant: "secondary", size: "sm", className: cn("h-9 data-[state=open]:border-neutral-200 data-[state=open]:bg-muted", className) })
               : cn(
-            "inline-flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-neutral-50 bg-white px-3 text-left text-body-13 text-neutral-900 transition-colors hover:bg-neutral-10 disabled:cursor-not-allowed disabled:opacity-60 data-[state=open]:border-neutral-400",
+            "inline-flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-border bg-white px-3 text-left text-label text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60 data-[state=open]:border-neutral-400",
             className
           )
           }
         >
           {asButton && icon}
           <span className={cn("flex min-w-0 items-center gap-2 truncate", !asButton && "flex-1")}>{value}</span>
-          <ArrowDown2 size={14} aria-hidden className="shrink-0 text-neutral-500" />
+          <ArrowDown2 size={14} aria-hidden className="shrink-0 text-muted-foreground" />
         </button>
       </DropdownTrigger>
       <MenuContent
         align={asButton ? "end" : "start"}
         className={cn("max-h-[min(360px,var(--radix-dropdown-menu-content-available-height))] min-w-[220px] overflow-y-auto", !asButton && "w-[var(--radix-dropdown-menu-trigger-width)]")}
       >
-        {options.length === 0 && emptyText && <p className="px-2.5 py-2 text-body-13 text-neutral-500">{emptyText}</p>}
+        {options.length === 0 && emptyText && <p className="px-2.5 py-2 text-label text-muted-foreground">{emptyText}</p>}
         {props.multiple ? (
           options.map((o) => (
             <Menu.CheckboxItem

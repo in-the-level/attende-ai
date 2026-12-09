@@ -10,7 +10,7 @@ import type { AttendeInboxKey } from "lib/i18n/translations/attende/inbox"
 const CHANNEL_META: Record<InboxChannel, { Icon: typeof MessageCircle; tone: string; labelKey: AttendeInboxKey }> = {
   whatsapp: { Icon: MessageCircle, tone: "bg-primary-clean text-primary-dark", labelKey: "channelWhatsapp" },
   instagram: { Icon: Instagram, tone: "bg-info-clean text-info-darkest", labelKey: "channelInstagram" },
-  sms: { Icon: MessageSquare, tone: "bg-neutral-10 text-neutral-600", labelKey: "channelSms" },
+  sms: { Icon: MessageSquare, tone: "bg-muted text-neutral-600", labelKey: "channelSms" },
 }
 
 export const channelLabelKey = (channel: InboxChannel): AttendeInboxKey => CHANNEL_META[channel].labelKey
@@ -66,7 +66,7 @@ export function ContactAvatar({ name, seed, url, size = "md", channel }: AvatarP
   // Remembers which URL failed, so a new picture for the same contact is tried again.
   const [brokenUrl, setBrokenUrl] = useState<string | null>(null)
   const broken = Boolean(url) && brokenUrl === url
-  const dimension = size === "lg" ? "size-14 text-body-16" : "size-[38px] text-body-12"
+  const dimension = size === "lg" ? "size-14 text-lead" : "size-[38px] text-caption"
   const face =
     url && !broken ? (
       // eslint-disable-next-line @next/next/no-img-element

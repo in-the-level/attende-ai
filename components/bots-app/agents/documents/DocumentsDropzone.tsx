@@ -63,15 +63,15 @@ export function DocumentsDropzone({ queue, t, appLanguage = "english", onAddFile
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={cn(
-          "flex min-h-44 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed bg-white px-6 py-8 text-center transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20",
+          "flex min-h-44 cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed bg-white px-6 py-8 text-center transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20",
           dragging ? "border-primary bg-primary-clean/60" : "border-neutral-100 hover:border-primary-lighter",
           disabled && "cursor-not-allowed opacity-60"
         )}
       >
         <UploadCloud className="size-8 text-primary-dark" aria-hidden />
-        <span className="text-body-16 font-semibold text-neutral-900">{t("docsDrop")}</span>
-        <span className="text-body-14 text-primary-dark underline underline-offset-2">{t("docsChoose")}</span>
-        <span className="text-body-12 text-neutral-600">{t("docsFormats", { max: maxMb })}</span>
+        <span className="text-lead font-semibold text-foreground">{t("docsDrop")}</span>
+        <span className="text-copy text-primary-dark underline underline-offset-2">{t("docsChoose")}</span>
+        <span className="text-caption text-neutral-600">{t("docsFormats", { max: maxMb })}</span>
         <input
           ref={input}
           id={inputId}
@@ -88,14 +88,14 @@ export function DocumentsDropzone({ queue, t, appLanguage = "english", onAddFile
       </label>
 
       {queue.rejected.length > 0 && (
-        <div role="alert" className="flex items-start gap-3 rounded-2xl border border-warning-lighter bg-warning-clean p-3.5">
+        <div role="alert" className="flex items-start gap-3 rounded-card border border-warning-lighter bg-warning-clean p-3.5">
           <AlertCircle className="mt-0.5 size-5 shrink-0 text-warning-darkest" aria-hidden />
-          <ul className="flex flex-1 flex-col gap-1 text-body-13 text-neutral-900">
+          <ul className="flex flex-1 flex-col gap-1 text-label text-foreground">
             {queue.rejected.map((r, i) => (
               <li key={i}>{t(ISSUE_KEY[r.issue], { name: r.name, max: maxMb })}</li>
             ))}
           </ul>
-          <button type="button" onClick={onClearRejected} aria-label={t("close")} className="shrink-0 text-neutral-500 hover:text-neutral-900">
+          <button type="button" onClick={onClearRejected} aria-label={t("close")} className="shrink-0 text-muted-foreground hover:text-foreground">
             <X className="size-4" aria-hidden />
           </button>
         </div>
@@ -105,20 +105,20 @@ export function DocumentsDropzone({ queue, t, appLanguage = "english", onAddFile
         <>
           <ul className="flex flex-col gap-2" aria-label={t("docsListAria")}>
             {queue.items.map((item) => (
-              <li key={item.id} className="flex items-center gap-3 rounded-2xl border border-neutral-border bg-white p-3.5">
+              <li key={item.id} className="flex items-center gap-3 rounded-card border border-border bg-white p-3.5">
                 <FileText className="size-5 shrink-0 text-neutral-300" aria-hidden />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="truncate text-body-14 font-medium text-neutral-900">{item.name}</span>
-                  <span className="text-body-12 text-neutral-600">{formatBytes(item.size, appLanguage)}</span>
+                  <span className="truncate text-copy font-medium text-foreground">{item.name}</span>
+                  <span className="text-caption text-neutral-600">{formatBytes(item.size, appLanguage)}</span>
                   {item.status === "uploading" && (
                     <div className="flex flex-col gap-1">
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-50" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.percent} aria-label={item.name}>
                         <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${item.percent}%` }} />
                       </div>
-                      <span className="text-body-12 text-neutral-500">{t("docsUploading", { percent: formatPercent(item.percent / 100, appLanguage) })}</span>
+                      <span className="text-caption text-muted-foreground">{t("docsUploading", { percent: formatPercent(item.percent / 100, appLanguage) })}</span>
                     </div>
                   )}
-                  {item.status === "failed" && item.error && <span className="text-body-12 font-medium text-error-dark">{errorText(item.error)}</span>}
+                  {item.status === "failed" && item.error && <span className="text-caption font-medium text-error-dark">{errorText(item.error)}</span>}
                 </div>
                 {item.status === "done" && item.document ? (
                   <IndexBadge status={statusOf?.(item.document.documentId) ?? item.document.indexStatus ?? "pending"} t={t} />
@@ -126,20 +126,20 @@ export function DocumentsDropzone({ queue, t, appLanguage = "english", onAddFile
                   <StatusIcon status={item.status} t={t} waiting={waitingForAgent} />
                 )}
                 {item.status === "failed" && (
-                  <button type="button" onClick={() => onRetry(item.id)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-body-13 font-semibold text-primary-dark hover:bg-primary-clean">
+                  <button type="button" onClick={() => onRetry(item.id)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-label font-semibold text-primary-dark hover:bg-primary-clean">
                     <RotateCw className="size-4" aria-hidden />
                     {t("docsRetry")}
                   </button>
                 )}
                 {item.status !== "uploading" && (
-                  <button type="button" onClick={() => onRemove(item.id)} aria-label={t("docsRemove", { name: item.name })} className="flex size-9 shrink-0 items-center justify-center rounded-lg text-neutral-400 hover:bg-neutral-10 hover:text-neutral-900">
+                  <button type="button" onClick={() => onRemove(item.id)} aria-label={t("docsRemove", { name: item.name })} className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground">
                     <X className="size-4" aria-hidden />
                   </button>
                 )}
               </li>
             ))}
           </ul>
-          {waitingForAgent && <p className="text-body-13 text-neutral-500">{t("docsQueuedNote")}</p>}
+          {waitingForAgent && <p className="text-label text-muted-foreground">{t("docsQueuedNote")}</p>}
           <ErrorNotice error={planError} />
         </>
       )}
@@ -148,12 +148,12 @@ export function DocumentsDropzone({ queue, t, appLanguage = "english", onAddFile
 }
 
 function IndexBadge({ status, t }: { status: IndexStatus; t: AttendeAgentsT }) {
-  return <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-body-12 font-semibold", STATUS_TONE[status])}>{t(STATUS_KEY[status])}</span>
+  return <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-caption font-semibold", STATUS_TONE[status])}>{t(STATUS_KEY[status])}</span>
 }
 
 function StatusIcon({ status, t, waiting }: { status: QueueState["items"][number]["status"]; t: AttendeAgentsT; waiting: boolean }) {
   if (status === "uploading") return <Loader2 className="size-5 shrink-0 animate-spin text-primary-dark motion-reduce:animate-none" aria-label={t("loading")} />
   if (status === "done") return <CheckCircle2 className="size-5 shrink-0 text-success-dark" aria-label={t("docsUploaded")} />
   if (status === "failed") return <AlertCircle className="size-5 shrink-0 text-error-dark" aria-label={t("docsFailed")} />
-  return <span className="shrink-0 text-body-12 font-medium text-neutral-400">{waiting ? t("docsQueued") : t("docsStatusPending")}</span>
+  return <span className="shrink-0 text-caption font-medium text-muted-foreground">{waiting ? t("docsQueued") : t("docsStatusPending")}</span>
 }

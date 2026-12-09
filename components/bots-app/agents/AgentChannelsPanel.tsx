@@ -91,16 +91,16 @@ export function AgentChannelsPanel({ agent, lines, linesFailed = false, template
   return (
     <section aria-labelledby="agent-channels-heading" aria-busy={busy || undefined} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id="agent-channels-heading" className="text-body-16 font-semibold text-neutral-900">
+        <h2 id="agent-channels-heading" className="text-lead font-semibold text-foreground">
           {t("linesServed")}
         </h2>
-        <p className="text-body-13 text-neutral-600">{t("channelsHint")}</p>
+        <p className="text-label text-neutral-600">{t("channelsHint")}</p>
       </div>
 
       {agent.lines.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-neutral-border p-4 text-body-14 text-neutral-500">{t("noLines")}</p>
+        <p className="rounded-control border border-dashed border-border p-4 text-copy text-muted-foreground">{t("noLines")}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-neutral-50 rounded-2xl border border-neutral-border" aria-label={t("linesServed")}>
+        <ul className="flex flex-col divide-y divide-border rounded-card border border-border" aria-label={t("linesServed")}>
           {agent.lines.map((line) => {
             const key = lineKey(line)
             const removing = pending?.kind === "detach" && pending.key === key
@@ -128,18 +128,18 @@ export function AgentChannelsPanel({ agent, lines, linesFailed = false, template
       )}
 
       {atMax ? (
-        <p className="text-body-13 text-neutral-500">{t("channelsMax", { limit: MAX_AGENT_LINES })}</p>
+        <p className="text-label text-muted-foreground">{t("channelsMax", { limit: MAX_AGENT_LINES })}</p>
       ) : linesFailed && candidates.length === 0 ? (
-        <p className="text-body-13 text-neutral-500">{t("linesLoadError")}</p>
+        <p className="text-label text-muted-foreground">{t("linesLoadError")}</p>
       ) : lines.length === 0 ? (
         <div className="flex flex-col items-start gap-2">
-          <p className="text-body-13 text-neutral-500">{t("linesNoneTitle")}</p>
+          <p className="text-label text-muted-foreground">{t("linesNoneTitle")}</p>
           <Link href="/lines" className={actionClass({ variant: "secondary", size: "md" })}>
             {t("linesConnect")}
           </Link>
         </div>
       ) : candidates.length === 0 ? (
-        <p className="text-body-13 text-neutral-500">{t("channelsAllAttached")}</p>
+        <p className="text-label text-muted-foreground">{t("channelsAllAttached")}</p>
       ) : (
         <form
           className="flex flex-col gap-2"
@@ -151,7 +151,7 @@ export function AgentChannelsPanel({ agent, lines, linesFailed = false, template
             } else void attach()
           }}
         >
-          <label htmlFor={selectId} className="text-body-13 font-medium text-neutral-700">
+          <label htmlFor={selectId} className="text-label font-medium text-neutral-700">
             {t("channelsAddLabel")}
           </label>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -171,7 +171,7 @@ export function AgentChannelsPanel({ agent, lines, linesFailed = false, template
               {pending?.kind === "attach" ? t("saving") : t("channelsAdd")}
             </button>
           </div>
-          <p className="text-body-12 text-neutral-500">{agent.status === "live" ? t("channelsNewWhenLive") : t("channelsNewWhenPaused")}</p>
+          <p className="text-caption text-muted-foreground">{agent.status === "live" ? t("channelsNewWhenLive") : t("channelsNewWhenPaused")}</p>
         </form>
       )}
 
@@ -201,7 +201,7 @@ export function AgentChannelsPanel({ agent, lines, linesFailed = false, template
         busy={pending?.kind === "detach"}
         tone="danger"
       >
-        {agent.lines.length === 1 && <p className="rounded-xl bg-warning-clean p-3 text-body-13 text-neutral-900">{t("channelsDetachLast")}</p>}
+        {agent.lines.length === 1 && <p className="rounded-control bg-warning-clean p-3 text-label text-foreground">{t("channelsDetachLast")}</p>}
         {toDetach && <ErrorNotice error={error} overrides={{ errorValidation: "channelsErrorValidation" }} />}
       </ConfirmDialog>
     </section>

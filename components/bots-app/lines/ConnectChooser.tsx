@@ -68,7 +68,7 @@ export function ConnectChooser({
     <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-1 flex-col gap-6 px-5 pb-6 sm:px-6">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-name`} className="text-body-14 font-semibold text-neutral-900">
+          <label htmlFor={`${id}-name`} className="text-copy font-semibold text-foreground">
             {t("connectNameLabel")}
             <span className="ml-0.5 text-error-dark" aria-hidden>
               *
@@ -89,18 +89,18 @@ export function ConnectChooser({
             aria-invalid={invalid || undefined}
             aria-describedby={`${id}-name-hint`}
             className={cn(
-              "h-11 w-full rounded-lg border bg-white px-3.5 text-body-14 text-neutral-900 transition-colors placeholder:text-neutral-300",
+              "h-11 w-full rounded-lg border bg-white px-3.5 text-copy text-foreground transition-colors placeholder:text-neutral-300",
               "hover:border-neutral-200 focus:border-primary-dark focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary/40",
               invalid ? "border-error-dark" : "border-neutral-100"
             )}
           />
-          <p id={`${id}-name-hint`} className={cn("text-body-13", invalid ? "text-error-dark" : "text-neutral-500")} aria-live="polite">
+          <p id={`${id}-name-hint`} className={cn("text-label", invalid ? "text-error-dark" : "text-muted-foreground")} aria-live="polite">
             {invalid ? t("connectNameMissing") : t("connectNameHint")}
           </p>
         </div>
 
         <fieldset className="flex flex-col gap-2.5">
-          <legend className="mb-2.5 text-body-14 font-semibold text-neutral-900">{t("connectMethodLegend")}</legend>
+          <legend className="mb-2.5 text-copy font-semibold text-foreground">{t("connectMethodLegend")}</legend>
           {METHODS.map(({ id: value, Icon, title, body, badge }) => {
             const selected = method === value
             return (
@@ -118,17 +118,17 @@ export function ConnectChooser({
                   data-testid={`connect-method-${value}`}
                   data-selected={selected}
                   className={cn(
-                    "flex items-start gap-3.5 rounded-xl border p-4 transition-[border-color,background-color,box-shadow]",
+                    "flex items-start gap-3.5 rounded-control border p-4 transition-[border-color,background-color,box-shadow]",
                     "peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary",
                     selected
                       ? "border-primary-dark bg-primary-clean ring-1 ring-inset ring-primary-dark"
-                      : "border-neutral-100 bg-white hover:border-neutral-200 hover:bg-neutral-10"
+                      : "border-neutral-100 bg-white hover:border-neutral-200 hover:bg-muted"
                   )}
                 >
                   <span
                     className={cn(
                       "flex size-10 shrink-0 items-center justify-center rounded-lg",
-                      selected ? "bg-white text-primary-dark" : "bg-neutral-10 text-neutral-600"
+                      selected ? "bg-white text-primary-dark" : "bg-muted text-neutral-600"
                     )}
                     aria-hidden
                   >
@@ -136,14 +136,14 @@ export function ConnectChooser({
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="text-body-14 font-semibold text-neutral-900">{t(title)}</span>
+                      <span className="text-copy font-semibold text-foreground">{t(title)}</span>
                       {badge && (
-                        <span className="rounded-full bg-white px-2 py-0.5 text-body-12 font-semibold text-primary-dark ring-1 ring-inset ring-primary-lighter">
+                        <span className="rounded-full bg-white px-2 py-0.5 text-caption font-semibold text-primary-dark ring-1 ring-inset ring-primary-lighter">
                           {t(badge)}
                         </span>
                       )}
                     </span>
-                    <span id={`${id}-${value}-body`} className="text-body-13 leading-snug text-neutral-600">
+                    <span id={`${id}-${value}-body`} className="text-label leading-snug text-neutral-600">
                       {t(body)}
                     </span>
                   </span>
@@ -173,7 +173,7 @@ export function ConnectChooser({
         )}
       </div>
 
-      <div className="sticky bottom-0 mt-auto flex flex-col-reverse gap-2.5 border-t border-neutral-50 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+      <div className="sticky bottom-0 mt-auto flex flex-col-reverse gap-2.5 border-t border-border bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
         <button type="button" className={actionClass({ variant: "ghost" })} onClick={onCancel}>
           {t("connectCancel")}
         </button>

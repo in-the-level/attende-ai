@@ -84,12 +84,12 @@ export function WindowClosedComposer({ sessionId, conversationId, t, onSent }: P
   }
 
   return (
-    <div className="flex flex-col gap-3 border-t border-neutral-border bg-white px-4 py-3">
+    <div className="flex flex-col gap-3 border-t border-border bg-white px-4 py-3">
       <div className="flex items-start gap-3 rounded-lg bg-warning-clean px-3 py-2.5 text-warning-darkest">
         <Clock size={18} className="mt-0.5 shrink-0" aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="text-body-13 font-semibold">{t("windowClosedTitle")}</p>
-          <p className="text-body-13">{t("windowClosedBody")}</p>
+          <p className="text-label font-semibold">{t("windowClosedTitle")}</p>
+          <p className="text-label">{t("windowClosedBody")}</p>
         </div>
         {!open && (
           <Button variant="primary" size="small" className="shrink-0" onClick={() => setOpen(true)}>
@@ -101,23 +101,23 @@ export function WindowClosedComposer({ sessionId, conversationId, t, onSent }: P
       {open && (
         <div className="flex flex-col gap-3">
           {!sessionResolved || composer.loading ? (
-            <p className="text-body-13 text-neutral-500" role="status">
+            <p className="text-label text-muted-foreground" role="status">
               {t("windowTemplatesLoading")}
             </p>
           ) : loadFailed ? (
-            <p className="text-body-13 text-error-dark" role="alert">
+            <p className="text-label text-error-dark" role="alert">
               {t("windowTemplatesError")}
             </p>
           ) : composer.approved.length === 0 ? (
-            <p className="text-body-13 text-neutral-500">{t("windowTemplatesNone")}</p>
+            <p className="text-label text-muted-foreground">{t("windowTemplatesNone")}</p>
           ) : (
             <>
               <label className="flex flex-col gap-1.5">
-                <span className="text-body-13 font-semibold text-neutral-700">{t("windowTemplateLabel")}</span>
+                <span className="text-label font-semibold text-neutral-700">{t("windowTemplateLabel")}</span>
                 <select
                   value={composer.selectedTemplateId}
                   onChange={(e) => composer.setSelectedTemplateId(e.target.value)}
-                  className="h-10 rounded border border-neutral-50 bg-white px-3 text-body-14 text-neutral-900 outline-none focus:border-neutral-900"
+                  className="h-10 rounded border border-border bg-white px-3 text-copy text-foreground outline-none focus:border-neutral-900"
                 >
                   <option value="">{t("windowTemplatePlaceholder")}</option>
                   {composer.approved.map((tpl) => (
@@ -152,7 +152,7 @@ export function WindowClosedComposer({ sessionId, conversationId, t, onSent }: P
                   ))}
                   <div className="rounded-lg border border-primary-lighter bg-primary-clean px-3 py-2">
                     <p className="text-body-11 font-semibold text-primary-dark">{t("windowTemplatePreview")}</p>
-                    <p className="whitespace-pre-wrap text-body-14 text-primary-darkest">{composer.preview}</p>
+                    <p className="whitespace-pre-wrap text-copy text-primary-darkest">{composer.preview}</p>
                   </div>
                 </>
               )}

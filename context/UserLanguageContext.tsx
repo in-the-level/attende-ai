@@ -28,11 +28,16 @@ const UserLanguageContext = createContext<UserLanguageContextType | undefined>(u
 
 interface UserLanguageProviderProps {
   children: ReactNode
+  /**
+   * The signed-in user's saved language, when the server already read it: the first render uses it (no flash of
+   * another language) and the provider skips its own `getMe` round trip.
+   */
+  initialLanguage?: Language | null
 }
 
-export function UserLanguageProvider({ children }: UserLanguageProviderProps) {
-  const [userLanguage, setUserLanguageState] = useState<Language>("english")
-  const [isLoading, setIsLoading] = useState(true)
+export function UserLanguageProvider({ children, initialLanguage = null }: UserLanguageProviderProps) {
+  const [userLanguage, setUserLanguageState] = useState<Language>(initialLanguage ?? "english")
+  const [isLoading, setIsLoading] = useState(!initialLanguage)
 
   /** Language from geo: Brazil → portuguese, otherwise → english. */
   const getGeoLanguage = (): Language => {
@@ -130,9 +135,16 @@ export function UserLanguageProvider({ children }: UserLanguageProviderProps) {
   }
 
   useEffect(() => {
+    if (initialLanguage) {
+      // Known from the server: keep the local copy in step for the signed-out pages, nothing to fetch.
+      saveLocalLanguage(initialLanguage)
+      return
+    }
     setTimeout(() => {
       initializeUserLanguage()
     }, 100) // add delay to prevent race condition
+    // Runs once: `initialLanguage` is the first render's value.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return (

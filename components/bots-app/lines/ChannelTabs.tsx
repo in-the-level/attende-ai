@@ -17,7 +17,7 @@ export function ChannelTabs({ active, lines }: { active: AutomationChannel | nul
     ...LINE_CHANNELS.map((c) => ({ id: c, href: `${BOTS_ROUTES.lines}/${c}`, label: t(LINE_CHANNEL_KEY[c]), n: count(c) })),
   ]
   return (
-    <nav aria-label={t("linesFilterAria")} className="flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-xl border border-neutral-50 bg-neutral-10 p-1">
+    <nav aria-label={t("linesFilterAria")} className="flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-control border border-border bg-muted p-1">
       {items.map((item) => {
         const isActive = item.id === active
         return (
@@ -26,13 +26,13 @@ export function ChannelTabs({ active, lines }: { active: AutomationChannel | nul
             href={item.href}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-body-13 font-medium no-underline transition-colors",
+              "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-label font-medium no-underline transition-colors",
               "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary",
-              isActive ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-600 hover:bg-white/60 hover:text-neutral-900"
+              isActive ? "bg-white text-foreground shadow-sm" : "text-neutral-600 hover:bg-white/60 hover:text-foreground"
             )}
           >
             {item.label}
-            <span className="text-body-12 tabular-nums text-neutral-500">{item.n}</span>
+            <span className="text-caption tabular-nums text-muted-foreground">{item.n}</span>
           </Link>
         )
       })}

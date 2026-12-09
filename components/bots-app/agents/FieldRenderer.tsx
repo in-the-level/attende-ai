@@ -142,13 +142,13 @@ export function FieldRenderer({ field, form, onChange, error, language, appLangu
               role="radio"
               aria-checked={current === option.value}
               onClick={() => onChange(field.path, option.value)}
-              className={cn(chipClass, "min-h-11 px-4 text-body-14", current === option.value ? "border-primary bg-primary-clean font-semibold text-primary-darkest" : "border-neutral-border bg-white text-neutral-700 hover:border-primary-lighter")}
+              className={cn(chipClass, "min-h-11 px-4 text-copy", current === option.value ? "border-primary bg-primary-clean font-semibold text-primary-darkest" : "border-border bg-white text-neutral-700 hover:border-primary-lighter")}
             >
               {pickLocal(option.label, language)}
             </button>
           ))}
           {/* Scheduling off: say how "book" really works. */}
-          {!schedulingOn && ((field.path === "sdr.goal" && current === "book_meeting") || (field.path === "closer.goal" && current === "schedule_call")) && <p className="basis-full text-body-13 text-neutral-700">{t("goalScheduleNote")}</p>}
+          {!schedulingOn && ((field.path === "sdr.goal" && current === "book_meeting") || (field.path === "closer.goal" && current === "schedule_call")) && <p className="basis-full text-label text-neutral-700">{t("goalScheduleNote")}</p>}
         </div>,
         true
       )
@@ -156,19 +156,19 @@ export function FieldRenderer({ field, form, onChange, error, language, appLangu
     case "boolean":
       return (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={id} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-neutral-border bg-white p-3.5">
+          <label htmlFor={id} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-control border border-border bg-white p-3.5">
             <input id={id} type="checkbox" checked={value === true} onChange={(e) => onChange(field.path, e.target.checked)} className="mt-0.5 size-5 shrink-0 rounded border-neutral-100 accent-[rgb(var(--color-primary,69_173_126))]" aria-describedby={describedBy} />
             <span className="flex flex-col gap-0.5">
-              <span className="text-body-14 font-semibold text-neutral-900">{label}</span>
+              <span className="text-copy font-semibold text-foreground">{label}</span>
               {help && (
-                <span id={`${id}-help`} className="text-body-13 text-neutral-600">
+                <span id={`${id}-help`} className="text-label text-neutral-600">
                   {help}
                 </span>
               )}
             </span>
           </label>
           {error && (
-            <p id={`${id}-error`} role="alert" className="text-body-13 font-medium text-error-dark">
+            <p id={`${id}-error`} role="alert" className="text-label font-medium text-error-dark">
               {error}
             </p>
           )}
@@ -203,20 +203,20 @@ export function FieldRenderer({ field, form, onChange, error, language, appLangu
       if (!isHandoffTriggers) return wrap(chips)
       return (
         <div className="flex flex-col gap-4">
-          <section aria-labelledby="agent-handoff-builtin" className="flex flex-col gap-2 rounded-xl border border-neutral-border bg-white p-4">
-            <h3 id="agent-handoff-builtin" className="text-body-14 font-semibold text-neutral-900">
+          <section aria-labelledby="agent-handoff-builtin" className="flex flex-col gap-2 rounded-control border border-border bg-white p-4">
+            <h3 id="agent-handoff-builtin" className="text-copy font-semibold text-foreground">
               {t("handoffBuiltinTitle")}
             </h3>
-            <p className="text-body-13 text-neutral-600">{t("handoffBuiltinHint")}</p>
+            <p className="text-label text-neutral-600">{t("handoffBuiltinHint")}</p>
             <ul className="flex flex-col gap-1.5">
               {BUILTIN_HANDOFF.map((key) => (
-                <li key={key} className="flex items-start gap-2 text-body-14 text-neutral-800">
+                <li key={key} className="flex items-start gap-2 text-copy text-foreground">
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary-dark" aria-hidden />
                   {t(key)}
                 </li>
               ))}
             </ul>
-            <p className="text-body-13 text-neutral-600">{t("handoffCommercialNote")}</p>
+            <p className="text-label text-neutral-600">{t("handoffCommercialNote")}</p>
           </section>
           {wrap(chips)}
         </div>

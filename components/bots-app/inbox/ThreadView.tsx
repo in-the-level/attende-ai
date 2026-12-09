@@ -56,7 +56,7 @@ function ThreadSkeleton() {
     <div className="flex flex-1 flex-col gap-4 p-4" aria-hidden>
       {[60, 40, 72, 48, 56].map((w, i) => (
         <div key={i} className={cn("flex", i % 2 ? "justify-end" : "justify-start")}>
-          <Skeleton className="h-12 rounded-2xl" style={{ width: `${w}%` }} />
+          <Skeleton className="h-12 rounded-card" style={{ width: `${w}%` }} />
         </div>
       ))}
     </div>
@@ -87,7 +87,7 @@ export function ThreadView(props: Props) {
 
   return (
     <section className="flex h-full min-h-0 flex-col bg-[rgb(var(--bots-surface))]" aria-label={name}>
-      <header className="flex min-h-[60px] flex-wrap items-center gap-2 border-b border-neutral-border bg-white px-2 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] sm:gap-x-3 sm:px-5">
+      <header className="flex min-h-[60px] flex-wrap items-center gap-2 border-b border-border bg-white px-2 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] sm:gap-x-3 sm:px-5">
         <IconButton
           className="lg:hidden"
           variant="ghost"
@@ -98,8 +98,8 @@ export function ThreadView(props: Props) {
           onClick={props.onBack}
         />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-[15px] font-semibold leading-tight text-neutral-900">{name}</h2>
-          <p className="flex items-center gap-1.5 truncate text-body-12 text-neutral-500">
+          <h2 className="truncate text-[15px] font-semibold leading-tight text-foreground">{name}</h2>
+          <p className="flex items-center gap-1.5 truncate text-caption text-muted-foreground">
             <span className="truncate">{t("panelChannelValue", { channel: t(channelLabelKey(item.channel)), line: item.sessionLabel })}</span>
             {typing.length > 0 ? (
               <span className="shrink-0 font-medium text-primary-dark">
@@ -115,7 +115,7 @@ export function ThreadView(props: Props) {
           </p>
         </div>
         {windowClosed ? (
-          <span className="inline-flex h-[26px] shrink-0 items-center gap-1.5 rounded-full bg-warning-clean px-2.5 text-body-12 font-semibold text-warning-darkest" title={t("windowHelp")}>
+          <span className="inline-flex h-[26px] shrink-0 items-center gap-1.5 rounded-full bg-warning-clean px-2.5 text-caption font-semibold text-warning-darkest" title={t("windowHelp")}>
             <Clock size={13} aria-hidden />
             {t("windowClosedShort")}
           </span>
@@ -124,8 +124,8 @@ export function ThreadView(props: Props) {
           windowLeft > 0 && (
             <span
               className={cn(
-                "inline-flex h-[26px] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-body-12 font-semibold",
-                windowLeft < 2 * 60 * 60 * 1000 ? "bg-warning-clean text-warning-darkest" : "bg-neutral-10 text-neutral-700"
+                "inline-flex h-[26px] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-caption font-semibold",
+                windowLeft < 2 * 60 * 60 * 1000 ? "bg-warning-clean text-warning-darkest" : "bg-muted text-neutral-700"
               )}
               title={t("windowHelp")}
               aria-label={
@@ -190,7 +190,7 @@ export function ThreadView(props: Props) {
           />
         </div>
       ) : messages.length === 0 ? (
-        <div className="flex flex-1 items-center justify-center p-6 text-body-14 text-neutral-600">{t("threadEmpty")}</div>
+        <div className="flex flex-1 items-center justify-center p-6 text-copy text-neutral-600">{t("threadEmpty")}</div>
       ) : (
         <MessageList
           messages={messages}

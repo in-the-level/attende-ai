@@ -66,7 +66,7 @@ export function HandoffTargetField({ path, value, onChange, t, error }: Props) {
 
   return (
     <fieldset id={id} tabIndex={-1} className="flex min-w-0 flex-col gap-3 focus:outline-none">
-      <legend className="mb-1.5 text-body-14 font-semibold text-neutral-900">{t("handoffTargetLabel")}</legend>
+      <legend className="mb-1.5 text-copy font-semibold text-foreground">{t("handoffTargetLabel")}</legend>
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("handoffTargetLabel")}>
         {(["team", "user"] as const).map((kind) => (
           <button
@@ -75,33 +75,33 @@ export function HandoffTargetField({ path, value, onChange, t, error }: Props) {
             role="radio"
             aria-checked={value.kind === kind}
             onClick={() => onChange(kind === "team" ? { kind: "team" } : { kind: "user", userId: value.kind === "user" ? value.userId : "" })}
-            className={cn(chipClass, "min-h-11 px-4 text-body-14", value.kind === kind ? "border-primary bg-primary-clean font-semibold text-primary-darkest" : "border-neutral-border bg-white text-neutral-700 hover:border-primary-lighter")}
+            className={cn(chipClass, "min-h-11 px-4 text-copy", value.kind === kind ? "border-primary bg-primary-clean font-semibold text-primary-darkest" : "border-border bg-white text-neutral-700 hover:border-primary-lighter")}
           >
             {kind === "team" ? t("handoffTargetTeam") : t("handoffTargetUser")}
           </button>
         ))}
       </div>
-      <p className="text-body-13 text-neutral-600">{isUser ? t("handoffTargetUserHint") : t("handoffTargetTeamHint")}</p>
+      <p className="text-label text-neutral-600">{isUser ? t("handoffTargetUserHint") : t("handoffTargetTeamHint")}</p>
 
       {isUser && (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={selectId} className="text-body-13 font-medium text-neutral-700">
+          <label htmlFor={selectId} className="text-label font-medium text-neutral-700">
             {t("handoffTargetPerson")}
           </label>
           {state.status === "loading" ? (
-            <p role="status" className="flex items-center gap-2 text-body-13 text-neutral-600">
+            <p role="status" className="flex items-center gap-2 text-label text-neutral-600">
               <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
               {t("handoffMembersLoading")}
             </p>
           ) : state.status === "error" ? (
-            <div role="alert" className="flex flex-wrap items-center gap-2 text-body-13 text-neutral-900">
+            <div role="alert" className="flex flex-wrap items-center gap-2 text-label text-foreground">
               <span>{t("handoffMembersError")}</span>
               <button type="button" onClick={retry} className={actionClass({ variant: "secondary", size: "sm" })}>
                 {t("retry")}
               </button>
             </div>
           ) : members.length === 0 ? (
-            <p className="text-body-13 text-neutral-600">{t("handoffMembersEmpty")}</p>
+            <p className="text-label text-neutral-600">{t("handoffMembersEmpty")}</p>
           ) : (
             <select
               id={selectId}
@@ -119,13 +119,13 @@ export function HandoffTargetField({ path, value, onChange, t, error }: Props) {
             </select>
           )}
           {removed && (
-            <p role="status" className="flex items-start gap-1.5 text-body-13 font-medium text-warning-darkest">
+            <p role="status" className="flex items-start gap-1.5 text-label font-medium text-warning-darkest">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
               {t("handoffTargetRemoved")}
             </p>
           )}
           {error && (
-            <p id={`${id}-error`} role="alert" className="text-body-13 font-medium text-error-dark">
+            <p id={`${id}-error`} role="alert" className="text-label font-medium text-error-dark">
               {error}
             </p>
           )}

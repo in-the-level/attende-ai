@@ -94,9 +94,9 @@ function CardForm({ planSlug, planName, plan, trial, onStarted, onCardProblem }:
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       {withoutTrial ? (
-        <div data-testid="no-trial-offer" className="flex flex-col gap-1 rounded-[10px] border border-neutral-50 bg-neutral-10 px-3.5 py-3">
-          <span className="text-body-14 font-semibold text-neutral-900">{`${t("cardNoTrialTitle")} · ${planName}`}</span>
-          <span className="text-body-13 text-neutral-700">
+        <div data-testid="no-trial-offer" className="flex flex-col gap-1 rounded-control border border-border bg-muted px-3.5 py-3">
+          <span className="text-copy font-semibold text-foreground">{`${t("cardNoTrialTitle")} · ${planName}`}</span>
+          <span className="text-label text-neutral-700">
             {price ? t("cardNoTrialBody", { price: formatSignupPrice(price, LOCALE[language]) }) : t("cardNoTrialBodyPending")}
           </span>
         </div>
@@ -104,21 +104,21 @@ function CardForm({ planSlug, planName, plan, trial, onStarted, onCardProblem }:
         <TrialSummary plan={plan} planName={planName} trial={trial} />
       )}
       {error && (
-        <div role="alert" className="flex flex-col gap-1 rounded-[10px] border border-error-lighter bg-error-clean px-3.5 py-3 text-body-13 text-error-darkest">
+        <div role="alert" className="flex flex-col gap-1 rounded-control border border-error-lighter bg-error-clean px-3.5 py-3 text-label text-error-darkest">
           <span className="flex items-start gap-2.5">
             <Warning2 size={16} className="mt-0.5 shrink-0" aria-hidden />
             {error}
           </span>
-          {!withoutTrial && <span className="pl-[26px] text-body-12 text-error-dark">{t("cardRetryHint")}</span>}
+          {!withoutTrial && <span className="pl-[26px] text-caption text-error-dark">{t("cardRetryHint")}</span>}
         </div>
       )}
-      <div className="rounded-[10px] border border-neutral-50 p-4">
+      <div className="rounded-control border border-border p-4">
         <PaymentElement options={{ layout: "tabs" }} />
       </div>
       <Button type="submit" size="large" loading={busy} disabled={!stripe || !elements} className="h-11 w-full">
         {busy ? t("cardFinishing") : withoutTrial ? t("cardNoTrialSubmit") : t("cardSubmit")}
       </Button>
-      <p className="text-center text-body-12 text-neutral-500">{t("cardSecure")}</p>
+      <p className="text-center text-caption text-muted-foreground">{t("cardSecure")}</p>
     </form>
   )
 }
@@ -150,14 +150,14 @@ export function SignupCardStep(props: Props) {
 
   if (!stripePromise) {
     return (
-      <p role="alert" className="rounded-[10px] border border-warning-lighter bg-warning-clean px-3.5 py-3 text-body-13 text-warning-darkest">
+      <p role="alert" className="rounded-control border border-warning-lighter bg-warning-clean px-3.5 py-3 text-label text-warning-darkest">
         {t("cardStripeMissing")}
       </p>
     )
   }
   if (loadError) {
     return (
-      <div role="alert" className="flex flex-col items-start gap-3 rounded-[10px] border border-error-lighter bg-error-clean px-3.5 py-3 text-body-13 text-error-darkest">
+      <div role="alert" className="flex flex-col items-start gap-3 rounded-control border border-error-lighter bg-error-clean px-3.5 py-3 text-label text-error-darkest">
         <span>{`${t("cardLoadFailed")} ${loadError}`}</span>
         <Button type="button" variant="secondary" style="outline" size="medium" onClick={newCardForm}>
           {t("cardRetry")}
@@ -165,7 +165,7 @@ export function SignupCardStep(props: Props) {
       </div>
     )
   }
-  if (!clientSecret) return <p className="text-body-13 text-neutral-500">{t("cardPreparing")}</p>
+  if (!clientSecret) return <p className="text-label text-muted-foreground">{t("cardPreparing")}</p>
 
   return (
     <Elements key={clientSecret} stripe={stripePromise} options={{ clientSecret, locale: ELEMENTS_LOCALE[language], appearance: { theme: "stripe" } }}>

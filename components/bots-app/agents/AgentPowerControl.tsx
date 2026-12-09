@@ -80,7 +80,7 @@ export function AgentPowerControl({ agent, onChange, appearance = "button", clas
         disabled={disabled}
         onClick={openDialog}
         className={cn(
-          "inline-flex min-h-11 items-center gap-3 rounded-xl px-1 text-body-14 font-semibold text-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60",
+          "inline-flex min-h-11 items-center gap-3 rounded-control px-1 text-copy font-semibold text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60",
           className
         )}
       >
@@ -117,10 +117,10 @@ export function AgentPowerControl({ agent, onChange, appearance = "button", clas
         onConfirm={() => void confirm()}
         busy={busy}
       >
-        {channelNames.length > 0 && <p className="text-body-13 font-medium text-neutral-900">{t("goLiveChannels", { channels: joinList(channelNames, appLanguage) })}</p>}
-        <p className="text-body-13 text-neutral-700">{live ? t("pauseScope") : t("goLiveScope")}</p>
+        {channelNames.length > 0 && <p className="text-label font-medium text-foreground">{t("goLiveChannels", { channels: joinList(channelNames, appLanguage) })}</p>}
+        <p className="text-label text-neutral-700">{live ? t("pauseScope") : t("goLiveScope")}</p>
         {warnings.length > 0 && (
-          <ul className="flex list-disc flex-col gap-1.5 rounded-2xl bg-warning-clean py-3.5 pl-8 pr-3.5 text-body-13 text-neutral-900">
+          <ul className="flex list-disc flex-col gap-1.5 rounded-card bg-warning-clean py-3.5 pl-8 pr-3.5 text-label text-foreground">
             {warnings.map((w) => (
               <li key={w}>{t(WARNING_KEY[w])}</li>
             ))}
