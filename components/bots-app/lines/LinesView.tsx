@@ -165,33 +165,33 @@ export function LinesView({ initial, channel, autoConnect = false, initialLineKe
       label: t("linesStatTotal"),
       value: count(summary.total),
       hint: summary.disabled > 0 ? `${enabledText} · ${disabledText}` : enabledText,
-      tone: "text-neutral-900",
+      tone: "text-foreground",
     },
     {
       key: "connected",
       label: t("linesStatConnected"),
       value: count(summary.connected),
       hint: plural(summary.enabled, language, { one: t("linesStatConnectedOfOne"), other: t("linesStatConnectedOfOther") }),
-      tone: "text-neutral-900",
+      tone: "text-foreground",
     },
     {
       key: "attention",
       label: t("linesStatAttention"),
       value: count(summary.attention),
       hint: t("linesStatAttentionHint"),
-      tone: summary.attention > 0 ? "text-warning-darkest" : "text-neutral-900",
+      tone: summary.attention > 0 ? "text-warning-darkest" : "text-foreground",
     },
     {
       key: "agents",
       label: t("linesStatAgents"),
       ...(summary.activeAgents === null ? unavailable : { value: count(summary.activeAgents), hint: t("linesStatOnTheseChannels") }),
-      tone: "text-neutral-900",
+      tone: "text-foreground",
     },
     {
       key: "automations",
       label: t("linesStatAutomations"),
       ...(summary.activeAutomations === null ? unavailable : { value: count(summary.activeAutomations), hint: t("linesStatOnTheseChannels") }),
-      tone: "text-neutral-900",
+      tone: "text-foreground",
     },
   ]
 
@@ -215,7 +215,7 @@ export function LinesView({ initial, channel, autoConnect = false, initialLineKe
       {visible.length > 0 && (
         <section
           aria-label={t("linesSummaryAria")}
-          className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-neutral-50 bg-neutral-50 shadow-[var(--bots-shadow-card)] sm:grid-cols-3 xl:grid-cols-5"
+          className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-border bg-neutral-50 shadow-[var(--bots-shadow-card)] sm:grid-cols-3 xl:grid-cols-5"
         >
           {summaryItems.map((item, index) => (
             <div
@@ -223,9 +223,9 @@ export function LinesView({ initial, channel, autoConnect = false, initialLineKe
               data-testid={`lines-stat-${item.key}`}
               className={cn("flex flex-col gap-1 bg-white px-4 py-3.5 sm:px-5 sm:py-4", index === summaryItems.length - 1 && "col-span-2 sm:col-span-1")}
             >
-              <span className="text-body-13 text-neutral-500">{item.label}</span>
-              <span className={cn("text-[22px] font-semibold leading-none tracking-tight tabular-nums", item.tone)}>{item.value}</span>
-              <span className="text-body-12 text-neutral-500">{item.hint}</span>
+              <span className="text-label text-muted-foreground">{item.label}</span>
+              <span className={cn("text-headline font-semibold leading-none tracking-tight tabular-nums", item.tone)}>{item.value}</span>
+              <span className="text-caption text-muted-foreground">{item.hint}</span>
             </div>
           ))}
         </section>
@@ -235,7 +235,7 @@ export function LinesView({ initial, channel, autoConnect = false, initialLineKe
         <ChannelTabs active={channel} lines={data.lines} />
 
         {refreshFailed && (
-          <p role="alert" className="flex flex-wrap items-center gap-2 rounded-xl border border-error-lighter bg-error-clean px-4 py-3 text-body-13 text-error-darkest">
+          <p role="alert" className="flex flex-wrap items-center gap-2 rounded-control border border-error-lighter bg-error-clean px-4 py-3 text-label text-error-darkest">
             <AlertTriangle className="size-4 shrink-0" aria-hidden />
             <span className="flex-1">{t("linesLoadError")}</span>
             <button type="button" onClick={() => void refresh()} className={retryClass}>
@@ -248,7 +248,7 @@ export function LinesView({ initial, channel, autoConnect = false, initialLineKe
           <div
             key={failed}
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-lighter bg-warning-clean/50 px-4 py-3 text-body-13 text-warning-darkest"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-warning-lighter bg-warning-clean/50 px-4 py-3 text-label text-warning-darkest"
           >
             <span className="flex items-center gap-2">
               <AlertTriangle className="size-4 shrink-0" aria-hidden />
@@ -261,9 +261,9 @@ export function LinesView({ initial, channel, autoConnect = false, initialLineKe
         ))}
 
         {(data.botsUnavailable || data.botsTruncated) && (
-          <p className="text-body-13 text-neutral-500">{data.botsUnavailable ? t("linesBotsUnavailable") : t("linesBotsTruncated")}</p>
+          <p className="text-label text-muted-foreground">{data.botsUnavailable ? t("linesBotsUnavailable") : t("linesBotsTruncated")}</p>
         )}
-        {data.agentsUnavailable && <p className="text-body-13 text-neutral-500">{t("linesAgentsUnavailable")}</p>}
+        {data.agentsUnavailable && <p className="text-label text-muted-foreground">{t("linesAgentsUnavailable")}</p>}
 
         {visible.length === 0 ? (
           allFailed ? (

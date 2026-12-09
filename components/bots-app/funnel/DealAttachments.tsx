@@ -27,14 +27,14 @@ function AttachmentItem({ item, t, language, onDelete, onDownload }: { item: Dea
   const meta = [t(attachmentTypeKey(item)), size, item.createdAt ? formatDateTime(item.createdAt, language) : null].filter(Boolean).join(" · ")
   const canOpen = item.kind === "file" && !!item.documentId
   return (
-    <li className="flex flex-col gap-2 rounded-lg px-2 py-1.5 hover:bg-neutral-10" data-testid="deal-attachment">
+    <li className="flex flex-col gap-2 rounded-lg px-2 py-1.5 hover:bg-muted" data-testid="deal-attachment">
       <div className="flex min-h-9 items-center gap-2.5">
-        <DocumentText size={18} aria-hidden className="shrink-0 text-neutral-500" />
+        <DocumentText size={18} aria-hidden className="shrink-0 text-muted-foreground" />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-body-13 font-medium text-neutral-900" title={name}>
+          <span className="truncate text-label font-medium text-foreground" title={name}>
             {name}
           </span>
-          <span className="truncate text-body-12 text-neutral-500">{meta}</span>
+          <span className="truncate text-caption text-muted-foreground">{meta}</span>
         </div>
         {canOpen && item.documentId && (
           <a
@@ -43,7 +43,7 @@ function AttachmentItem({ item, t, language, onDelete, onDownload }: { item: Dea
             rel="noopener noreferrer"
             aria-label={t("attachmentOpen", { name })}
             title={t("attachmentOpen", { name })}
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-10 hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <ExportSquare size={15} aria-hidden />
           </a>
@@ -61,12 +61,12 @@ function AttachmentItem({ item, t, language, onDelete, onDownload }: { item: Dea
       </div>
       {confirming && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg bg-error-clean px-3 py-2" role="group" aria-label={t("attachmentRemoveConfirm")}>
-          <span className="text-body-12 font-medium text-error-darkest">{t("attachmentRemoveConfirm")}</span>
+          <span className="text-caption font-medium text-error-darkest">{t("attachmentRemoveConfirm")}</span>
           <span className="ml-auto flex gap-2">
-            <button type="button" onClick={() => setConfirming(false)} className="h-7 rounded-md px-2.5 text-body-12 font-semibold text-neutral-700 hover:bg-white">
+            <button type="button" onClick={() => setConfirming(false)} className="h-7 rounded-md px-2.5 text-caption font-semibold text-neutral-700 hover:bg-white">
               {t("cancel")}
             </button>
-            <button type="button" onClick={onDelete} className="h-7 rounded-md bg-error-dark px-2.5 text-body-12 font-semibold text-white hover:bg-error-darkest">
+            <button type="button" onClick={onDelete} className="h-7 rounded-control bg-destructive px-2.5 text-caption font-semibold text-destructive-foreground hover:bg-destructive/90">
               {t("attachmentRemoveYes")}
             </button>
           </span>
@@ -224,30 +224,30 @@ export function DealAttachments({ cardId, projectId, t, language }: Props) {
         </>
       }
     >
-      <p className="text-body-12 text-neutral-500">{t("attachmentsHint")}</p>
+      <p className="text-caption text-muted-foreground">{t("attachmentsHint")}</p>
       {uploading && (
-        <p role="status" aria-live="polite" className="text-body-12 text-neutral-700">
+        <p role="status" aria-live="polite" className="text-caption text-neutral-700">
           {uploading.total === 1 ? t("attachmentUploadingOne") : t("attachmentUploadingMany", { done: formatNumber(uploading.done, language), total: formatNumber(uploading.total, language) })}
         </p>
       )}
       {status && (
-        <p role={status.kind === "error" ? "alert" : "status"} className={cn("text-body-12", status.kind === "error" ? "text-error-dark" : "text-neutral-500")}>
+        <p role={status.kind === "error" ? "alert" : "status"} className={cn("text-caption", status.kind === "error" ? "text-error-dark" : "text-muted-foreground")}>
           {status.text}
         </p>
       )}
       {loadError ? (
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-body-13 text-neutral-500">{t("attachmentsLoadFailed")}</p>
+          <p className="text-label text-muted-foreground">{t("attachmentsLoadFailed")}</p>
           <button type="button" className={actionClass({ variant: "ghost", size: "sm" })} onClick={() => void load()}>
             {t("retry")}
           </button>
         </div>
       ) : items === null ? (
-        <p className="text-body-13 text-neutral-500" aria-live="polite">
+        <p className="text-label text-muted-foreground" aria-live="polite">
           {t("loading")}
         </p>
       ) : items.length === 0 ? (
-        <p className="text-body-13 text-neutral-500">{t("attachmentsEmpty")}</p>
+        <p className="text-label text-muted-foreground">{t("attachmentsEmpty")}</p>
       ) : (
         <ul className="-mx-2 flex flex-col gap-0.5" aria-labelledby="deal-attachments">
           {items.map((a) => (

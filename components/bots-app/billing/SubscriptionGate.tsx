@@ -32,8 +32,8 @@ export function SubscriptionGate({ code, className }: Props) {
       <span className="flex size-12 items-center justify-center rounded-full bg-warning-clean text-warning-darkest">
         <Lock1 size={24} variant="Bold" aria-hidden />
       </span>
-      <h2 className="text-[22px] font-semibold tracking-tight text-neutral-900">{t(copy.title)}</h2>
-      <p className="max-w-md text-body-14 text-neutral-500">{t(copy.body)}</p>
+      <h2 className="text-headline font-semibold tracking-tight text-foreground">{t(copy.title)}</h2>
+      <p className="max-w-md text-copy text-muted-foreground">{t(copy.body)}</p>
       <div className="flex flex-wrap items-center justify-center gap-2">
         <Link href={BOTS_ROUTES.billing}>
           <Button type="button" size="large">

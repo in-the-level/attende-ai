@@ -30,7 +30,7 @@ export const COLUMN_KEY: Record<FunnelColumn, AttendeFunnelKey> = {
 }
 
 const KIND_CLASS: Record<StageKind, string> = {
-  open: "border-neutral-50 bg-white text-neutral-800",
+  open: "border-border bg-white text-foreground",
   won: "border-success-light bg-success-clean text-success-darkest",
   lost: "border-error-light bg-error-clean text-error-darkest",
 }
@@ -69,9 +69,9 @@ export function Avatar({ name, url, size = 32 }: { name: string | null | undefin
 
 /** A stage: the seeded defaults are translated, a stage the user named is shown as written. */
 export function StageBadge({ stage, t, className }: { stage: FunnelStage | null; t: AttendeFunnelT; className?: string }) {
-  if (!stage) return <span className={cn("text-body-13 text-neutral-500", className)}>{t("noStage")}</span>
+  if (!stage) return <span className={cn("text-label text-muted-foreground", className)}>{t("noStage")}</span>
   return (
-    <span className={cn("inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-body-12 font-medium", KIND_CLASS[stage.kind] ?? KIND_CLASS.open, className)}>
+    <span className={cn("inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-caption font-medium", KIND_CLASS[stage.kind] ?? KIND_CLASS.open, className)}>
       <span aria-hidden className="size-2 shrink-0 rounded-full bg-neutral-300" style={{ backgroundColor: safeColor(stage.color) }} />
       <span className="truncate">{stageLabel(stage, t)}</span>
     </span>
@@ -80,7 +80,7 @@ export function StageBadge({ stage, t, className }: { stage: FunnelStage | null;
 
 export function LabelPill({ text, color }: { text: string; color: string | null }) {
   return (
-    <span className="inline-flex max-w-[140px] items-center gap-1 rounded-md bg-neutral-10 px-1.5 py-0.5 text-body-11 font-medium text-neutral-700">
+    <span className="inline-flex max-w-[140px] items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-body-11 font-medium text-neutral-700">
       <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-neutral-300" style={{ backgroundColor: safeColor(color) }} />
       <span className="truncate">{text}</span>
     </span>

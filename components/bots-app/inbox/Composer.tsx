@@ -58,12 +58,12 @@ export function Composer({ t, onSend, onTyping, disabled = false, disabledReason
   }
 
   if (disabledReason) {
-    return <div className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 text-center text-body-13 text-neutral-500">{disabledReason}</div>
+    return <div className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 text-center text-label text-muted-foreground">{disabledReason}</div>
   }
 
   return (
     <form onSubmit={onSubmit} className="shrink-0 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:px-5 sm:pb-4">
-      <div className="flex items-end gap-2 rounded-2xl border border-neutral-50 bg-white py-1.5 pl-3.5 pr-1.5 focus-within:border-neutral-200">
+      <div className="flex items-end gap-2 rounded-card border border-border bg-white py-1.5 pl-3.5 pr-1.5 focus-within:border-neutral-200">
         <textarea
           ref={field}
           value={value}
@@ -79,13 +79,13 @@ export function Composer({ t, onSend, onTyping, disabled = false, disabledReason
             onTyping?.()
           }}
           onKeyDown={onKeyDown}
-          className="max-h-40 min-h-9 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-[16px] text-neutral-900 outline-none placeholder:text-neutral-500 sm:text-body-14"
+          className="max-h-40 min-h-9 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-[16px] text-foreground outline-none placeholder:text-muted-foreground sm:text-copy"
         />
         <button
           type="submit"
           disabled={disabled || value.trim() === ""}
           aria-label={t("send")}
-          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-dark text-white transition-opacity disabled:opacity-40"
+          className="flex size-9 shrink-0 items-center justify-center rounded-control bg-primary-dark text-white transition-opacity disabled:opacity-40"
         >
           <Send2 size={17} variant="Bold" aria-hidden />
         </button>

@@ -20,15 +20,15 @@ export function SignupSteps({ current }: { current: SignupStep }) {
           <li key={step} className="flex items-center gap-2" aria-current={active ? "step" : undefined}>
             <span
               className={cn(
-                "flex size-6 items-center justify-center rounded-full text-body-12 font-semibold transition-colors",
+                "flex size-6 items-center justify-center rounded-full text-caption font-semibold transition-colors",
                 done && "bg-primary text-white",
                 active && "bg-neutral-900 text-white",
-                !done && !active && "bg-neutral-10 text-neutral-500"
+                !done && !active && "bg-muted text-muted-foreground"
               )}
             >
               {done ? <TickCircle size={14} variant="Bold" aria-hidden /> : index + 1}
             </span>
-            <span className={cn("text-body-13", active ? "font-semibold text-neutral-900" : "text-neutral-500")}>{t(LABEL[step])}</span>
+            <span className={cn("text-label", active ? "font-semibold text-foreground" : "text-muted-foreground")}>{t(LABEL[step])}</span>
             {index < SIGNUP_STEPS.length - 1 && <span className="mx-1 h-px w-5 bg-neutral-50" aria-hidden />}
           </li>
         )

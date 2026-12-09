@@ -60,7 +60,7 @@ export function ReportsFilters({ filters, preset, agents, t, disabled = false, n
   return (
     <div role="group" aria-label={t("filtersAria")} className="flex flex-col gap-3" data-testid="report-filters">
       <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap sm:gap-3">
-        <div role="group" aria-label={t("rangeAria")} className="col-span-2 inline-flex gap-0.5 overflow-x-auto rounded-lg border border-neutral-50 bg-neutral-10 p-1 sm:col-span-1">
+        <div role="group" aria-label={t("rangeAria")} className="col-span-2 inline-flex gap-0.5 overflow-x-auto rounded-lg border border-border bg-muted p-1 sm:col-span-1">
           {REPORT_PRESETS.map((days) => (
             <button
               key={days}
@@ -69,8 +69,8 @@ export function ReportsFilters({ filters, preset, agents, t, disabled = false, n
               aria-pressed={!custom && preset === days}
               onClick={() => choosePreset(days)}
               className={cn(
-                "h-8 flex-1 whitespace-nowrap rounded-md px-3 text-body-13 font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60 sm:flex-none",
-                !custom && preset === days ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-700 hover:text-neutral-900"
+                "h-8 flex-1 whitespace-nowrap rounded-md px-3 text-label font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60 sm:flex-none",
+                !custom && preset === days ? "bg-white text-foreground shadow-sm" : "text-neutral-700 hover:text-foreground"
               )}
             >
               {t(PRESET_KEY[days])}
@@ -83,8 +83,8 @@ export function ReportsFilters({ filters, preset, agents, t, disabled = false, n
             aria-expanded={custom}
             onClick={() => setCustom((v) => !v)}
             className={cn(
-              "h-8 flex-1 whitespace-nowrap rounded-md px-3 text-body-13 font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60 sm:flex-none",
-              custom || preset === "custom" ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-700 hover:text-neutral-900"
+              "h-8 flex-1 whitespace-nowrap rounded-md px-3 text-label font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60 sm:flex-none",
+              custom || preset === "custom" ? "bg-white text-foreground shadow-sm" : "text-neutral-700 hover:text-foreground"
             )}
           >
             {t("rangeCustom")}
@@ -127,7 +127,7 @@ export function ReportsFilters({ filters, preset, agents, t, disabled = false, n
       </div>
 
       {custom && (
-        <div className="flex flex-wrap items-end gap-3 rounded-[12px] border border-neutral-50 bg-neutral-10 p-3">
+        <div className="flex flex-wrap items-end gap-3 rounded-control border border-border bg-muted p-3">
           <div className="w-full min-[400px]:w-40">
             <TextInput size="small" type="date" name="report-from" label={t("rangeFrom")} aria-label={t("rangeFrom")} value={from} max={to || today} onChange={(e) => setFrom(e.target.value)} />
           </div>
@@ -138,7 +138,7 @@ export function ReportsFilters({ filters, preset, agents, t, disabled = false, n
             {t("rangeApply")}
           </button>
           {error && (
-            <p role="alert" className="basis-full text-body-12 text-error-dark">
+            <p role="alert" className="basis-full text-caption text-error-dark">
               {error}
             </p>
           )}

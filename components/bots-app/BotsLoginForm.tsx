@@ -164,16 +164,16 @@ export function BotsLoginForm({ googleEnabled }: Props) {
       {step === "credentials" ? (
         <>
           <header className="flex flex-col gap-2">
-            <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-neutral-900">
+            <h1 className="text-display font-semibold leading-tight tracking-tight text-foreground">
               {t("loginTitle")}
             </h1>
-            <p className="text-body-14 text-neutral-500">{t("loginSubtitle")}</p>
+            <p className="text-copy text-muted-foreground">{t("loginSubtitle")}</p>
           </header>
 
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-[10px] border border-error-lighter bg-error-clean px-3.5 py-3 text-body-13 text-error-darkest"
+              className="flex items-start gap-2.5 rounded-control border border-error-lighter bg-error-clean px-3.5 py-3 text-label text-error-darkest"
             >
               <Warning2 size={16} className="mt-0.5 shrink-0" aria-hidden />
               <span>{error}</span>
@@ -206,7 +206,7 @@ export function BotsLoginForm({ googleEnabled }: Props) {
               hideRequiredMark
             />
             <div className="flex justify-end">
-              <Link href="/recover-password" className="text-body-13 font-semibold text-primary-dark hover:underline">
+              <Link href="/recover-password" className="text-label font-semibold text-primary-dark hover:underline">
                 {t("loginForgot")}
               </Link>
             </div>
@@ -219,7 +219,7 @@ export function BotsLoginForm({ googleEnabled }: Props) {
             <>
               <div className="flex items-center gap-3" role="separator">
                 <span className="h-px flex-1 bg-neutral-50" />
-                <span className="text-body-12 text-neutral-300">{t("loginOr")}</span>
+                <span className="text-caption text-neutral-300">{t("loginOr")}</span>
                 <span className="h-px flex-1 bg-neutral-50" />
               </div>
               <Button
@@ -237,7 +237,7 @@ export function BotsLoginForm({ googleEnabled }: Props) {
             </>
           )}
 
-          <p className="text-center text-body-13 text-neutral-400">
+          <p className="text-center text-label text-muted-foreground">
             {t("loginNoAccount")}{" "}
             <Link href={BOTS_ROUTES.signup} className="font-semibold text-primary-dark hover:underline">
               {t("loginCreateAccount")}
@@ -249,7 +249,7 @@ export function BotsLoginForm({ googleEnabled }: Props) {
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-[10px] border border-error-lighter bg-error-clean px-3.5 py-3 text-body-13 text-error-darkest"
+              className="flex items-start gap-2.5 rounded-control border border-error-lighter bg-error-clean px-3.5 py-3 text-label text-error-darkest"
             >
               <Warning2 size={16} className="mt-0.5 shrink-0" aria-hidden />
               <span>{error}</span>

@@ -61,8 +61,8 @@ export function inboxHref(conversation: NonNullable<FunnelRow["conversation"]>):
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[112px_minmax(0,1fr)]">
-      <dt className="text-body-13 text-neutral-500">{label}</dt>
-      <dd className="min-w-0 text-body-13 text-neutral-900">{children}</dd>
+      <dt className="text-label text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-label text-foreground">{children}</dd>
     </div>
   )
 }
@@ -76,7 +76,7 @@ export const editCurrency = (row: FunnelRow): string => row.deal?.currency || "U
 /** The value as text: in the deal's own currency, or "No value" (never a zero) when it has none. */
 function DealValue({ row, t, language }: { row: FunnelRow; t: AttendeFunnelT; language: string }) {
   const value = formatDealValue(row.deal, language)
-  return <span className={cn("truncate tabular-nums", !value && "text-neutral-500")}>{value ?? t("dealNoValue")}</span>
+  return <span className={cn("truncate tabular-nums", !value && "text-muted-foreground")}>{value ?? t("dealNoValue")}</span>
 }
 
 /** Inline edit of the deal value (the CRM's estimated revenue). */
@@ -226,18 +226,18 @@ export function DealDrawer(props: Props) {
       <SheetContent
         side="right"
         hideCloseButton
-        className="flex w-full flex-col gap-0 overflow-y-auto border-neutral-50 bg-white p-0 text-neutral-900 dark:bg-white sm:max-w-[440px]"
+        className="flex w-full flex-col gap-0 overflow-y-auto p-0 sm:max-w-[440px]"
         // An inline editor handles its own Escape (cancel) instead of closing the drawer.
         onEscapeKeyDown={(e) => {
           if ((e.target as HTMLElement | null)?.closest?.("[data-escape-local]")) e.preventDefault()
         }}
       >
-        <SheetHeader className="sticky top-0 z-10 gap-0 border-b border-neutral-50 bg-white px-5 py-4 text-left sm:px-6">
+        <SheetHeader className="sticky top-0 z-10 gap-0 border-b border-border bg-surface px-5 py-4 text-left sm:px-6">
           <div className="flex items-start gap-3">
             {row && <Avatar name={rowAvatarName(row)} url={row.contact?.avatarUrl} size={40} />}
             <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
-              <SheetTitle className="truncate text-body-16 font-semibold text-neutral-900">{name}</SheetTitle>
-              <SheetDescription className="truncate text-body-13 text-neutral-500">{subtitle || t("drawerTitle")}</SheetDescription>
+              <SheetTitle className="truncate">{name}</SheetTitle>
+              <SheetDescription className="truncate text-label text-muted-foreground">{subtitle || t("drawerTitle")}</SheetDescription>
             </div>
             {row?.contact && !editingContact && (
               <IconAction label={t("editContact")} onClick={() => setEditingContact(true)}>
@@ -252,7 +252,7 @@ export function DealDrawer(props: Props) {
 
         {!row ? (
           <div className="flex flex-col items-start gap-3 p-6" data-testid="deal-not-loaded">
-            <p className="text-body-14 text-neutral-700" aria-live="polite">
+            <p className="text-copy text-neutral-700" aria-live="polite">
               {loadingMore ? t("loading") : t("drawerNotLoaded")}
             </p>
             {canLoadMore && !loadingMore && (
@@ -262,7 +262,7 @@ export function DealDrawer(props: Props) {
             )}
           </div>
         ) : (
-          <div className="flex flex-1 flex-col divide-y divide-neutral-50">
+          <div className="flex flex-1 flex-col divide-y divide-border">
             {editingContact && row.contact && (
               <div className="p-5 sm:px-6">
                 <DealContactForm
@@ -299,7 +299,7 @@ export function DealDrawer(props: Props) {
                 <p
                   role={myFeedback?.kind === "error" ? "alert" : "status"}
                   aria-live="polite"
-                  className={cn("text-body-12 empty:hidden", myFeedback?.kind === "error" ? "text-error-dark" : "text-neutral-500")}
+                  className={cn("text-caption empty:hidden", myFeedback?.kind === "error" ? "text-error-dark" : "text-muted-foreground")}
                 >
                   {moving ? t("drawerMoving") : (myFeedback?.text ?? "")}
                 </p>
@@ -329,13 +329,13 @@ export function DealDrawer(props: Props) {
                           <span className="truncate">{row.owner.name || t("unnamed")}</span>
                         </>
                       ) : (
-                        <span className="text-neutral-500">{t("unassigned")}</span>
+                        <span className="text-muted-foreground">{t("unassigned")}</span>
                       )
                     }
                     options={ownerOptions}
                     selected={row.owner?.id ?? NO_OWNER}
                     disabled={!dealRef}
-                    className="h-8 border-transparent px-2 hover:border-neutral-50"
+                    className="h-8 border-transparent px-2 hover:border-border"
                     onSelect={(id) => {
                       const owner = id === NO_OWNER ? null : owners.find((o) => o.id === id)
                       void saveDeal({ ownerId: id === NO_OWNER ? null : id }, { owner: owner ? { id: owner.id, name: owner.name, avatarUrl: null } : null })
@@ -354,14 +354,14 @@ export function DealDrawer(props: Props) {
                           ))}
                         </span>
                       ) : (
-                        <span className="text-neutral-500">{t("drawerNoLabels")}</span>
+                        <span className="text-muted-foreground">{t("drawerNoLabels")}</span>
                       )
                     }
                     options={labelOptions}
                     emptyText={t("labelsNoneToPick")}
                     selected={row.labels.map((l) => l.id)}
                     disabled={!dealRef}
-                    className="h-auto min-h-8 border-transparent px-2 py-1 hover:border-neutral-50"
+                    className="h-auto min-h-8 border-transparent px-2 py-1 hover:border-border"
                     onSelect={(ids) => {
                       const next = ids.map((id) => {
                         const known = row.labels.find((l) => l.id === id)
@@ -376,8 +376,8 @@ export function DealDrawer(props: Props) {
                   {conversation ? (
                     <span className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                       <span className="flex min-w-0 flex-col">
-                        <span className="truncate text-neutral-900">{t("conversationSummary", { channel: t(CHANNEL_KEY[conversation.channel]), handling: t(HANDLING_KEY[conversation.handling]) })}</span>
-                        <span className="truncate text-body-12 text-neutral-500">
+                        <span className="truncate text-foreground">{t("conversationSummary", { channel: t(CHANNEL_KEY[conversation.channel]), handling: t(HANDLING_KEY[conversation.handling]) })}</span>
+                        <span className="truncate text-caption text-muted-foreground">
                           {formatRelativeTime(conversation.lastMessageAt ?? row.lastMessageAt, now, language) || t("noMessages")}
                         </span>
                       </span>
@@ -387,12 +387,12 @@ export function DealDrawer(props: Props) {
                       </Link>
                     </span>
                   ) : (
-                    <span className="text-neutral-500">{t("drawerNoConversation")}</span>
+                    <span className="text-muted-foreground">{t("drawerNoConversation")}</span>
                   )}
                 </Detail>
               </dl>
               {dealStatus && (
-                <p role={dealStatus.kind === "error" ? "alert" : "status"} className={cn("text-body-12", dealStatus.kind === "error" ? "text-error-dark" : "text-neutral-500")}>
+                <p role={dealStatus.kind === "error" ? "alert" : "status"} className={cn("text-caption", dealStatus.kind === "error" ? "text-error-dark" : "text-muted-foreground")}>
                   {dealStatus.text}
                 </p>
               )}
@@ -414,7 +414,7 @@ export function DealDrawer(props: Props) {
               </div>
             )}
 
-            <p className="px-5 py-4 text-body-12 text-neutral-500 sm:px-6">
+            <p className="px-5 py-4 text-caption text-muted-foreground sm:px-6">
               {t("drawerMeta", { created: formatDateTime(row.createdAt, language), updated: formatDateTime(row.updatedAt, language) })}
             </p>
           </div>

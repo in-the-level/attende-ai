@@ -19,7 +19,7 @@ export function LocationText({ location, t }: { location: PublicBookingPage["loc
 /** The workspace logo (or a neutral placeholder), JSYNQ's round avatar slot. */
 export function CompanyAvatar({ logoUrl, size }: { logoUrl: string | null; size: "md" | "lg" }) {
   return (
-    <div className={cn("flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-neutral-10", size === "lg" ? "size-[72px] sm:size-[88px]" : "size-14 sm:size-16")}>
+    <div className={cn("flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted", size === "lg" ? "size-[72px] sm:size-[88px]" : "size-14 sm:size-16")}>
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={logoUrl} alt="" className="size-full object-cover" />
@@ -36,9 +36,9 @@ export function BookingPageHeader({ page, t }: { page: PublicBookingPage; t: Pub
     <div className="flex items-center gap-4">
       <CompanyAvatar logoUrl={page.company.logoUrl} size="md" />
       <div className="min-w-0">
-        <p className="truncate text-body-14 font-semibold text-neutral-500">{page.company.name}</p>
-        <h1 className="text-body-18 font-semibold text-neutral-900">{page.title}</h1>
-        <p className="flex flex-wrap items-center gap-x-2 text-body-14 text-neutral-500">
+        <p className="truncate text-copy font-semibold text-muted-foreground">{page.company.name}</p>
+        <h1 className="text-title font-semibold text-foreground">{page.title}</h1>
+        <p className="flex flex-wrap items-center gap-x-2 text-copy text-muted-foreground">
           <span>{t("pbDuration", { minutes: page.durationMinutes })}</span>
           <span aria-hidden="true">·</span>
           <LocationText location={page.location} t={t} />

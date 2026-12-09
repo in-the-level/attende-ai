@@ -61,7 +61,7 @@ function Media({ message, t }: { message: ThreadMessage; t: AttendeInboxT }) {
       href={message.mediaUrl ?? undefined}
       target="_blank"
       rel="noopener noreferrer"
-      className="mb-1 flex items-center gap-2 rounded-lg bg-black/5 px-2.5 py-2 text-body-13 text-inherit no-underline"
+      className="mb-1 flex items-center gap-2 rounded-lg bg-black/5 px-2.5 py-2 text-label text-inherit no-underline"
     >
       <DocumentText1 size={16} aria-hidden />
       <span className="truncate">{message.fileName ?? t("attachment")}</span>
@@ -83,18 +83,18 @@ export const MessageBubble = memo(function MessageBubble({ message, grouped, lan
     <div className={cn("flex flex-col", outbound ? "items-end" : "items-start", grouped ? "mt-0.5" : "mt-3")}>
       <div
         className={cn(
-          "max-w-[min(85%,34rem)] rounded-[14px] px-[13px] py-[9px] text-body-14 leading-[1.45] sm:max-w-[min(62%,34rem)]",
-          !outbound && "rounded-bl-[4px] border border-neutral-50 bg-white text-neutral-900",
+          "max-w-[min(85%,34rem)] rounded-card px-[13px] py-[9px] text-copy leading-[1.45] sm:max-w-[min(62%,34rem)]",
+          !outbound && "rounded-bl-[4px] border border-border bg-white text-foreground",
           outbound && message.author === "human" && "rounded-br-[4px] bg-info-dark text-white",
           outbound && machine && "rounded-br-[4px] bg-primary-dark text-white",
-          outbound && message.author === "unknown" && "rounded-br-[4px] border border-neutral-100 bg-neutral-10 text-neutral-900",
+          outbound && message.author === "unknown" && "rounded-br-[4px] border border-neutral-100 bg-muted text-foreground",
           failed && "ring-2 ring-error-dark",
           message.status === "sending" && "opacity-70"
         )}
       >
         {author && <span className="sr-only">{t("srAuthor", { author })} </span>}
         {message.deleted ? (
-          <span className={cn("italic", outbound && message.author !== "unknown" ? "text-white/80" : "text-neutral-500")}>{t("deletedMessage")}</span>
+          <span className={cn("italic", outbound && message.author !== "unknown" ? "text-white/80" : "text-muted-foreground")}>{t("deletedMessage")}</span>
         ) : (
           <>
             <Media message={message} t={t} />
@@ -104,7 +104,7 @@ export const MessageBubble = memo(function MessageBubble({ message, grouped, lan
         <span
           className={cn(
             "mt-1 flex flex-wrap items-center justify-end gap-x-1 text-body-11",
-            outbound && message.author !== "unknown" ? "text-white/80" : "text-neutral-500"
+            outbound && message.author !== "unknown" ? "text-white/80" : "text-muted-foreground"
           )}
         >
           {!grouped && author && message.author !== "contact" && (
@@ -128,9 +128,9 @@ export const MessageBubble = memo(function MessageBubble({ message, grouped, lan
           )}
         </span>
       </div>
-      {failed && !localFailed && <p className="mt-1 text-body-12 text-error-dark">{t("statusFailedHelp")}</p>}
+      {failed && !localFailed && <p className="mt-1 text-caption text-error-dark">{t("statusFailedHelp")}</p>}
       {localFailed && (
-        <div className="mt-1 flex items-center gap-3 text-body-12" role="alert">
+        <div className="mt-1 flex items-center gap-3 text-caption" role="alert">
           <span className="flex items-center gap-1 text-error-dark">
             <Danger size={13} aria-hidden />
             {sendFailedText(message.error, t)}

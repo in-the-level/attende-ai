@@ -30,9 +30,9 @@ const ANY = "__any__"
 
 /** Popover surface shared by the toolbar popovers: full width on a phone, a fixed width from `sm` up. */
 const PANEL_CLASS =
-  "z-[400] flex max-h-[min(640px,var(--radix-popover-content-available-height))] flex-col rounded-xl border border-neutral-50 bg-white p-0 text-neutral-900 shadow-[var(--bots-shadow-lift)]"
+  "z-[400] flex max-h-[min(640px,var(--radix-popover-content-available-height))] flex-col rounded-control border border-border bg-white p-0 text-foreground shadow-[var(--bots-shadow-lift)]"
 
-const TRIGGER_CLASS = "h-9 data-[state=open]:border-neutral-200 data-[state=open]:bg-neutral-10"
+const TRIGGER_CLASS = "h-9 data-[state=open]:border-neutral-200 data-[state=open]:bg-muted"
 
 type Options = FunnelFilterOptions | null
 type Named = { id: string; name: string }
@@ -61,7 +61,7 @@ function Field({ label, children }: { label: string; children: (labelId: string)
   const id = useId()
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <span id={id} className="text-body-12 font-medium text-neutral-700">
+      <span id={id} className="text-caption font-medium text-neutral-700">
         {label}
       </span>
       {children(id)}
@@ -73,14 +73,14 @@ function Field({ label, children }: { label: string; children: (labelId: string)
 function Segmented<V extends string>({ name, legend, value, options, onChange }: { name: string; legend: string; value: V; options: { value: V; label: string }[]; onChange: (v: V) => void }) {
   return (
     <fieldset className="flex min-w-0 flex-col gap-1.5">
-      <legend className="mb-1.5 text-body-12 font-medium text-neutral-700">{legend}</legend>
-      <div className="flex gap-1 rounded-lg border border-neutral-50 bg-neutral-10 p-1">
+      <legend className="mb-1.5 text-caption font-medium text-neutral-700">{legend}</legend>
+      <div className="flex gap-1 rounded-lg border border-border bg-muted p-1">
         {options.map((o) => (
           <label
             key={o.value}
             className={cn(
-              "flex min-h-7 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-md px-2 py-1 text-center text-body-12 font-medium leading-4 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary",
-              value === o.value ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-700 hover:text-neutral-900"
+              "flex min-h-7 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-md px-2 py-1 text-center text-caption font-medium leading-4 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary",
+              value === o.value ? "bg-white text-foreground shadow-sm" : "text-neutral-700 hover:text-foreground"
             )}
           >
             <input type="radio" name={name} className="sr-only" value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} />
@@ -96,7 +96,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   const id = useId()
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h3 id={id} className="text-body-13 font-semibold text-neutral-900">
+      <h3 id={id} className="text-label font-semibold text-foreground">
         {title}
       </h3>
       <div className="grid gap-3 sm:grid-cols-2">{children}</div>
@@ -170,8 +170,8 @@ export function FiltersPopover({ filters, options, t, tn, onApply }: FiltersPopo
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" collisionPadding={16} aria-labelledby={titleId} className={cn(PANEL_CLASS, "w-[calc(100vw-32px)] sm:w-[520px]")}>
-        <div className="flex items-center justify-between gap-3 border-b border-neutral-50 py-2 pl-4 pr-2">
-          <h2 id={titleId} className="text-body-14 font-semibold text-neutral-900">
+        <div className="flex items-center justify-between gap-3 border-b border-border py-2 pl-4 pr-2">
+          <h2 id={titleId} className="text-copy font-semibold text-foreground">
             {t("filtersTitle")}
           </h2>
           <IconAction label={t("filtersClose")} onClick={() => setOpen(false)}>
@@ -286,10 +286,10 @@ export function FiltersPopover({ filters, options, t, tn, onApply }: FiltersPopo
             </Field>
           </Group>
 
-          {options?.failed && <p className="text-body-12 text-neutral-700">{t("filtersOptionsError")}</p>}
+          {options?.failed && <p className="text-caption text-neutral-700">{t("filtersOptionsError")}</p>}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-neutral-50 px-4 py-3">
+        <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3">
           <button type="button" onClick={clearAll} className={actionClass({ variant: "ghost", size: "sm" })}>
             {t("filtersClearAll")}
           </button>
@@ -346,16 +346,16 @@ export function ActiveFilterChips({ filters: f, options, t, language, onRemove, 
           const [name, value] = describe(key)
           const text = t("chipValue", { name, value })
           return (
-            <li key={key} className="inline-flex h-8 max-w-full items-center gap-1 rounded-full border border-neutral-50 bg-neutral-10 pl-3 pr-1 text-body-12 text-neutral-700">
+            <li key={key} className="inline-flex h-8 max-w-full items-center gap-1 rounded-full border border-border bg-muted pl-3 pr-1 text-caption text-neutral-700">
               <span className="truncate">
-                {name}: <span className="font-semibold text-neutral-900">{value}</span>
+                {name}: <span className="font-semibold text-foreground">{value}</span>
               </span>
               <button
                 type="button"
                 aria-label={t("removeFilter", { name: text })}
                 title={t("removeFilter", { name: text })}
                 onClick={() => onRemove(clearSecondaryFilter(key))}
-                className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-50 hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-50 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
               >
                 <CloseCircle size={14} aria-hidden />
               </button>
@@ -383,7 +383,7 @@ type DisplayProps = {
   onMaskPhone: (mask: boolean) => void
 }
 
-const CHECK_ROW = "flex h-9 items-center gap-2.5 rounded-lg px-2 text-body-13 text-neutral-900"
+const CHECK_ROW = "flex h-9 items-center gap-2.5 rounded-lg px-2 text-label text-foreground"
 
 /** "Columns" (deals) or "Display" (contacts): which columns show, rows per load and the phone mask. Applies live. */
 export function DisplayPopover({ deals, columns, pageSize, maskPhone, t, language, onColumns, onPageSize, onMaskPhone }: DisplayProps) {
@@ -404,11 +404,11 @@ export function DisplayPopover({ deals, columns, pageSize, maskPhone, t, languag
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3" data-testid="funnel-display">
           {deals && (
             <fieldset className="flex flex-col">
-              <legend className="px-2 pb-1 text-body-12 font-semibold text-neutral-700">{t("columnsLegend")}</legend>
+              <legend className="px-2 pb-1 text-caption font-semibold text-neutral-700">{t("columnsLegend")}</legend>
               {FUNNEL_COLUMNS.map((c) => {
                 const required = REQUIRED_COLUMNS.includes(c)
                 return (
-                  <label key={c} className={cn(CHECK_ROW, required ? "opacity-60" : "cursor-pointer hover:bg-neutral-10")}>
+                  <label key={c} className={cn(CHECK_ROW, required ? "opacity-60" : "cursor-pointer hover:bg-muted")}>
                     <input
                       type="checkbox"
                       className="size-4 accent-primary"
@@ -422,7 +422,7 @@ export function DisplayPopover({ deals, columns, pageSize, maskPhone, t, languag
               })}
             </fieldset>
           )}
-          <div className={cn("px-2", deals && "border-t border-neutral-50 pt-3")}>
+          <div className={cn("px-2", deals && "border-t border-border pt-3")}>
             <Segmented
               name="funnel-page-size"
               legend={t("pageSizeAria")}
@@ -431,9 +431,9 @@ export function DisplayPopover({ deals, columns, pageSize, maskPhone, t, languag
               onChange={(v) => onPageSize(Number(v) as PageSize)}
             />
           </div>
-          <fieldset className="flex flex-col border-t border-neutral-50 pt-3">
+          <fieldset className="flex flex-col border-t border-border pt-3">
             <legend className="sr-only">{t("privacyLegend")}</legend>
-            <label className={cn(CHECK_ROW, "cursor-pointer hover:bg-neutral-10")}>
+            <label className={cn(CHECK_ROW, "cursor-pointer hover:bg-muted")}>
               <input type="checkbox" className="size-4 accent-primary" checked={maskPhone} onChange={(e) => onMaskPhone(e.target.checked)} />
               {t("maskPhones")}
             </label>

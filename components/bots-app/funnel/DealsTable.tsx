@@ -34,11 +34,11 @@ function cell(column: FunnelColumn, row: FunnelRow, { t, language, now, onOpen }
                 e.stopPropagation()
                 onOpen(row)
               }}
-              className="truncate text-left text-body-14 font-medium text-neutral-900 hover:underline focus-visible:underline focus-visible:outline-none"
+              className="truncate text-left text-copy font-medium text-foreground hover:underline focus-visible:underline focus-visible:outline-none"
             >
               {name}
             </button>
-            {sub && <span className="truncate text-body-12 text-neutral-500">{sub}</span>}
+            {sub && <span className="truncate text-caption text-muted-foreground">{sub}</span>}
           </div>
         </div>
       )
@@ -48,7 +48,7 @@ function cell(column: FunnelColumn, row: FunnelRow, { t, language, now, onOpen }
     case "deal": {
       // `deal: null` is "no value", not zero (see the API contract); the amount keeps the deal's own currency.
       const value = formatDealValue(row.deal, language)
-      return value ? <span className="whitespace-nowrap tabular-nums text-neutral-900">{value}</span> : <span className="whitespace-nowrap text-neutral-500">{t("dealNoValue")}</span>
+      return value ? <span className="whitespace-nowrap tabular-nums text-foreground">{value}</span> : <span className="whitespace-nowrap text-muted-foreground">{t("dealNoValue")}</span>
     }
     case "owner":
       return row.owner ? (
@@ -57,7 +57,7 @@ function cell(column: FunnelColumn, row: FunnelRow, { t, language, now, onOpen }
           <span className="truncate">{row.owner.name || t("unnamed")}</span>
         </span>
       ) : (
-        <span className="text-neutral-500">{t("unassigned")}</span>
+        <span className="text-muted-foreground">{t("unassigned")}</span>
       )
     case "labels":
       return row.labels.length === 0 ? null : (
@@ -65,7 +65,7 @@ function cell(column: FunnelColumn, row: FunnelRow, { t, language, now, onOpen }
           {row.labels.slice(0, MAX_LABELS).map((l) => (
             <LabelPill key={l.id} text={l.text} color={l.color} />
           ))}
-          {row.labels.length > MAX_LABELS && <span className="text-body-11 text-neutral-500">{t("moreLabels", { count: row.labels.length - MAX_LABELS })}</span>}
+          {row.labels.length > MAX_LABELS && <span className="text-body-11 text-muted-foreground">{t("moreLabels", { count: row.labels.length - MAX_LABELS })}</span>}
         </span>
       )
     case "source":
@@ -75,7 +75,7 @@ function cell(column: FunnelColumn, row: FunnelRow, { t, language, now, onOpen }
       // Channel and who is answering are a hover away (and in the drawer), not a second line.
       const hint = row.conversation ? t("conversationSummary", { channel: t(CHANNEL_KEY[row.conversation.channel]), handling: t(HANDLING_KEY[row.conversation.handling]) }) : undefined
       const when = formatRelativeTime(at, now, language)
-      if (!when) return <span className="whitespace-nowrap text-neutral-500">{t("noMessages")}</span>
+      if (!when) return <span className="whitespace-nowrap text-muted-foreground">{t("noMessages")}</span>
       return (
         <span className="whitespace-nowrap text-neutral-700" title={hint}>
           {when}
@@ -105,7 +105,7 @@ const Row = memo(function Row({ row, columns, ctx, selected, index }: { row: Fun
       data-testid="funnel-row"
       aria-selected={selected}
       onClick={() => ctx.onOpen(row)}
-      className={cn("group cursor-pointer bg-white transition-colors hover:bg-neutral-10", selected && "bg-primary-clean hover:bg-primary-clean")}
+      className={cn("group cursor-pointer bg-white transition-colors hover:bg-muted", selected && "bg-primary-clean hover:bg-primary-clean")}
       style={{ height: ROW_HEIGHT }}
     >
       {columns.map((c) => (

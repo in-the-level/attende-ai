@@ -60,14 +60,14 @@ export function ReviewSummary({ template, form, lines, knownLines, documents, on
   return (
     <div className="flex flex-col gap-5">
       {pending.length > 0 && (
-        <section aria-labelledby="agent-review-pending" className="flex flex-col gap-3 rounded-2xl border border-warning-lighter bg-warning-clean p-4">
-          <h3 id="agent-review-pending" className="flex items-center gap-2 text-body-14 font-semibold text-neutral-900">
+        <section aria-labelledby="agent-review-pending" className="flex flex-col gap-3 rounded-card border border-warning-lighter bg-warning-clean p-4">
+          <h3 id="agent-review-pending" className="flex items-center gap-2 text-copy font-semibold text-foreground">
             <AlertTriangle className="size-4 text-warning-darkest" aria-hidden />
             {t("reviewPendingTitle")}
           </h3>
           <ul className="flex flex-col gap-3">
             {pending.map((item) => (
-              <li key={item.text} className="flex flex-col items-start gap-2 text-body-14 text-neutral-900 sm:flex-row sm:items-center sm:justify-between">
+              <li key={item.text} className="flex flex-col items-start gap-2 text-copy text-foreground sm:flex-row sm:items-center sm:justify-between">
                 <span>{item.text}</span>
                 <button type="button" onClick={() => onEdit(item.target)} className={actionClass({ variant: "secondary", size: "sm", className: "shrink-0" })}>
                   {item.action}
@@ -114,7 +114,7 @@ export function ReviewSummary({ template, form, lines, knownLines, documents, on
           ) : (
             <div className="flex flex-col gap-1">
               <span>{joinList(documents, appLanguage)}</span>
-              <span className="text-body-13 text-neutral-600">{t("reviewDocsWillSend")}</span>
+              <span className="text-label text-neutral-600">{t("reviewDocsWillSend")}</span>
             </div>
           )}
         </Row>
@@ -125,15 +125,15 @@ export function ReviewSummary({ template, form, lines, knownLines, documents, on
 
 function Section({ title, editLabel, editText, onEdit, children }: { title: string; editLabel: string; editText: string; onEdit: () => void; children: ReactNode }) {
   return (
-    <section className="flex flex-col rounded-2xl border border-neutral-border bg-white" aria-label={title}>
-      <div className="flex items-center justify-between gap-3 border-b border-neutral-50 px-4 py-2.5">
-        <h3 className="text-body-14 font-semibold text-neutral-900">{title}</h3>
+    <section className="flex flex-col rounded-card border border-border bg-white" aria-label={title}>
+      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
+        <h3 className="text-copy font-semibold text-foreground">{title}</h3>
         <button type="button" onClick={onEdit} aria-label={editLabel} className={actionClass({ variant: "ghost", size: "sm" })}>
           <Pencil className="size-3.5" aria-hidden />
           {editText}
         </button>
       </div>
-      <dl className="divide-y divide-neutral-50">{children}</dl>
+      <dl className="divide-y divide-border">{children}</dl>
     </section>
   )
 }
@@ -141,8 +141,8 @@ function Section({ title, editLabel, editText, onEdit, children }: { title: stri
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid gap-1 px-4 py-3 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-4">
-      <dt className="text-body-13 font-medium text-neutral-600">{label}</dt>
-      <dd className="min-w-0 whitespace-pre-line break-words text-body-14 text-neutral-900">{children}</dd>
+      <dt className="text-label font-medium text-neutral-600">{label}</dt>
+      <dd className="min-w-0 whitespace-pre-line break-words text-copy text-foreground">{children}</dd>
     </div>
   )
 }
@@ -183,7 +183,7 @@ function FieldValue({ field, form, t, language, appLanguage, empty }: { field: F
               <span className="font-medium">
                 {str(row.name)} · {str(row.price) || t("reviewPriceNone")}
               </span>
-              {str(row.description) && <span className="text-body-13 text-neutral-600">{str(row.description)}</span>}
+              {str(row.description) && <span className="text-label text-neutral-600">{str(row.description)}</span>}
             </li>
           ))}
         </ul>
@@ -199,7 +199,7 @@ function FieldValue({ field, form, t, language, appLanguage, empty }: { field: F
           {rows.map((row, i) => (
             <li key={i} className="flex flex-col">
               <span className="font-medium">{str(row[a])}</span>
-              <span className="text-body-13 text-neutral-700">{str(row[b])}</span>
+              <span className="text-label text-neutral-700">{str(row[b])}</span>
             </li>
           ))}
         </ul>

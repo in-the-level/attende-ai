@@ -25,17 +25,17 @@ export function ToggleRow({ title, description, checked, onCheckedChange, disabl
       disabled={disabled}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
-        "flex w-full items-center gap-4 rounded-xl border border-neutral-50 bg-white px-4 py-3.5 text-left transition-colors",
-        "hover:border-neutral-100 hover:bg-neutral-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+        "flex w-full items-center gap-4 rounded-control border border-border bg-white px-4 py-3.5 text-left transition-colors",
+        "hover:border-neutral-100 hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         "disabled:pointer-events-none disabled:opacity-50",
         className
       )}
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span id={`${id}-title`} className="text-body-14 font-semibold text-neutral-900">
+        <span id={`${id}-title`} className="text-copy font-semibold text-foreground">
           {title}
         </span>
-        <span id={`${id}-desc`} className="text-body-13 text-neutral-500">
+        <span id={`${id}-desc`} className="text-label text-muted-foreground">
           {description}
         </span>
       </span>

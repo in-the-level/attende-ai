@@ -24,7 +24,7 @@ export const agentDisplayName = (row: AgentBreakdownRow, t: AttendeReportsT): st
 
 /** A table cell for a value that can be missing: "No data" in words, never 0 or a lone dash. */
 function Value({ text, i18n, title }: { text: string | null; i18n: ReportsI18n; title?: string }) {
-  if (text === null) return <span className="text-neutral-500">{i18n.t("noData")}</span>
+  if (text === null) return <span className="text-muted-foreground">{i18n.t("noData")}</span>
   return <span title={title}>{text}</span>
 }
 
@@ -48,8 +48,8 @@ function TableCard({ title, hint, testId, children }: { title: string; hint?: st
   return (
     <PremiumCard className="flex min-w-0 flex-col gap-3 p-4 sm:p-5" data-testid={testId}>
       <div className="flex flex-col gap-1">
-        <h2 className="text-body-16 font-semibold text-neutral-900">{title}</h2>
-        {hint && <p className="text-body-13 text-neutral-700">{hint}</p>}
+        <h2 className="text-lead font-semibold text-foreground">{title}</h2>
+        {hint && <p className="text-label text-neutral-700">{hint}</p>}
       </div>
       {children}
     </PremiumCard>
@@ -62,13 +62,13 @@ export function AgentsTable({ rows, i18n }: { rows: AgentBreakdownRow[]; i18n: R
   return (
     <TableCard title={t("agentsTitle")} hint={t("agentsHint")} testId="agents-table">
       {rows.length === 0 ? (
-        <p className="py-6 text-center text-body-13 text-neutral-700">{t("agentsEmpty")}</p>
+        <p className="py-6 text-center text-label text-neutral-700">{t("agentsEmpty")}</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-neutral-50" role="region" aria-label={t("agentsTitle")} tabIndex={0}>
-          <table className="w-full min-w-[720px] text-body-13 tabular-nums">
-            <thead className="bg-neutral-10 text-body-12 text-neutral-700">
+        <div className="overflow-x-auto rounded-lg border border-border" role="region" aria-label={t("agentsTitle")} tabIndex={0}>
+          <table className="w-full min-w-[720px] text-label tabular-nums">
+            <thead className="bg-muted text-caption text-neutral-700">
               <tr>
-                <Th align="left" className={cn(STICKY_CELL, "bg-neutral-10")}>
+                <Th align="left" className={cn(STICKY_CELL, "bg-muted")}>
                   {t("colAgent")}
                 </Th>
                 <Th>{t("colConversations")}</Th>
@@ -81,7 +81,7 @@ export function AgentsTable({ rows, i18n }: { rows: AgentBreakdownRow[]; i18n: R
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.agentId ?? "none"} className="border-t border-neutral-50 text-neutral-900">
+                <tr key={r.agentId ?? "none"} className="border-t border-border text-foreground">
                   <th scope="row" className={cn(STICKY_CELL, "max-w-[200px] truncate px-3 py-2 text-left font-medium")} title={agentDisplayName(r, t)}>
                     {/* Agent names are user content: never translated. */}
                     {agentDisplayName(r, t)}
@@ -113,11 +113,11 @@ export function ChannelsTable({ rows, i18n }: { rows: ChannelBreakdownRow[]; i18
   if (rows.length === 0) return null
   return (
     <TableCard title={t("channelsTitle")} testId="channels-table">
-      <div className="overflow-x-auto rounded-lg border border-neutral-50" role="region" aria-label={t("channelsTitle")} tabIndex={0}>
-        <table className="w-full min-w-[640px] text-body-13 tabular-nums">
-          <thead className="bg-neutral-10 text-body-12 text-neutral-700">
+      <div className="overflow-x-auto rounded-lg border border-border" role="region" aria-label={t("channelsTitle")} tabIndex={0}>
+        <table className="w-full min-w-[640px] text-label tabular-nums">
+          <thead className="bg-muted text-caption text-neutral-700">
             <tr>
-              <Th align="left" className={cn(STICKY_CELL, "bg-neutral-10")}>
+              <Th align="left" className={cn(STICKY_CELL, "bg-muted")}>
                 {t("colChannel")}
               </Th>
               <Th>{t("colConversations")}</Th>
@@ -130,7 +130,7 @@ export function ChannelsTable({ rows, i18n }: { rows: ChannelBreakdownRow[]; i18
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.channel} className="border-t border-neutral-50 text-neutral-900">
+              <tr key={r.channel} className="border-t border-border text-foreground">
                 <th scope="row" className={cn(STICKY_CELL, "px-3 py-2 text-left font-medium")}>
                   {t(CHANNEL_LABEL[r.channel])}
                 </th>
@@ -154,7 +154,7 @@ export function ChannelsTable({ rows, i18n }: { rows: ChannelBreakdownRow[]; i18
 }
 
 export function TablesFootnote({ t }: { t: AttendeReportsT }) {
-  return <p className="text-body-12 leading-relaxed text-neutral-700">{t("tablesFootnote")}</p>
+  return <p className="text-caption leading-relaxed text-neutral-700">{t("tablesFootnote")}</p>
 }
 
 export function HandoffReasons({ reasons, i18n }: { reasons: HandoffReasonCount[]; i18n: ReportsI18n }) {
@@ -163,19 +163,19 @@ export function HandoffReasons({ reasons, i18n }: { reasons: HandoffReasonCount[
   return (
     <TableCard title={t("reasonsTitle")} hint={t("reasonsHint")} testId="handoff-reasons">
       {reasons.length === 0 ? (
-        <p className="py-4 text-center text-body-13 text-neutral-700">{t("reasonsEmpty")}</p>
+        <p className="py-4 text-center text-label text-neutral-700">{t("reasonsEmpty")}</p>
       ) : (
         <ul className="flex flex-col gap-2.5">
           {reasons.map((r) => (
             <li key={r.reason} className="flex flex-col gap-1">
-              <div className="flex items-baseline justify-between gap-3 text-body-13">
+              <div className="flex items-baseline justify-between gap-3 text-label">
                 {/* Free text written by rules and people: rendered as text only, never as markup, never translated. */}
-                <span className="min-w-0 truncate text-neutral-900" title={r.reason}>
+                <span className="min-w-0 truncate text-foreground" title={r.reason}>
                   {r.reason}
                 </span>
                 <span className="shrink-0 tabular-nums text-neutral-700">{tp("reasonCount", r.count)}</span>
               </div>
-              <span className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-10" aria-hidden>
+              <span className="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
                 <span className="block h-full rounded-full bg-[#4A8FD6] dark:bg-[#5497DA]" style={{ width: `${max > 0 ? (r.count / max) * 100 : 0}%` }} />
               </span>
             </li>

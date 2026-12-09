@@ -7,7 +7,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 const switchRootVariants = cva(
-  "peer inline-flex shrink-0 cursor-pointer items-center rounded-full border-2 border-input bg-muted/50 shadow-inner transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 !bg-muted/50 !data-[state=checked]:bg-muted/50 !data-[state=unchecked]:bg-muted/50",
+  "peer inline-flex shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary-dark data-[state=unchecked]:bg-input",
   {
     variants: {
       size: {
@@ -22,7 +22,7 @@ const switchRootVariants = cva(
 )
 
 const switchThumbVariants = cva(
-  "pointer-events-none block rounded-full border border-border/80 bg-background shadow-sm ring-0 transition-transform data-[state=unchecked]:translate-x-0 data-[state=unchecked]:!bg-muted-foreground/30 data-[state=checked]:!border-primary data-[state=checked]:!bg-primary data-[state=checked]:shadow-sm",
+  "pointer-events-none block rounded-full bg-[rgb(255_255_255)] shadow-sm ring-0 transition-transform data-[state=unchecked]:translate-x-0",
   {
     variants: {
       size: {

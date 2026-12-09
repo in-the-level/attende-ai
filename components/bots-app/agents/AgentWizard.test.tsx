@@ -46,10 +46,23 @@ const renderWizard = (over: Partial<Parameters<typeof AgentWizard>[0]> = {}) =>
 
 const user = () => userEvent.setup()
 
-/** Selects the "Qualify leads" card and continues. */
-async function pick(u: ReturnType<typeof user>) {
+/** Selects the "Qualify leads" card and continues: a new agent opens on the quick setup. */
+async function pickQuick(u: ReturnType<typeof user>) {
   await u.click(screen.getByRole("radio", { name: /Qualify leads/ }))
   await u.click(screen.getByRole("button", { name: "Continue with Qualify leads" }))
+  await screen.findByRole("heading", { name: "Tell us the essentials" })
+}
+
+/** From the quick setup, opens the full step-by-step setup (every question). */
+async function openFull(u: ReturnType<typeof user>) {
+  await screen.findByRole("heading", { name: "Tell us the essentials" })
+  await u.click(screen.getByRole("button", { name: "Set up every detail step by step" }))
+}
+
+/** Picks the model and opens the full step-by-step setup. */
+async function pick(u: ReturnType<typeof user>) {
+  await pickQuick(u)
+  await openFull(u)
 }
 
 /** Picks the model and fills the two question steps, ending on the channels step. */
@@ -100,7 +113,7 @@ describe("AgentWizard: picking a model", () => {
     expect(second).toHaveFocus()
     expect(screen.getByRole("button", { name: "Continue with Answer and route" })).toBeEnabled()
     await u.keyboard("{Enter}")
-    expect(await screen.findByRole("heading", { name: "About your business" })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Tell us the essentials" })).toBeInTheDocument()
     expect(window.location.search).toBe("?template=receptionist")
   })
 
@@ -110,10 +123,79 @@ describe("AgentWizard: picking a model", () => {
   })
 })
 
+describe("AgentWizard: quick setup", () => {
+  it("starts with the company name and the only connected line, and creates from one screen", async () => {
+    const u = user()
+    // Real templates ship default questions, so nothing hidden blocks the quick path.
+    const sdr = { ...sdrTemplateFixture, defaults: { ...sdrTemplateFixture.defaults, sdr: { goal: "qualify", qualificationQuestions: ["What are you looking for?"] } } }
+    renderWizard({ templates: [sdr], workspaceName: "Clínica Sorriso" })
+    await pickQuick(u)
+    expect(screen.getByLabelText(/Business name/)).toHaveValue("Clínica Sorriso")
+    expect(screen.getByRole("checkbox", { name: /Main/ })).toBeChecked()
+    expect(screen.getByText(/Step 1 of 2/)).toBeInTheDocument()
+
+    const description = screen.getByLabelText(/What the business does/)
+    expect(screen.getByText("0/60 characters to turn it on")).toBeInTheDocument()
+    await u.type(description, "We clean and whiten teeth for families, with evening and weekend hours.")
+    expect(screen.getByText(/Enough to turn it on/)).toBeInTheDocument()
+
+    createAttendeAgentAction.mockResolvedValueOnce({ success: true, data: agentViewFixture() })
+    await u.click(screen.getByRole("button", { name: "Create agent" }))
+    expect(await screen.findByRole("heading", { name: "Agent created, still paused" })).toBeInTheDocument()
+    expect(createAttendeAgentAction.mock.calls[0]![0]).toMatchObject({
+      templateKey: "sdr",
+      form: { businessName: "Clínica Sorriso", businessDescription: expect.stringMatching(/^We clean/) },
+      lines: [{ channel: "whatsapp", sessionId: "s1" }],
+    })
+  })
+
+  it("opens the full setup on the question that still needs an answer", async () => {
+    const u = user()
+    renderWizard({ workspaceName: "Clinic" })
+    await pickQuick(u)
+    await u.click(screen.getByRole("button", { name: "Create agent" }))
+    expect(await screen.findByRole("heading", { name: "How to qualify" })).toBeInTheDocument()
+    expect(screen.getByText("Please fix 1 item to continue.")).toBeInTheDocument()
+    expect(createAttendeAgentAction).not.toHaveBeenCalled()
+  })
+
+  it("blocks Create with a clear error when the business name is missing", async () => {
+    const u = user()
+    renderWizard()
+    await pickQuick(u)
+    await u.click(screen.getByRole("button", { name: "Create agent" }))
+    expect(screen.getByText("Please fix 1 item to continue.")).toBeInTheDocument()
+    expect(screen.getByLabelText(/Business name/)).toHaveAttribute("aria-invalid", "true")
+    expect(createAttendeAgentAction).not.toHaveBeenCalled()
+  })
+
+  it("keeps the answers when switching to every detail and back", async () => {
+    const u = user()
+    renderWizard()
+    await pickQuick(u)
+    await u.type(screen.getByLabelText(/Business name/), "Clinic")
+    await openFull(u)
+    expect(await screen.findByRole("heading", { name: "About your business" })).toHaveFocus()
+    expect(screen.getByLabelText(/Business name/)).toHaveValue("Clinic")
+    await u.click(screen.getByRole("button", { name: "Back to the quick setup" }))
+    expect(await screen.findByRole("heading", { name: "Tell us the essentials" })).toBeInTheDocument()
+    expect(screen.getByLabelText(/Business name/)).toHaveValue("Clinic")
+  })
+
+  it("leaves the channel open when more than one line could answer", async () => {
+    const u = user()
+    renderWizard({ lines: [LINE, { ...LINE, id: "s2", label: "Sales" }] })
+    await pickQuick(u)
+    expect(screen.getByRole("checkbox", { name: /Main/ })).not.toBeChecked()
+    expect(screen.getByRole("checkbox", { name: /Sales/ })).not.toBeChecked()
+  })
+})
+
 describe("AgentWizard: step validation and navigation", () => {
   it("blocks Continue with an error summary that links to the field", async () => {
     const u = user()
     renderWizard({ initialTemplateKey: "sdr" })
+    await openFull(u)
     await screen.findByRole("heading", { name: "About your business" })
     await u.click(screen.getByRole("button", { name: "Continue" }))
     const summary = screen.getByText("Please fix 1 item to continue.").closest("[role=alert]") as HTMLElement
@@ -131,6 +213,7 @@ describe("AgentWizard: step validation and navigation", () => {
   it("previews the first message in the agent's language, with the notice when it is on", async () => {
     const u = user()
     renderWizard({ initialTemplateKey: "sdr" })
+    await openFull(u)
     await u.type(await screen.findByLabelText(/Business name/), "Clinic")
     await u.type(screen.getByLabelText(/Agent name/), "Luna")
     const preview = screen.getByRole("figure", { name: "First message preview" })
@@ -151,6 +234,7 @@ describe("AgentWizard: step validation and navigation", () => {
   it("edits a structured price and sends the sentence the agent reads", async () => {
     const u = user()
     renderWizard({ initialTemplateKey: "sdr" })
+    await openFull(u)
     await u.type(await screen.findByLabelText(/Business name/), "Clinic")
     await u.click(screen.getByRole("button", { name: "Add a product or service" }))
     await u.type(screen.getByLabelText("Name"), "Cleaning")
@@ -170,6 +254,7 @@ describe("AgentWizard: step validation and navigation", () => {
   it("shows the included handoff cases apart and keeps extra rules editable", async () => {
     const u = user()
     renderWizard({ initialTemplateKey: "sdr" })
+    await openFull(u)
     await u.type(await screen.findByLabelText(/Business name/), "Clinic")
     await u.click(screen.getByRole("button", { name: "Continue" }))
     const input = await screen.findByLabelText(/Questions to ask/)
@@ -197,6 +282,7 @@ describe("AgentWizard: step validation and navigation", () => {
   it("separates the AI's hours from the team and shows the time zone", async () => {
     const u = user()
     renderWizard({ initialTemplateKey: "sdr" })
+    await openFull(u)
     await u.type(await screen.findByLabelText(/Business name/), "Clinic")
     await u.click(screen.getByRole("button", { name: "Continue" }))
     await screen.findByRole("heading", { name: "How to qualify" })
@@ -214,6 +300,7 @@ describe("AgentWizard: step validation and navigation", () => {
   it("sends the handoff to a chosen member, or to the whole team by default", async () => {
     const u = user()
     renderWizard({ initialTemplateKey: "sdr" })
+    await openFull(u)
     await u.type(await screen.findByLabelText(/Business name/), "Clinic")
     await u.click(screen.getByRole("button", { name: "Continue" }))
     await screen.findByRole("heading", { name: "How to qualify" })
@@ -235,6 +322,7 @@ describe("AgentWizard: step validation and navigation", () => {
   it("reorders and edits qualification questions", async () => {
     const u = user()
     renderWizard({ initialTemplateKey: "sdr" })
+    await openFull(u)
     await u.type(await screen.findByLabelText(/Business name/), "Clinic")
     await u.click(screen.getByRole("button", { name: "Continue" }))
     const input = await screen.findByLabelText(/Questions to ask/)
@@ -265,6 +353,7 @@ describe("AgentWizard: drafts", () => {
   it("restores answers and step after a refresh, and asks before starting over", async () => {
     const u = user()
     const first = renderWizard({ initialTemplateKey: "sdr" })
+    await openFull(u)
     await u.type(await screen.findByLabelText(/Business name/), "Clinic")
     await u.click(screen.getByRole("button", { name: "Continue" }))
     await screen.findByRole("heading", { name: "How to qualify" })
@@ -302,7 +391,10 @@ describe("AgentWizard: review, create and turn on", () => {
   async function toReview(u: ReturnType<typeof user>, withChannel = true) {
     renderWizard()
     await fillQuestions(u)
-    if (withChannel) await u.click(screen.getByRole("checkbox", { name: /Main/ }))
+    // The only connected line comes preselected.
+    const line = screen.getByRole("checkbox", { name: /Main/ })
+    expect(line).toBeChecked()
+    if (!withChannel) await u.click(line)
     await u.click(screen.getByRole("button", { name: "Continue" }))
     await u.click(await screen.findByRole("button", { name: /Skip for now/ }))
     await screen.findByRole("heading", { name: "Check everything before you create" })

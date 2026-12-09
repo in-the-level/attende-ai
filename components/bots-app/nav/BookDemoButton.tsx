@@ -26,12 +26,12 @@ export function BookDemoButton({ className, appearance = "outline", short = fals
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        "inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-body-14 font-semibold no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+        "inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-copy font-semibold no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
         appearance === "solid"
           ? "bg-primary text-white hover:bg-primary-dark"
           : appearance === "ghost"
-            ? "h-[34px] rounded-md px-2.5 text-body-13 font-medium text-neutral-700 hover:bg-neutral-10 hover:text-neutral-900"
-            : "border border-neutral-50 bg-white text-neutral-900 hover:bg-neutral-10",
+            ? "h-[34px] rounded-md px-2.5 text-label font-medium text-neutral-700 hover:bg-muted hover:text-foreground"
+            : "border border-border bg-white text-foreground hover:bg-muted",
         rail && "[[data-sidebar=collapsed]_&]:w-11 [[data-sidebar=collapsed]_&]:justify-center [[data-sidebar=collapsed]_&]:px-0",
         className
       )}

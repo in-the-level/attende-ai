@@ -31,16 +31,16 @@ export function BookingSlotList({ selectedDate, slots, selectedSlot, onSelectSlo
   }, [slots, selectedDate, visitorTimeZone])
 
   if (!selectedDate) {
-    return <div className="flex flex-1 items-center justify-center py-8 text-center text-body-14 text-neutral-300">{t("pbPickDate")}</div>
+    return <div className="flex flex-1 items-center justify-center py-8 text-center text-copy text-neutral-300">{t("pbPickDate")}</div>
   }
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
-      <h2 ref={headingRef} tabIndex={-1} className="shrink-0 text-body-14 font-semibold capitalize text-neutral-900 outline-none">
+      <h2 ref={headingRef} tabIndex={-1} className="shrink-0 text-copy font-semibold capitalize text-foreground outline-none">
         {dayHeaderFmt.format(selectedDate)}
       </h2>
       {daySlots.length === 0 ? (
-        <p className="text-body-14 text-neutral-300">{t("pbNoSlots")}</p>
+        <p className="text-copy text-neutral-300">{t("pbNoSlots")}</p>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-1">
           {daySlots.map((slot) => {
@@ -52,8 +52,8 @@ export function BookingSlotList({ selectedDate, slots, selectedSlot, onSelectSlo
                 aria-pressed={selected}
                 onClick={() => onSelectSlot(slot)}
                 className={cn(
-                  "shrink-0 rounded border px-4 py-2 text-center text-body-14 transition-colors",
-                  selected ? "border-primary bg-primary-clean font-semibold text-neutral-900" : "border-transparent bg-neutral-10 text-neutral-800 hover:bg-neutral-50"
+                  "shrink-0 rounded border px-4 py-2 text-center text-copy transition-colors",
+                  selected ? "border-primary bg-primary-clean font-semibold text-foreground" : "border-transparent bg-muted text-foreground hover:bg-neutral-50"
                 )}
               >
                 {timeFmt.format(new Date(slot.start))}

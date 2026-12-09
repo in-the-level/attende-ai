@@ -29,7 +29,7 @@ export function ConnectInfo({ channel }: { channel: Exclude<AutomationChannel, "
     >
       <PremiumCard className="flex flex-col items-start gap-5 p-5 sm:p-8">
         <ChannelGlyph channel={channel} className="size-14" />
-        <p className="text-body-14 leading-relaxed text-neutral-600">{instagram ? t("lineConnectInstagramBody") : t("lineConnectSmsBody")}</p>
+        <p className="text-copy leading-relaxed text-neutral-600">{instagram ? t("lineConnectInstagramBody") : t("lineConnectSmsBody")}</p>
         <a href={jsynqLinesUrl(channel)} target="_blank" rel="noopener noreferrer" className={actionClass({ size: "lg" })}>
           <ExternalLink className="size-4" aria-hidden />
           {t("lineManageInJsynq")}

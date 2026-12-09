@@ -36,12 +36,12 @@ export function PlanChoice({ value, onChange, plans }: Props) {
             aria-checked={selected}
             onClick={() => onChange(slug)}
             className={cn(
-              "flex flex-col gap-0.5 rounded-[10px] border px-3 py-2.5 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
-              selected ? "border-primary bg-primary-clean" : "border-neutral-50 bg-white hover:border-neutral-100"
+              "flex flex-col gap-0.5 rounded-control border px-3 py-2.5 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+              selected ? "border-primary bg-primary-clean" : "border-border bg-white hover:border-neutral-100"
             )}
           >
-            <span className="text-body-14 font-semibold text-neutral-900">{t(NAME_KEY[slug])}</span>
-            <span className="text-body-12 text-neutral-500">
+            <span className="text-copy font-semibold text-foreground">{t(NAME_KEY[slug])}</span>
+            <span className="text-caption text-muted-foreground">
               {price
                 ? t("signupPlanPrice", { price: formatSignupPrice(price, LOCALE[language]), interval: t("signupIntervalMonth") })
                 : t("cardThenPending")}

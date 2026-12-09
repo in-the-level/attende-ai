@@ -13,8 +13,8 @@ import { useBotsAppT } from "./useBotsAppT"
 function Field({ label, value }: { label: string; value?: string | null }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <dt className="text-body-12 font-medium text-neutral-500">{label}</dt>
-      <dd className="truncate text-body-14 text-neutral-900">{value || "—"}</dd>
+      <dt className="text-caption font-medium text-muted-foreground">{label}</dt>
+      <dd className="truncate text-copy text-foreground">{value || "—"}</dd>
     </div>
   )
 }
@@ -30,7 +30,7 @@ export function AccountView() {
     <PageLayout title={t("meTitle")} subtitle={t("meSubtitle")} width="narrow" className="flex flex-col gap-6">
       <PremiumCard className="flex flex-col gap-6 p-4 sm:p-6">
         <ProfilePhotoField />
-        <dl className="grid gap-5 border-t border-neutral-50 pt-5 sm:grid-cols-2">
+        <dl className="grid gap-5 border-t border-border pt-5 sm:grid-cols-2">
           <Field label={t("meName")} value={user?.name} />
           <Field label={t("meEmail")} value={user?.email} />
           <Field label={t("meWorkspace")} value={selectedWorkspace?.name} />
@@ -38,7 +38,7 @@ export function AccountView() {
         <a
           href={BOTS_BRAND.jsynqUrl}
           rel="noopener noreferrer"
-          className="inline-flex w-fit items-center gap-1.5 text-body-13 font-semibold text-primary-dark hover:underline"
+          className="inline-flex w-fit items-center gap-1.5 text-label font-semibold text-primary-dark hover:underline"
         >
           {t("meManageInJsynq")}
           <Export size={14} aria-hidden />
@@ -47,8 +47,8 @@ export function AccountView() {
 
       <PremiumCard className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-6">
         <div className="flex flex-col gap-1">
-          <h2 className="text-body-16 font-semibold text-neutral-900">{t("meSession")}</h2>
-          <p className="text-body-13 text-neutral-500">{t("meSignOutHint")}</p>
+          <h2 className="text-lead font-semibold text-foreground">{t("meSession")}</h2>
+          <p className="text-label text-muted-foreground">{t("meSignOutHint")}</p>
         </div>
         <button
           type="button"

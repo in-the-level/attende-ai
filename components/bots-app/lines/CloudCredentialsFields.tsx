@@ -9,7 +9,7 @@ import { useBotsAppT } from "../useBotsAppT"
 const META_PHONE_NUMBERS_URL = "https://business.facebook.com/latest/whatsapp_manager/phone_numbers"
 
 export const fieldInputClass = cn(
-  "h-11 w-full rounded-lg border border-neutral-100 bg-white px-3.5 text-body-14 text-neutral-900 transition-colors placeholder:text-neutral-300",
+  "h-11 w-full rounded-lg border border-neutral-100 bg-white px-3.5 text-copy text-foreground transition-colors placeholder:text-neutral-300",
   "hover:border-neutral-200 focus:border-primary-dark focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary/40"
 )
 
@@ -17,13 +17,13 @@ function Field({ id, label, hint, children, aside }: { id: string; label: string
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={id} className="text-body-13 font-semibold text-neutral-900">
+        <label htmlFor={id} className="text-label font-semibold text-foreground">
           {label}
         </label>
         {aside}
       </div>
       {children}
-      <p id={`${id}-hint`} className="text-body-12 leading-snug text-neutral-500">
+      <p id={`${id}-hint`} className="text-caption leading-snug text-muted-foreground">
         {hint}
       </p>
     </div>
@@ -53,7 +53,7 @@ export function PinInput({
       label={label}
       hint={hint}
       aside={
-        <span className={cn("text-body-12 font-medium tabular-nums", length === 6 ? "text-primary-dark" : "text-neutral-500")}>
+        <span className={cn("text-caption font-medium tabular-nums", length === 6 ? "text-primary-dark" : "text-muted-foreground")}>
           {t("connectCloudPinProgress", { count: length })}
         </span>
       }
@@ -76,7 +76,7 @@ export function PinInput({
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? t("connectCloudHidePin") : t("connectCloudShowPin")}
           aria-pressed={visible}
-          className="absolute inset-y-1 right-1 flex w-9 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-neutral-10 hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          className="absolute inset-y-1 right-1 flex w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
           {visible ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
         </button>
@@ -100,13 +100,13 @@ export function CloudCredentialsFields({ value, onChange, pinRequired }: Props) 
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1.5 rounded-xl border border-info-lighter bg-info-clean px-4 py-3">
-        <p className="text-body-13 text-info-darkest">{t("connectCloudChecklist")}</p>
+      <div className="flex flex-col gap-1.5 rounded-control border border-info-lighter bg-info-clean px-4 py-3">
+        <p className="text-label text-info-darkest">{t("connectCloudChecklist")}</p>
         <a
           href={META_PHONE_NUMBERS_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex w-fit items-center gap-1.5 rounded text-body-13 font-semibold text-info-darkest underline underline-offset-2 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          className="inline-flex w-fit items-center gap-1.5 rounded text-label font-semibold text-info-darkest underline underline-offset-2 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
           {t("connectCloudMetaLink")}
           <ExternalLink className="size-3.5" aria-hidden />

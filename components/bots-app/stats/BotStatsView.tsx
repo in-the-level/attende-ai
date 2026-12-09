@@ -41,7 +41,7 @@ export function BotStatsView({ bot, days, stats, series }: Props) {
       <div>
         <Link
           href={BOTS_ROUTES.bots}
-          className="inline-flex items-center gap-1.5 rounded text-body-13 font-medium text-neutral-500 no-underline hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          className="inline-flex items-center gap-1.5 rounded text-label font-medium text-muted-foreground no-underline hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
           <ArrowLeft size={14} aria-hidden />
           {t("back")}
@@ -50,8 +50,8 @@ export function BotStatsView({ bot, days, stats, series }: Props) {
 
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex max-w-2xl flex-col gap-1.5">
-          <h1 className="text-[22px] font-semibold leading-tight tracking-tight text-neutral-900 sm:text-[26px]">{t("title")}</h1>
-          <p className="text-body-14 text-neutral-500">{t("subtitle", { name: bot.name })}</p>
+          <h1 className="text-headline font-semibold leading-tight tracking-tight text-foreground sm:text-display">{t("title")}</h1>
+          <p className="text-copy text-muted-foreground">{t("subtitle", { name: bot.name })}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <StatsRangeSwitch current={days} basePath={statsPath} />
@@ -71,7 +71,7 @@ export function BotStatsView({ bot, days, stats, series }: Props) {
             <TrendChart series={series} />
           ) : (
             <p
-              className="rounded-lg border border-dashed border-neutral-100 bg-white px-4 py-6 text-center text-body-13 text-neutral-500"
+              className="rounded-lg border border-dashed border-neutral-100 bg-white px-4 py-6 text-center text-label text-muted-foreground"
               role="status"
             >
               {t("trendLoadError")}
@@ -81,7 +81,7 @@ export function BotStatsView({ bot, days, stats, series }: Props) {
             <StepFunnel steps={steps} flaggedIds={flagged} />
             <DropOffList top={top} enoughTraffic={steps.some((s) => !s.terminal && s.reached >= MIN_TRAFFIC)} />
           </div>
-          <p className="text-body-12 text-neutral-500">{t("statsNote")}</p>
+          <p className="text-caption text-muted-foreground">{t("statsNote")}</p>
         </>
       )}
     </div>

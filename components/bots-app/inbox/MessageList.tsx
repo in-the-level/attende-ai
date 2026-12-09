@@ -32,7 +32,7 @@ function DaySeparator({ iso, language }: { iso: string; language: string }) {
   const label = formatDate(iso, language, { weekday: "short", day: "numeric", month: "short" })
   return (
     <div className="my-4 flex justify-center">
-      <span className="text-body-11 font-semibold uppercase tracking-[0.03em] text-neutral-500">{label}</span>
+      <span className="text-body-11 font-semibold uppercase tracking-[0.03em] text-muted-foreground">{label}</span>
     </div>
   )
 }
@@ -160,7 +160,7 @@ export function MessageList({ messages, hasMore, loadingOlder, language, t, anno
           type="button"
           onClick={scrollToBottom}
           aria-label={t("jumpToLatest")}
-          className="absolute bottom-3 right-4 flex size-9 items-center justify-center rounded-full border border-neutral-50 bg-white text-neutral-700 shadow-md hover:bg-neutral-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          className="absolute bottom-3 right-4 flex size-9 items-center justify-center rounded-full border border-border bg-white text-neutral-700 shadow-md hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
           <ArrowDown2 size={16} aria-hidden />
         </button>

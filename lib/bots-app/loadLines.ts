@@ -3,6 +3,7 @@ import { listInstagramSessionsAction } from "actions/instagram-lite/sessions"
 import { listAdvancedAutomationsAction } from "actions/messaging-automations/advancedAutomations"
 import { listSmsSessionsAction } from "actions/sms-lite/sessions"
 import { listWhatsAppSessionsAction } from "actions/whatsapp-lite"
+import { perRequest } from "lib/perRequest"
 import { BOTS_ROUTES } from "components/bots-app/brand"
 import type { AutomationChannel } from "lib/automations/types"
 import {
@@ -15,6 +16,14 @@ import {
   mapWhatsAppSession,
   sortLines,
 } from "./lines"
+
+/**
+ * The three session lists, memoized per server render: the shell's channel alert and the page (/lines, the agent
+ * pages) read the same lists in one request, and JSYNQ is asked once. Outside a render (server actions) `cache` is a no-op.
+ */
+const listWhatsApp = perRequest(() => listWhatsAppSessionsAction())
+const listInstagram = perRequest(() => listInstagramSessionsAction())
+const listSms = perRequest(() => listSmsSessionsAction())
 
 /** The automation list is capped by the API; lines are few, so one page of automations is enough in practice. */
 const BOTS_PAGE_LIMIT = 100
@@ -40,9 +49,9 @@ const settle = async <T,>(promise: Promise<T>): Promise<T | null> => {
  */
 export async function loadLines({ withBots = true }: Options = {}): Promise<LinesLoadResult> {
   const [wa, ig, sms, bots, agents] = await Promise.all([
-    listWhatsAppSessionsAction(),
-    listInstagramSessionsAction(),
-    listSmsSessionsAction(),
+    listWhatsApp(),
+    listInstagram(),
+    listSms(),
     withBots ? settle(listAdvancedAutomationsAction({ limit: BOTS_PAGE_LIMIT })) : Promise.resolve(null),
     withBots ? settle(listWorkspaceAgentsAction()) : Promise.resolve(null),
   ])

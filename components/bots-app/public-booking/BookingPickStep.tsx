@@ -78,7 +78,7 @@ export function BookingPickStep(props: Props) {
         language={language}
         t={t}
       />
-      <p className="mt-4 flex items-center gap-1 text-body-12 text-neutral-300">
+      <p className="mt-4 flex items-center gap-1 text-caption text-neutral-300">
         <Global size={12} />
         {t("pbTimesIn", { zone: visitorTimeZoneLabel })}
       </p>
@@ -102,10 +102,10 @@ export function BookingPickStep(props: Props) {
     <div className="flex flex-col gap-4">
       <BookingPageHeader page={page} t={t} />
 
-      {page.location.kind === "jsynq_video" && <p className="text-body-12 text-neutral-300">{t("pbVideoInfoHint")}</p>}
+      {page.location.kind === "jsynq_video" && <p className="text-caption text-neutral-300">{t("pbVideoInfoHint")}</p>}
 
       {slotsLoadError && (
-        <div className="flex flex-col items-center gap-1 text-center text-body-14" role="alert">
+        <div className="flex flex-col items-center gap-1 text-center text-copy" role="alert">
           <p className="text-error">{t("pbLoadError")}</p>
           <button type="button" onClick={onRetry} className="font-semibold text-primary-dark underline">
             {t("pbRetry")}
@@ -115,9 +115,9 @@ export function BookingPickStep(props: Props) {
 
       {notice}
 
-      {noSlotsAhead && <p className="text-center text-body-14 text-neutral-500">{t("pbNoSlots")}</p>}
+      {noSlotsAhead && <p className="text-center text-copy text-muted-foreground">{t("pbNoSlots")}</p>}
 
-      <div className="flex flex-col rounded-2xl border border-neutral-50 bg-white shadow-sm" aria-busy={isLoadingSlots}>
+      <div className="flex flex-col rounded-card border border-border bg-white shadow-sm" aria-busy={isLoadingSlots}>
         {isMobile ? (
           !selectedDate ? (
             <div className="p-4 sm:p-6">{calendar}</div>
@@ -126,7 +126,7 @@ export function BookingPickStep(props: Props) {
               <button
                 type="button"
                 onClick={onClearDate}
-                className="mb-3 flex w-fit items-center gap-1 rounded px-2 py-1 text-body-14 font-semibold text-neutral-500 hover:bg-neutral-10"
+                className="mb-3 flex w-fit items-center gap-1 rounded px-2 py-1 text-copy font-semibold text-muted-foreground hover:bg-muted"
               >
                 <ArrowLeft size={16} />
                 {t("pbBack")}
@@ -136,7 +136,7 @@ export function BookingPickStep(props: Props) {
           )
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2">
-            <div className="p-4 sm:p-6 md:border-r md:border-neutral-50">{calendar}</div>
+            <div className="p-4 sm:p-6 md:border-r md:border-border">{calendar}</div>
             <div className="relative min-h-[240px]">
               {/* Absolutely positioned so the times never grow the row: it sizes to the calendar and this scrolls. */}
               <div className="flex flex-col p-4 sm:p-6 md:absolute md:inset-0">{slotList}</div>
@@ -144,14 +144,14 @@ export function BookingPickStep(props: Props) {
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-3 border-t border-neutral-50 px-4 py-3 sm:px-6">
-          <p className="min-w-0 text-body-12 font-semibold text-neutral-500">{selectedSlotSummary}</p>
+        <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-6">
+          <p className="min-w-0 text-caption font-semibold text-muted-foreground">{selectedSlotSummary}</p>
           <Button
             type="button"
             size="sm"
             disabled={!selectedSlot}
             onClick={onNext}
-            className="shrink-0 gap-1 bg-primary px-4 text-body-14 font-semibold text-white hover:bg-primary-dark"
+            className="shrink-0 gap-1 bg-primary px-4 text-copy font-semibold text-white hover:bg-primary-dark"
           >
             {t("pbNext")}
             <ArrowRight size={14} />

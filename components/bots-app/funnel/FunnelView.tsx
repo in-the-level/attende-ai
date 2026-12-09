@@ -479,7 +479,7 @@ export function FunnelView({ initial }: { initial: FunnelInitial }) {
       }
     >
       {exportError && ui.tab === "deals" && (
-        <p role="alert" className="mb-4 rounded-lg border border-error-light bg-error-clean px-3 py-2 text-body-13 text-error-darkest">
+        <p role="alert" className="mb-4 rounded-lg border border-error-light bg-error-clean px-3 py-2 text-label text-error-darkest">
           {exportError}
         </p>
       )}
@@ -606,8 +606,8 @@ function ListBody<T>({ list, filtered, contacts = false, t, tn, onRetry, onClear
     // A partial page can be empty while more may match further down: offer to keep looking instead of "nothing".
     if (list.hasMore) {
       return (
-        <div className="flex flex-col items-center gap-3 rounded-[14px] border border-dashed border-neutral-100 px-6 py-10 text-center">
-          <p className="text-body-14 text-neutral-700">{t("searchingMore")}</p>
+        <div className="flex flex-col items-center gap-3 rounded-card border border-dashed border-neutral-100 px-6 py-10 text-center">
+          <p className="text-copy text-neutral-700">{t("searchingMore")}</p>
           <button type="button" className={actionClass({ variant: "secondary" })} disabled={list.loadingMore} onClick={onLoadMore}>
             {list.loadingMore ? t("loadingMore") : t("loadMore")}
           </button>
@@ -621,13 +621,13 @@ function ListBody<T>({ list, filtered, contacts = false, t, tn, onRetry, onClear
       {children}
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         {/* Counts what is loaded (the filtered total is not known): "50 deals loaded", then where the list stands. */}
-        <p className="flex flex-wrap gap-x-2 text-body-12 text-neutral-700" aria-live="polite">
+        <p className="flex flex-wrap gap-x-2 text-caption text-neutral-700" aria-live="polite">
           <span>{contacts ? tn("contactsLoadedOne", "contactsLoadedOther", list.items.length) : tn("dealsLoadedOne", "dealsLoadedOther", list.items.length)}</span>
           {list.hasMore && list.partial && <span>{t("searchingMore")}</span>}
           {!list.hasMore && <span>{t("endOfList")}</span>}
         </p>
         {list.moreError && (
-          <p role="alert" className="text-body-12 text-error-dark">
+          <p role="alert" className="text-caption text-error-dark">
             {t("loadMoreError")}
           </p>
         )}

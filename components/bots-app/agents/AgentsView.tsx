@@ -55,7 +55,7 @@ export function AgentsView({ initialAgents, initialJsynqAgents = [], initialErro
       {initialError ? (
         <div className="flex flex-col gap-3">
           {/* A plan problem is not a loading failure: the notice alone explains it. */}
-          {!isPlanError(initialError) && <p className="text-body-14 font-medium text-neutral-800">{t("listError")}</p>}
+          {!isPlanError(initialError) && <p className="text-copy font-medium text-foreground">{t("listError")}</p>}
           <ErrorNotice error={initialError} onRetry={() => router.refresh()} />
         </div>
       ) : total === 0 ? (
@@ -86,15 +86,15 @@ export function AgentsView({ initialAgents, initialJsynqAgents = [], initialErro
                           <StatusPill agent={agent} t={t} appLanguage={appLanguage} template={templateOf(agent)} />
                           <AttentionPill agent={agent} t={t} appLanguage={appLanguage} />
                         </div>
-                        <h2 className="text-body-18 font-semibold text-neutral-900">
+                        <h2 className="text-title font-semibold text-foreground">
                           <Link href={href} className="break-words hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
                             {agent.name}
                           </Link>
                         </h2>
-                        <p className="text-body-13 text-neutral-600">{agent.lastTestPassedAt ? t("lastTestPassed") : t("neverTested")}</p>
+                        <p className="text-label text-neutral-600">{agent.lastTestPassedAt ? t("lastTestPassed") : t("neverTested")}</p>
                       </div>
                       <div className="flex flex-col gap-2">
-                        <h3 className="text-body-12 font-semibold uppercase tracking-wide text-neutral-500">{t("linesServed")}</h3>
+                        <h3 className="text-caption font-semibold uppercase tracking-wide text-muted-foreground">{t("linesServed")}</h3>
                         <LinesList lines={agent.lines} t={t} showAgentState />
                       </div>
                       <div className="mt-auto flex flex-wrap gap-2">
@@ -133,10 +133,10 @@ export function AgentsView({ initialAgents, initialJsynqAgents = [], initialErro
           {jsynqAgents.length > 0 && (
             <section className="flex flex-col gap-3" aria-labelledby="jsynq-agents-title">
               <div className="flex flex-col gap-1">
-                <h2 id="jsynq-agents-title" className="text-body-16 font-semibold text-neutral-900">
+                <h2 id="jsynq-agents-title" className="text-lead font-semibold text-foreground">
                   {t("jsynqSectionTitle")}
                 </h2>
-                <p className="text-body-13 text-neutral-600">{t("jsynqSectionHint")}</p>
+                <p className="text-label text-neutral-600">{t("jsynqSectionHint")}</p>
               </div>
               <ul className="grid gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3" aria-label={t("jsynqSectionTitle")}>
                 {jsynqAgents.map((agent) => (

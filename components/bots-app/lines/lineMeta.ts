@@ -27,8 +27,8 @@ export const LINE_STATE_TONE: Record<BotsLineStatus, { chip: string; dot: string
   qr_pending: { chip: "bg-info-clean text-info-darkest ring-info-lighter", dot: "bg-info" },
   disconnected: { chip: "bg-warning-clean/50 text-warning-darkest ring-warning-lighter", dot: "bg-warning" },
   error: { chip: "bg-error-clean text-error-darkest ring-error-lighter", dot: "bg-error" },
-  pending_setup: { chip: "bg-neutral-10 text-neutral-700 ring-neutral-100", dot: "bg-neutral-300" },
-  disabled: { chip: "bg-neutral-10 text-neutral-600 ring-neutral-50", dot: "bg-neutral-200" },
+  pending_setup: { chip: "bg-muted text-neutral-700 ring-neutral-100", dot: "bg-neutral-300" },
+  disabled: { chip: "bg-muted text-neutral-600 ring-neutral-50", dot: "bg-neutral-200" },
 }
 
 /** What each connection state means for messages, in one sentence (never claims more than the API tells). */

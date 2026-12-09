@@ -24,10 +24,10 @@ export function StepBadge({ state, index, active = false }: { state: StepState; 
     <span
       aria-hidden
       className={cn(
-        "flex size-8 shrink-0 items-center justify-center rounded-full text-body-13 font-semibold",
+        "flex size-8 shrink-0 items-center justify-center rounded-full text-label font-semibold",
         state === "done" && "bg-primary-dark text-white",
         state === "unknown" && "bg-warning-clean text-warning-darkest ring-1 ring-inset ring-warning-lighter",
-        state === "todo" && (active ? "bg-neutral-900 text-white" : "bg-neutral-10 text-neutral-700 ring-1 ring-inset ring-neutral-50")
+        state === "todo" && (active ? "bg-neutral-900 text-white" : "bg-muted text-neutral-700 ring-1 ring-inset ring-neutral-50")
       )}
     >
       {state === "done" ? <TickCircle size={18} variant="Bold" /> : state === "unknown" ? <InfoCircle size={18} /> : index + 1}
@@ -39,10 +39,10 @@ export function StateLabel({ state, children }: { state: StepState; children: st
   return (
     <span
       className={cn(
-        "inline-flex w-fit items-center rounded-full px-2 py-0.5 text-body-12 font-semibold",
+        "inline-flex w-fit items-center rounded-full px-2 py-0.5 text-caption font-semibold",
         state === "done" && "bg-primary-clean text-primary-darkest",
         state === "unknown" && "bg-warning-clean text-warning-darkest",
-        state === "todo" && "bg-neutral-10 text-neutral-700"
+        state === "todo" && "bg-muted text-neutral-700"
       )}
     >
       {children}
@@ -56,8 +56,8 @@ export function ActivationProgress({ done, total, className }: { done: number; t
   const label = t("actProgress", { done, total })
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <div className="flex items-center justify-between gap-3 text-body-13">
-        <span className="font-medium text-neutral-900">{label}</span>
+      <div className="flex items-center justify-between gap-3 text-label">
+        <span className="font-medium text-foreground">{label}</span>
         <span className="tabular-nums text-neutral-700">{formatPercent(ratio, language)}</span>
       </div>
       <div
@@ -83,7 +83,7 @@ export function PartialNotice({ message }: { message: string }) {
   const { t } = useAcquisitionT()
   const { refresh, pending } = useRefresh()
   return (
-    <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-warning-lighter bg-warning-clean px-4 py-3 text-body-13 text-warning-darkest">
+    <div role="status" className="flex flex-wrap items-center gap-3 rounded-control border border-warning-lighter bg-warning-clean px-4 py-3 text-label text-warning-darkest">
       <Warning2 size={18} aria-hidden className="shrink-0" />
       <span className="min-w-0 flex-1">{message}</span>
       <button type="button" onClick={refresh} disabled={pending} className={actionClass({ variant: "secondary", size: "sm" })}>
@@ -104,8 +104,8 @@ export function ActivationError() {
         <Warning2 size={22} aria-hidden />
       </span>
       <div className="flex flex-col gap-1">
-        <h2 className="text-body-16 font-semibold text-neutral-900">{t("actErrorTitle")}</h2>
-        <p className="max-w-xl text-body-14 text-neutral-700">{t("actErrorText")}</p>
+        <h2 className="text-lead font-semibold text-foreground">{t("actErrorTitle")}</h2>
+        <p className="max-w-xl text-copy text-neutral-700">{t("actErrorText")}</p>
       </div>
       <button type="button" onClick={refresh} disabled={pending} className={actionClass()}>
         <Refresh2 size={16} aria-hidden />

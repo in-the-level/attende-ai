@@ -15,5 +15,12 @@ export const statsigAdapter = createStatsigAdapter({
   statsigProjectId: process.env.STATSIG_PROJECT_ID,
   statsigOptions: {
     environment: { tier: resolveStatsigEnvironmentTier() },
+    // Local runs without a Statsig key (mocked backends): evaluate offline, every gate at its default.
+    ...(process.env.STATSIG_LOCAL_MODE === "1"
+      ? {
+          localMode: true,
+          bootstrapValues: JSON.stringify({ feature_gates: [], dynamic_configs: [], layer_configs: [], has_updates: true, time: 1 }),
+        }
+      : {}),
   },
 })

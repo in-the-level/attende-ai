@@ -49,14 +49,13 @@ export function ProfilePhotoCropDialog({ src, onCancel, onSave, onError }: Props
     <Dialog open={Boolean(src)} onOpenChange={(open) => !open && !busy && onCancel()}>
       <DialogContent
         hideCloseButton
-        overlayClassName="bg-black/50 backdrop-blur-[2px]"
-        className="w-[calc(100vw-2rem)] max-w-[480px] gap-5 rounded-2xl border border-neutral-50 bg-white p-5 text-neutral-900 shadow-xl sm:p-6"
+        className="w-[calc(100vw-2rem)] max-w-[480px] gap-5"
       >
         <div className="flex flex-col gap-1">
-          <DialogTitle className="text-body-18 font-semibold text-neutral-900">{t("mePhotoCropTitle")}</DialogTitle>
-          <DialogDescription className="text-body-13 text-neutral-500">{t("mePhotoCropHint")}</DialogDescription>
+          <DialogTitle>{t("mePhotoCropTitle")}</DialogTitle>
+          <DialogDescription>{t("mePhotoCropHint")}</DialogDescription>
         </div>
-        <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-neutral-10">
+        <div className="relative aspect-square w-full overflow-hidden rounded-control bg-muted">
           {src && (
             <Cropper
               image={src}
@@ -71,7 +70,7 @@ export function ProfilePhotoCropDialog({ src, onCancel, onSave, onError }: Props
             />
           )}
         </div>
-        <label className="flex items-center gap-3 text-body-13 font-medium text-neutral-700">
+        <label className="flex items-center gap-3 text-label font-medium text-neutral-700">
           {t("mePhotoZoom")}
           <input
             type="range"

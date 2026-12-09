@@ -16,8 +16,8 @@ export function PageHeading({ titleKey, subtitleKey, actions }: Props) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex max-w-2xl flex-col gap-1.5">
-        <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-neutral-900">{t(titleKey)}</h1>
-        {subtitleKey && <p className="text-body-14 text-neutral-500">{t(subtitleKey)}</p>}
+        <h1 className="text-headline font-semibold text-foreground">{t(titleKey)}</h1>
+        {subtitleKey && <p className="text-copy text-muted-foreground">{t(subtitleKey)}</p>}
       </div>
       {actions}
     </header>

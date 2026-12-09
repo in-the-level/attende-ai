@@ -16,10 +16,10 @@ export function ReportsSkeleton({ label }: { label?: string }) {
     <div className="flex flex-col gap-6" aria-busy="true" aria-label={label} data-testid="reports-skeleton">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => (
-          <PremiumCard key={i} className="h-[148px] animate-pulse bg-neutral-10 motion-reduce:animate-none" />
+          <PremiumCard key={i} className="h-[148px] animate-pulse bg-muted motion-reduce:animate-none" />
         ))}
       </div>
-      <PremiumCard className="h-[360px] animate-pulse bg-neutral-10 motion-reduce:animate-none" />
+      <PremiumCard className="h-[360px] animate-pulse bg-muted motion-reduce:animate-none" />
     </div>
   )
 }

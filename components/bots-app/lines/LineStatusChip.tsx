@@ -8,7 +8,7 @@ export function LineStatusChip({ status, label, className }: { status: BotsLineS
   return (
     <span
       data-status={status}
-      className={cn("inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-body-12 font-semibold ring-1 ring-inset", tone.chip, className)}
+      className={cn("inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-caption font-semibold ring-1 ring-inset", tone.chip, className)}
     >
       <span className={cn("size-1.5 rounded-full", tone.dot, (status === "qr_pending" || status === "reconnecting") && "animate-pulse motion-reduce:animate-none")} aria-hidden />
       {label}

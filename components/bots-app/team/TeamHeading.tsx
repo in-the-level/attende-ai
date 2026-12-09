@@ -9,8 +9,8 @@ export function TeamHeading() {
   const { t } = useAttendeT()
   return (
     <header className="flex max-w-2xl flex-col gap-1.5">
-      <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-neutral-900">{t("teamTitle")}</h1>
-      <p className="text-body-14 text-neutral-500">{t("teamSubtitle")}</p>
+      <h1 className="text-display font-semibold leading-tight tracking-tight text-foreground">{t("teamTitle")}</h1>
+      <p className="text-copy text-muted-foreground">{t("teamSubtitle")}</p>
     </header>
   )
 }

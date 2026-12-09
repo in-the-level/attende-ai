@@ -22,9 +22,9 @@ export function UsageMeter({ label, used, limit, className }: UsageMeterProps) {
 
   return (
     <div className={cn("flex min-w-[140px] flex-col gap-1", className)}>
-      <div className="flex items-baseline justify-between gap-2 text-body-12">
-        <span className="font-medium text-neutral-900">{label}</span>
-        <span className={cn("tabular-nums", full ? "font-semibold text-error-dark" : near ? "font-semibold text-warning-darkest" : "text-neutral-400")}>
+      <div className="flex items-baseline justify-between gap-2 text-caption">
+        <span className="font-medium text-foreground">{label}</span>
+        <span className={cn("tabular-nums", full ? "font-semibold text-error-dark" : near ? "font-semibold text-warning-darkest" : "text-muted-foreground")}>
           {hasLimit ? t("usageOf", { used, limit: limit as number }) : t("usageUnlimited", { used })}
         </span>
       </div>

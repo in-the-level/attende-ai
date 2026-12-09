@@ -1,7 +1,6 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { cn } from "@/lib/utils"
 import { actionClass } from "components/bots-app/ui/actionStyles"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle } from "components/ui/alert-dialog"
 
@@ -23,13 +22,13 @@ type Props = {
 export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, cancelLabel, onConfirm, busy = false, tone = "primary", children }: Props) {
   return (
     <AlertDialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
-      <AlertDialogContent className="max-h-[90dvh] max-w-md overflow-y-auto rounded-3xl border-neutral-border bg-white p-5 sm:p-7">
+      <AlertDialogContent className="max-h-[90dvh] max-w-md overflow-y-auto">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-body-18 text-neutral-900">{title}</AlertDialogTitle>
-          <AlertDialogDescription className="text-body-14 text-neutral-500">{description}</AlertDialogDescription>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         {children}
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <AlertDialogCancel asChild>
             <button type="button" disabled={busy} className={actionClass({ variant: "secondary", size: "lg" })}>
               {cancelLabel}
@@ -44,11 +43,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
                 onConfirm()
               }}
               aria-busy={busy || undefined}
-              className={actionClass({
-                variant: "primary",
-                size: "lg",
-                className: cn(tone === "danger" && "border-error-dark bg-error-dark hover:border-error-darkest hover:bg-error-darkest"),
-              })}
+              className={actionClass({ variant: tone === "danger" ? "danger" : "primary", size: "lg" })}
             >
               {confirmLabel}
             </button>

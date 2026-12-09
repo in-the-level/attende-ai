@@ -1,7 +1,7 @@
 "use client"
 
 import { DocumentDownload, ExportSquare } from "iconsax-react"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 import { getAttendeInvoicesAction } from "actions/attende/billing"
 import type { AttendeInvoice } from "lib/attende/billing/model"
@@ -15,9 +15,19 @@ type State = { kind: "loading" } | { kind: "error" } | { kind: "ready"; invoices
 const STATUS: Record<string, { key: BillingTranslationKey; tone: string }> = {
   paid: { key: "billInvoiceStatusPaid", tone: "bg-primary-clean text-primary-dark" },
   open: { key: "billInvoiceStatusOpen", tone: "bg-warning-clean text-warning-darkest" },
-  void: { key: "billInvoiceStatusVoid", tone: "bg-neutral-10 text-neutral-700" },
+  void: { key: "billInvoiceStatusVoid", tone: "bg-muted text-neutral-700" },
   uncollectible: { key: "billInvoiceStatusUncollectible", tone: "bg-error-clean text-error-darkest" },
-  draft: { key: "billInvoiceStatusDraft", tone: "bg-neutral-10 text-neutral-700" },
+  draft: { key: "billInvoiceStatusDraft", tone: "bg-muted text-neutral-700" },
+}
+
+/** Placeholder while the list loads (also the streaming fallback of `BillingInvoicesServer`). */
+export function BillingInvoicesLoading() {
+  const { t } = useAcquisitionT()
+  return (
+    <p role="status" className="text-label text-neutral-700">
+      {t("billInvoicesLoading")}
+    </p>
+  )
 }
 
 /**
@@ -25,9 +35,13 @@ const STATUS: Record<string, { key: BillingTranslationKey; tone: string }> = {
  * list when the workspace changes; the backend reads the workspace from the session. Loading, empty and error are separate states; an error
  * offers a retry and is never shown as "no invoices". Amounts keep the invoice's currency (Stripe minor units).
  */
-export function BillingInvoices({ workspaceId }: { workspaceId: string }) {
+export function BillingInvoices({ workspaceId, initial }: { workspaceId: string; initial?: AttendeInvoice[] | "error" }) {
   const { t, language } = useAcquisitionT()
-  const [state, setState] = useState<State>({ kind: "loading" })
+  const [state, setState] = useState<State>(() =>
+    initial === undefined ? { kind: "loading" } : initial === "error" ? { kind: "error" } : { kind: "ready", invoices: initial }
+  )
+  // The server's list (`initial`) is for this workspace: load again only when the workspace changes.
+  const loadedFor = useRef<string | null>(initial === undefined ? null : workspaceId)
 
   const load = useCallback(async () => {
     setState({ kind: "loading" })
@@ -40,19 +54,15 @@ export function BillingInvoices({ workspaceId }: { workspaceId: string }) {
   }, [])
 
   useEffect(() => {
+    if (loadedFor.current === workspaceId) return
+    loadedFor.current = workspaceId
     void load()
   }, [load, workspaceId])
 
-  if (state.kind === "loading") {
-    return (
-      <p role="status" className="text-body-13 text-neutral-700">
-        {t("billInvoicesLoading")}
-      </p>
-    )
-  }
+  if (state.kind === "loading") return <BillingInvoicesLoading />
   if (state.kind === "error") {
     return (
-      <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-error-lighter bg-error-clean px-4 py-3 text-body-13 text-error-darkest">
+      <div role="alert" className="flex flex-wrap items-center gap-3 rounded-control border border-error-lighter bg-error-clean px-4 py-3 text-label text-error-darkest">
         <span className="flex-1">{t("billInvoicesError")}</span>
         <button type="button" className={actionClass({ variant: "secondary", size: "sm" })} onClick={() => void load()}>
           {t("billRetry")}
@@ -60,18 +70,18 @@ export function BillingInvoices({ workspaceId }: { workspaceId: string }) {
       </div>
     )
   }
-  if (state.invoices.length === 0) return <p className="text-body-13 text-neutral-700">{t("billInvoicesEmpty")}</p>
+  if (state.invoices.length === 0) return <p className="text-label text-neutral-700">{t("billInvoicesEmpty")}</p>
 
   return (
-    <ul className="flex flex-col divide-y divide-neutral-50">
+    <ul className="flex flex-col divide-y divide-border">
       {state.invoices.map((invoice) => {
         const status = invoice.status ? STATUS[invoice.status] : undefined
         const number = invoice.number ?? t("billInvoiceNoNumber")
         return (
-          <li key={invoice.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 text-body-14">
-            <span className="min-w-28 text-neutral-900">{formatDate(invoice.created * 1000, language)}</span>
-            <span className="min-w-24 font-semibold text-neutral-900">{formatMoney(invoice.amountPaid / 100, invoice.currency, language) ?? "—"}</span>
-            {status && <span className={cn("rounded-full px-2.5 py-0.5 text-body-12 font-medium", status.tone)}>{t(status.key)}</span>}
+          <li key={invoice.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 text-copy">
+            <span className="min-w-28 text-foreground">{formatDate(invoice.created * 1000, language)}</span>
+            <span className="min-w-24 font-semibold text-foreground">{formatMoney(invoice.amountPaid / 100, invoice.currency, language) ?? "—"}</span>
+            {status && <span className={cn("rounded-full px-2.5 py-0.5 text-caption font-medium", status.tone)}>{t(status.key)}</span>}
             <span className="ml-auto flex items-center gap-1">
               {invoice.hostedInvoiceUrl && (
                 <a

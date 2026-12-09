@@ -155,17 +155,17 @@ export function AgentSetupEditor({ agent, template, onSaved }: Props) {
         const isOpen = open?.key === key
         const title = titleOf(key)
         return (
-          <section key={key} aria-labelledby={`agent-section-${key}-title`} className={cn("rounded-2xl border bg-white", isOpen ? "border-primary-dark" : "border-neutral-border")}>
+          <section key={key} aria-labelledby={`agent-section-${key}-title`} className={cn("rounded-card border bg-white", isOpen ? "border-primary-dark" : "border-border")}>
             <div className="flex flex-wrap items-start justify-between gap-3 p-4 sm:p-5">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <h2 id={`agent-section-${key}-title`} className="text-body-16 font-semibold text-neutral-900">
+                <h2 id={`agent-section-${key}-title`} className="text-lead font-semibold text-foreground">
                   {title}
                 </h2>
-                <p className="break-words text-body-14 text-neutral-700">
+                <p className="break-words text-copy text-neutral-700">
                   <SummaryText summary={summarizeSection(key, template.key, agent.form)} template={template} t={t} language={language} appLanguage={appLanguage} />
                 </p>
                 {saved?.key === key && (
-                  <p role="status" className="flex items-center gap-1.5 text-body-13 font-medium text-success-darkest">
+                  <p role="status" className="flex items-center gap-1.5 text-label font-medium text-success-darkest">
                     <CheckCircle2 className="size-4" aria-hidden />
                     {saved.live ? t("sectionSavedLive") : t("sectionSavedPaused")}
                   </p>
@@ -187,7 +187,7 @@ export function AgentSetupEditor({ agent, template, onSaved }: Props) {
             </div>
 
             {isOpen && open && (
-              <div id={`agent-section-${key}-body`} className="flex flex-col gap-6 border-t border-neutral-50 px-4 pt-5 sm:px-5 [&_input]:scroll-mb-36 [&_select]:scroll-mb-36 [&_textarea]:scroll-mb-36">
+              <div id={`agent-section-${key}-body`} className="flex flex-col gap-6 border-t border-border px-4 pt-5 sm:px-5 [&_input]:scroll-mb-36 [&_select]:scroll-mb-36 [&_textarea]:scroll-mb-36">
                 {sectionFields(template, key).map((field) => (
                   <FieldRenderer
                     key={field.path}
@@ -210,12 +210,12 @@ export function AgentSetupEditor({ agent, template, onSaved }: Props) {
                 {key === "identity" && <FirstMessagePreview form={open.draft} t={t} />}
 
                 {otherInvalid.length > 0 && (
-                  <p role="alert" className="rounded-xl border border-warning-lighter bg-warning-clean p-3 text-body-14 text-neutral-900">
+                  <p role="alert" className="rounded-control border border-warning-lighter bg-warning-clean p-3 text-copy text-foreground">
                     {t("sectionOtherInvalid", { sections: otherInvalid.map(titleOf).join(", ") })}
                   </p>
                 )}
                 {conflict && (
-                  <div role="alert" className="flex flex-col items-start gap-2 rounded-xl border border-warning-lighter bg-warning-clean p-3 text-body-14 text-neutral-900">
+                  <div role="alert" className="flex flex-col items-start gap-2 rounded-control border border-warning-lighter bg-warning-clean p-3 text-copy text-foreground">
                     <p>{t("sectionConflict")}</p>
                     <button type="button" onClick={reload} className={actionClass({ variant: "secondary", size: "sm" })}>
                       {t("sectionReload")}
@@ -224,10 +224,10 @@ export function AgentSetupEditor({ agent, template, onSaved }: Props) {
                 )}
                 <ErrorNotice error={error} onRetry={() => void save()} />
 
-                <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-b-2xl border-t border-neutral-50 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-5 sm:px-5 lg:bottom-0">
+                <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-b-2xl border-t border-border bg-white/95 px-4 py-3 backdrop-blur sm:-mx-5 sm:px-5 lg:bottom-0">
                   {/* One compact row on phones too: the bar must not hide the field being edited. */}
                   {dirty && (
-                    <p className="w-full text-body-13 font-medium text-neutral-700 sm:mr-auto sm:w-auto" role="status">
+                    <p className="w-full text-label font-medium text-neutral-700 sm:mr-auto sm:w-auto" role="status">
                       {t("sectionUnsaved")}
                     </p>
                   )}
@@ -245,7 +245,7 @@ export function AgentSetupEditor({ agent, template, onSaved }: Props) {
         )
       })}
       <AgentSchedulingSection agent={agent} onSaved={onSaved} />
-      <p className="px-1 text-body-13 text-neutral-600">{t("setupChannelsNote")}</p>
+      <p className="px-1 text-label text-neutral-600">{t("setupChannelsNote")}</p>
 
       <ConfirmDialog
         open={pending !== null}
@@ -278,7 +278,7 @@ function SummaryText({ summary, template, t, language, appLanguage }: { summary:
       return (
         <>
           {t("sumParts", { first: summary.businessName || t("summaryEmpty"), second: count(summary.offerings, "productsZero", "productsOne", "productsOther") })}
-          {!summary.hasDescription && <span className="block text-body-13 text-warning-darkest">{t("sumNoDescription")}</span>}
+          {!summary.hasDescription && <span className="block text-label text-warning-darkest">{t("sumNoDescription")}</span>}
         </>
       )
     case "goal": {

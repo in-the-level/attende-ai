@@ -359,6 +359,19 @@ const entries = {
   backToAgents: { en: "AI agents", pt: "Agentes de IA", es: "Agentes de IA" },
   seePlans: { en: "See plans", pt: "Ver planos", es: "Ver planes" },
   chooseAnotherModel: { en: "Choose another model", pt: "Escolher outro modelo", es: "Elegir otro modelo" },
+
+  // ---- Quick creation: one screen, defaults for the rest ----
+  quickTitle: { en: "Tell us the essentials", pt: "Conte o essencial", es: "Cuéntanos lo esencial" },
+  quickHint: {
+    en: "That is all it takes to create the agent. Tone, hours and handoff start with good defaults, and you can change anything later.",
+    pt: "Só isso já cria o agente. Tom de voz, horários e transferência começam com padrões recomendados, e você muda tudo depois.",
+    es: "Con esto ya se crea el agente. Tono, horarios y derivación empiezan con valores recomendados, y puedes cambiarlo todo después.",
+  },
+  quickDescriptionCount: { en: "{count}/{min} characters to turn it on", pt: "{count}/{min} caracteres para ativar", es: "{count}/{min} caracteres para activar" },
+  quickDescriptionEnough: { en: "Enough to turn it on", pt: "Suficiente para ativar", es: "Suficiente para activar" },
+  quickLinesTitle: { en: "Where it answers", pt: "Onde ele responde", es: "Dónde responde" },
+  quickAdvanced: { en: "Set up every detail step by step", pt: "Configurar cada detalhe passo a passo", es: "Configurar cada detalle paso a paso" },
+  quickBackToQuick: { en: "Back to the quick setup", pt: "Voltar para a criação rápida", es: "Volver a la creación rápida" },
   chooseLines: { en: "Attach a channel", pt: "Vincular um canal", es: "Vincular un canal" },
   close: { en: "Close", pt: "Fechar", es: "Cerrar" },
   cancel: { en: "Cancel", pt: "Cancelar", es: "Cancelar" },

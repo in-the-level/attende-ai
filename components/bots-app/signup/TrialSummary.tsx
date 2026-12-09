@@ -16,14 +16,14 @@ export function TrialSummary({ plan, planName, trial }: Props) {
   return (
     <PremiumCard className="flex flex-col gap-2 p-4">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-body-14 font-semibold text-neutral-900">{planName}</span>
-        <span className="rounded-full bg-primary-clean px-2.5 py-0.5 text-body-12 font-semibold text-primary-dark">{t("cardTrialDays", { days: trial.days })}</span>
+        <span className="text-copy font-semibold text-foreground">{planName}</span>
+        <span className="rounded-full bg-primary-clean px-2.5 py-0.5 text-caption font-semibold text-primary-dark">{t("cardTrialDays", { days: trial.days })}</span>
       </div>
-      <p className="flex items-start gap-2 text-body-13 text-neutral-700">
+      <p className="flex items-start gap-2 text-label text-neutral-700">
         <TickCircle size={16} className="mt-0.5 shrink-0 text-primary" variant="Bold" aria-hidden />
         {price ? t("cardThenPrice", { price: formatSignupPrice(price, LOCALE[language]), interval: t("signupIntervalMonth") }) : t("cardThenPending")}
       </p>
-      {trial.outboundCap > 0 && <p className="text-body-12 text-neutral-500">{t("cardCap", { count: trial.outboundCap })}</p>}
+      {trial.outboundCap > 0 && <p className="text-caption text-muted-foreground">{t("cardCap", { count: trial.outboundCap })}</p>}
     </PremiumCard>
   )
 }

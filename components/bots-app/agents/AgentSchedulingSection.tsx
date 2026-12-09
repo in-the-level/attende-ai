@@ -72,12 +72,12 @@ export function AgentSchedulingSection({ agent, onSaved }: Props) {
   }
 
   return (
-    <section aria-labelledby="agent-section-scheduling-title" className="rounded-2xl border border-neutral-border bg-white">
+    <section aria-labelledby="agent-section-scheduling-title" className="rounded-card border border-border bg-white">
       <div className="flex flex-col gap-4 p-4 sm:p-5">
-        <h2 id="agent-section-scheduling-title" className="text-body-16 font-semibold text-neutral-900">
+        <h2 id="agent-section-scheduling-title" className="text-lead font-semibold text-foreground">
           {t("schedulingTitle")}
         </h2>
-        <label htmlFor="agent-scheduling-toggle" className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-neutral-border bg-white p-3.5">
+        <label htmlFor="agent-scheduling-toggle" className="flex min-h-11 cursor-pointer items-start gap-3 rounded-control border border-border bg-white p-3.5">
           <input
             id="agent-scheduling-toggle"
             type="checkbox"
@@ -90,24 +90,24 @@ export function AgentSchedulingSection({ agent, onSaved }: Props) {
             className="mt-0.5 size-5 shrink-0 rounded border-neutral-100 accent-[rgb(var(--color-primary,69_173_126))]"
           />
           <span className="flex flex-col gap-0.5">
-            <span className="text-body-14 font-semibold text-neutral-900">{t("schedulingToggle")}</span>
-            <span className="text-body-13 text-neutral-600">{t("schedulingToggleHint")}</span>
+            <span className="text-copy font-semibold text-foreground">{t("schedulingToggle")}</span>
+            <span className="text-label text-neutral-600">{t("schedulingToggleHint")}</span>
           </span>
         </label>
 
         {enabled && (
           <div className="flex flex-col gap-2">
-            {pagesFailed && <p className="text-body-13 text-error-dark">{t("schedulingPagesError")}</p>}
+            {pagesFailed && <p className="text-label text-error-dark">{t("schedulingPagesError")}</p>}
             {noPages ? (
               <div className="flex flex-col items-start gap-2">
-                <p className="text-body-14 text-neutral-700">{t("schedulingNoPages")}</p>
+                <p className="text-copy text-neutral-700">{t("schedulingNoPages")}</p>
                 <Link href="/agenda?tab=pages" className={actionClass({ variant: "secondary", size: "md" })}>
                   {t("schedulingCreatePage")}
                 </Link>
               </div>
             ) : (
               <>
-                <label htmlFor="agent-scheduling-page" className="text-body-14 font-semibold text-neutral-900">
+                <label htmlFor="agent-scheduling-page" className="text-copy font-semibold text-foreground">
                   {t("schedulingPage")}
                 </label>
                 <select
@@ -118,7 +118,7 @@ export function AgentSchedulingSection({ agent, onSaved }: Props) {
                     setSaved(false)
                     setError(null)
                   }}
-                  className="min-h-11 rounded-xl border border-neutral-border bg-white px-3 text-body-14 text-neutral-900"
+                  className="min-h-11 rounded-control border border-border bg-white px-3 text-copy text-foreground"
                 >
                   <option value="">{t("schedulingPagePlaceholder")}</option>
                   {activePages.map((page) => (
@@ -131,16 +131,16 @@ export function AgentSchedulingSection({ agent, onSaved }: Props) {
                   )}
                 </select>
                 {stale === "inactive" && savedPage && (
-                  <p role="alert" className="text-body-13 text-error-dark">
+                  <p role="alert" className="text-label text-error-dark">
                     {t("schedulingSavedInactive", { title: savedPage.title })}
                   </p>
                 )}
                 {stale === "missing" && (
-                  <p role="alert" className="text-body-13 text-error-dark">
+                  <p role="alert" className="text-label text-error-dark">
                     {t("schedulingSavedMissing")}
                   </p>
                 )}
-                {needsPage && pages !== null && <p className="text-body-13 text-neutral-700">{t("schedulingNeedsPage")}</p>}
+                {needsPage && pages !== null && <p className="text-label text-neutral-700">{t("schedulingNeedsPage")}</p>}
               </>
             )}
           </div>
@@ -148,7 +148,7 @@ export function AgentSchedulingSection({ agent, onSaved }: Props) {
 
         <ErrorNotice error={error} onRetry={() => void save()} />
         {saved && !dirty && (
-          <p role="status" className="flex items-center gap-1.5 text-body-13 font-medium text-success-darkest">
+          <p role="status" className="flex items-center gap-1.5 text-label font-medium text-success-darkest">
             <CheckCircle2 className="size-4" aria-hidden />
             {t("schedulingSaved")}
           </p>

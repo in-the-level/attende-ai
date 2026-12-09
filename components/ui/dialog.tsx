@@ -19,7 +19,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-black/80  data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      "fixed inset-0 z-50 bg-overlay backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className
     )}
     {...props}
@@ -65,7 +65,7 @@ const DialogContent = React.forwardRef<
     <DialogPortal>
       <DialogOverlay
         className={cn(
-          "fixed inset-0 z-50 bg-black/80  data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+          "fixed inset-0 z-50 bg-overlay backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
           overlayClassName
         )}
         onClick={(event) => {
@@ -77,18 +77,17 @@ const DialogContent = React.forwardRef<
         className={cn(
           // Mobile: Position at top with safe area, full width
           // Desktop: Centered with translate
-          "fixed z-50 grid w-full gap-4 border border-slate-200 bg-white p-6 shadow-lg duration-200",
+          "fixed z-50 grid w-full gap-4 border border-border bg-surface p-6 text-foreground shadow-[var(--bots-shadow-lift)] duration-200",
           // Mobile positioning - top aligned for better keyboard handling
           "max-w-lg rounded-none pt-[env(safe-area-inset-top)]",
           // Desktop positioning - centered
-          "inset-auto left-[50%] top-[50%] -translate-x-[50%] -translate-y-[50%] rounded-lg pt-6",
+          "inset-auto left-[50%] top-[50%] -translate-x-[50%] -translate-y-[50%] rounded-modal pt-6",
           // Animations
           "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
           // Mobile slide from top
           "data-[state=closed]:slide-out-to-top-0 data-[state=open]:slide-in-from-top-0",
           // Desktop zoom and slide
           "md:data-[state=closed]:zoom-out-95 md:data-[state=open]:zoom-in-95 md:data-[state=closed]:slide-out-to-left-1/2 md:data-[state=closed]:slide-out-to-top-[48%] md:data-[state=open]:slide-in-from-left-1/2 md:data-[state=open]:slide-in-from-top-[48%]",
-          "dark:border-slate-800 dark:bg-slate-950",
           className
         )}
         style={style}
@@ -130,7 +129,7 @@ const DialogContent = React.forwardRef<
             onPointerMove={(e) => e.stopPropagation()}
             onPointerUp={(e) => e.stopPropagation()}
             className={cn(
-              "pointer-events-auto absolute right-4 top-4 z-10 rounded-sm opacity-70 ring-offset-white transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-slate-950 focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-slate-100 data-[state=open]:text-slate-500 dark:ring-offset-slate-950 dark:focus:ring-slate-300 dark:data-[state=open]:bg-slate-800 dark:data-[state=open]:text-slate-400",
+              "pointer-events-auto absolute right-4 top-4 z-10 flex size-8 items-center justify-center rounded-control text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none",
               closeButtonContainerClassname
             )}
           >
@@ -151,7 +150,7 @@ const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
 DialogHeader.displayName = "DialogHeader"
 
 const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)} {...props} />
+  <div className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)} {...props} />
 )
 DialogFooter.displayName = "DialogFooter"
 
@@ -161,7 +160,7 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-semibold leading-none tracking-tight", className)}
+    className={cn("text-title font-semibold text-foreground", className)}
     {...props}
   />
 ))
@@ -173,7 +172,7 @@ const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn("text-sm text-slate-500 dark:text-slate-400", className)}
+    className={cn("text-copy text-muted-foreground", className)}
     {...props}
   />
 ))

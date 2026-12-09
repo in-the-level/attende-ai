@@ -36,8 +36,8 @@ export function PrimaryNav({ className, variant = "sidebar", onNavigate }: Props
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex items-center gap-2.5 rounded-md px-2.5 font-medium no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
-                  variant === "sidebar" ? "h-[34px] text-body-14" : "h-11 text-body-16",
-                  active ? "bg-primary-clean font-semibold text-primary-dark" : "text-neutral-400 hover:bg-neutral-10 hover:text-neutral-900"
+                  variant === "sidebar" ? "h-[34px] text-copy" : "h-11 text-lead",
+                  active ? "bg-primary-clean font-semibold text-primary-dark" : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
                 <Icon size={17} variant={active ? "Bold" : "Linear"} aria-hidden className="shrink-0" />

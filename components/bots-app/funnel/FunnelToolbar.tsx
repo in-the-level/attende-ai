@@ -45,7 +45,7 @@ export function FunnelToolbar({ state, searchText, options, columns, t, tn, lang
   return (
     <div role="group" aria-label={t("filtersAria")} className="flex flex-col gap-2" data-testid="funnel-toolbar">
       <div className="flex flex-wrap items-center gap-2">
-        <div role="tablist" aria-label={t("tabsAria")} className="inline-flex h-9 shrink-0 gap-0.5 rounded-lg border border-neutral-50 bg-neutral-10 p-[3px]">
+        <div role="tablist" aria-label={t("tabsAria")} className="inline-flex h-9 shrink-0 gap-0.5 rounded-lg border border-border bg-muted p-[3px]">
           {TABS.map((tab) => (
             <button
               key={tab}
@@ -56,8 +56,8 @@ export function FunnelToolbar({ state, searchText, options, columns, t, tn, lang
               aria-controls="funnel-panel"
               onClick={() => onTab(tab)}
               className={cn(
-                "rounded-md px-3.5 text-body-13 font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
-                state.tab === tab ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-700 hover:text-neutral-900"
+                "rounded-md px-3.5 text-label font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+                state.tab === tab ? "bg-white text-foreground shadow-sm" : "text-neutral-700 hover:text-foreground"
               )}
             >
               {tab === "deals" ? t("tabDeals") : t("tabContacts")}
@@ -66,7 +66,7 @@ export function FunnelToolbar({ state, searchText, options, columns, t, tn, lang
         </div>
 
         <div className="relative order-last w-full sm:order-none sm:w-72 lg:w-80">
-          <SearchNormal1 size={16} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+          <SearchNormal1 size={16} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
             name="funnel-search"
@@ -133,13 +133,13 @@ function StageChip({ active, onClick, label, count, ariaLabel, language }: { act
       aria-label={ariaLabel}
       onClick={onClick}
       className={cn(
-        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-body-13 font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
-        active ? "border-primary bg-primary-clean text-primary-dark" : "border-neutral-50 bg-white text-neutral-700 hover:bg-neutral-10 hover:text-neutral-900"
+        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-label font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+        active ? "border-primary bg-primary-clean text-primary-dark" : "border-border bg-white text-neutral-700 hover:bg-muted hover:text-foreground"
       )}
     >
       <span className="max-w-[180px] truncate">{label}</span>
       {count != null && (
-        <span aria-hidden className={cn("rounded-full px-1.5 text-body-11 font-semibold tabular-nums", active ? "bg-primary-dark text-white" : "bg-neutral-10 text-neutral-700")}>
+        <span aria-hidden className={cn("rounded-full px-1.5 text-body-11 font-semibold tabular-nums", active ? "bg-primary-dark text-white" : "bg-muted text-neutral-700")}>
           {count > CHIP_COUNT_CAP ? `${formatNumber(CHIP_COUNT_CAP, language)}+` : formatNumber(count, language)}
         </span>
       )}

@@ -2,7 +2,7 @@
 
 import { Danger } from "iconsax-react"
 import Link from "next/link"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import { cn } from "@/lib/utils"
 import {
   type BillingActionResult,
@@ -16,6 +16,7 @@ import {
 } from "actions/attende/billing"
 import { showToast } from "app/utils/showToast"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "components/ui/alert-dialog"
+import { buttonVariants } from "components/ui/button"
 import { type AttendeSubscription, blockedBy, isCanceled, limitRows, nextCharge, pendingCancellation, STATUS_KEY, tierName, trialClock, type UsageMeterRow } from "lib/attende/billing/model"
 import { formatDate, formatMoney, formatNumber } from "lib/attende/format"
 import { ATTENDE_PLAN_SLUGS } from "lib/attende/signup/plans"
@@ -33,8 +34,8 @@ const STATUS_TONE = {
   trialing: "bg-info-clean text-info-darkest",
   active: "bg-primary-clean text-primary-dark",
   past_due: "bg-warning-clean text-warning-darkest",
-  canceled: "bg-neutral-10 text-neutral-700",
-  none: "bg-neutral-10 text-neutral-700",
+  canceled: "bg-muted text-neutral-700",
+  none: "bg-muted text-neutral-700",
 } as const
 
 const USAGE_KEY = { aiReplies: "billLimitReplies", lines: "billLimitLines", agents: "billLimitAgents", docs: "billLimitDocs" } as const
@@ -54,7 +55,7 @@ function priceText(price: AttendeSubscription["price"], language: string, t: T):
  * after it, and whether a charge is scheduled. A trial is never presented as an active subscription, and management
  * actions only show for an Attende subscription (never another product's on the same workspace).
  */
-export function BillingView({ initial }: { initial: BillingLoad }) {
+export function BillingView({ initial, invoicesSlot }: { initial: BillingLoad; invoicesSlot?: ReactNode }) {
   const { t, language } = useAcquisitionT()
   const [load, setLoad] = useState(initial)
   const [busy, setBusy] = useState<PortalKind | "reload" | "cancel" | "resume" | "change" | null>(null)
@@ -151,26 +152,26 @@ export function BillingView({ initial }: { initial: BillingLoad }) {
       <PremiumCard className="flex flex-col gap-4 p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <span className="text-body-12 font-semibold uppercase tracking-wide text-neutral-700">{t("billCurrentPlan")}</span>
-            <span className="text-[22px] font-semibold tracking-tight text-neutral-900">{name ?? t("billNoPlan")}</span>
+            <span className="text-caption font-semibold uppercase tracking-wide text-neutral-700">{t("billCurrentPlan")}</span>
+            <span className="text-headline font-semibold tracking-tight text-foreground">{name ?? t("billNoPlan")}</span>
             {jsynqPlan ? (
-              <span className="text-body-14 font-semibold text-primary-dark">{t("billIncludedJsynq")}</span>
+              <span className="text-copy font-semibold text-primary-dark">{t("billIncludedJsynq")}</span>
             ) : (
-              billing.status !== "none" && <span className="text-body-14 text-neutral-700">{price ?? (attendeSub ? t("billPriceUnknown") : null)}</span>
+              billing.status !== "none" && <span className="text-copy text-neutral-700">{price ?? (attendeSub ? t("billPriceUnknown") : null)}</span>
             )}
           </div>
-          <span className={cn("rounded-full px-3 py-1 text-body-13 font-semibold", STATUS_TONE[billing.status])}>{t(STATUS_KEY[billing.status])}</span>
+          <span className={cn("rounded-full px-3 py-1 text-label font-semibold", STATUS_TONE[billing.status])}>{t(STATUS_KEY[billing.status])}</span>
         </div>
 
         {billing.status === "trialing" && clock && (
-          <div className="flex flex-col gap-1.5 rounded-xl bg-neutral-10 px-4 py-3 text-body-14 text-neutral-800">
+          <div className="flex flex-col gap-1.5 rounded-control bg-muted px-4 py-3 text-copy text-foreground">
             <p className="font-semibold">
               {clock.kind === "days" && t("billTrialEndsIn", { days: clock.days })}
               {clock.kind === "today" && t("billTrialEndsToday")}
               {clock.kind === "ended" && t("gateTrialExpiredTitle")}
               {trialEnd && clock.kind !== "ended" && <span className="font-normal text-neutral-700"> · {t("billTrialEndsOn", { date: trialEnd })}</span>}
             </p>
-            <p className="text-body-13 text-neutral-700">
+            <p className="text-label text-neutral-700">
               {cancels
                 ? t("billCancelsOnHint")
                 : subscription && subscription.status === "trialing" && !subscription.canceledAt && price && trialEnd
@@ -182,10 +183,10 @@ export function BillingView({ initial }: { initial: BillingLoad }) {
         {billing.status === "trialing" && billing.trialOutboundCap > 0 && <TrialMeter used={billing.trialOutboundUsed} cap={billing.trialOutboundCap} />}
 
         {cancels ? (
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-warning-lighter bg-warning-clean px-4 py-3">
+          <div className="flex flex-wrap items-center gap-3 rounded-control border border-warning-lighter bg-warning-clean px-4 py-3">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <p className="text-body-14 font-semibold text-warning-darkest">{t("billCancelsOn", { date: formatDate(cancels.date, language) })}</p>
-              {billing.status !== "trialing" && <p className="text-body-13 text-neutral-800">{t("billCancelsOnHint")}</p>}
+              <p className="text-copy font-semibold text-warning-darkest">{t("billCancelsOn", { date: formatDate(cancels.date, language) })}</p>
+              {billing.status !== "trialing" && <p className="text-label text-foreground">{t("billCancelsOnHint")}</p>}
             </div>
             <button
               type="button"
@@ -198,15 +199,15 @@ export function BillingView({ initial }: { initial: BillingLoad }) {
             </button>
           </div>
         ) : (
-          billing.status === "active" && <p className="text-body-14 text-neutral-800">{chargeText ?? t("billNoChargeScheduled")}</p>
+          billing.status === "active" && <p className="text-copy text-foreground">{chargeText ?? t("billNoChargeScheduled")}</p>
         )}
-        {canceled && subscription?.canceledAt && <p className="text-body-13 text-neutral-700">{t("billCanceledOn", { date: formatDate(subscription.canceledAt, language) })}</p>}
-        {billing.status === "past_due" && <p className="text-body-13 text-warning-darkest">{t("billPastDueHint")}</p>}
-        {billing.status === "canceled" && <p className="text-body-13 text-neutral-700">{t("billCanceledHint")}</p>}
+        {canceled && subscription?.canceledAt && <p className="text-label text-neutral-700">{t("billCanceledOn", { date: formatDate(subscription.canceledAt, language) })}</p>}
+        {billing.status === "past_due" && <p className="text-label text-warning-darkest">{t("billPastDueHint")}</p>}
+        {billing.status === "canceled" && <p className="text-label text-neutral-700">{t("billCanceledHint")}</p>}
 
         {jsynqPlan && (
-          <div data-testid="bill-jsynq-included" className="flex flex-col gap-3 rounded-xl bg-neutral-10 px-4 py-3">
-            <p className="text-body-14 text-neutral-800">{t("billIncludedJsynqBody")}</p>
+          <div data-testid="bill-jsynq-included" className="flex flex-col gap-3 rounded-control bg-muted px-4 py-3">
+            <p className="text-copy text-foreground">{t("billIncludedJsynqBody")}</p>
             <a href={BOTS_BRAND.jsynqUrl} target="_blank" rel="noopener noreferrer" className={actionClass({ variant: "secondary", size: "sm" })}>
               {t("billManageInJsynq")}
             </a>
@@ -214,9 +215,9 @@ export function BillingView({ initial }: { initial: BillingLoad }) {
         )}
 
         {ended && !jsynqPlan && (
-          <div data-testid="bill-ended" className="flex flex-col gap-2 rounded-xl border border-neutral-50 px-4 py-3">
-            <p className="text-body-14 font-semibold text-neutral-900">{t("billEndedTitle")}</p>
-            <p className="text-body-13 text-neutral-700">{t("billEndedBody")}</p>
+          <div data-testid="bill-ended" className="flex flex-col gap-2 rounded-control border border-border px-4 py-3">
+            <p className="text-copy font-semibold text-foreground">{t("billEndedTitle")}</p>
+            <p className="text-label text-neutral-700">{t("billEndedBody")}</p>
             <div className="flex flex-wrap gap-2">
               <a href={`mailto:${BOTS_BRAND.contactEmail}`} className={actionClass()}>
                 {t("billContactSupport")}
@@ -227,7 +228,7 @@ export function BillingView({ initial }: { initial: BillingLoad }) {
 
         {!jsynqPlan && !ended && (billing.status === "none" || billing.status === "canceled" || (billing.status === "trialing" && !subscription)) && (
           <div className="flex flex-col gap-3">
-            {billing.status === "none" && <p className="text-body-14 text-neutral-700">{t("billNoPlanHint")}</p>}
+            {billing.status === "none" && <p className="text-copy text-neutral-700">{t("billNoPlanHint")}</p>}
             <div className="flex flex-wrap gap-2">
               {/* No endpoint subscribes an existing workspace yet: the team does it with the customer. */}
               <a href={BOTS_BRAND.bookingUrl} target="_blank" rel="noopener noreferrer" className={actionClass()}>
@@ -244,39 +245,39 @@ export function BillingView({ initial }: { initial: BillingLoad }) {
       <PremiumCard className="flex flex-col gap-5 p-6">
         <div className="grid gap-6 md:grid-cols-2">
           <section aria-labelledby="bill-included" className="flex flex-col gap-3">
-            <h2 id="bill-included" className="text-body-16 font-semibold text-neutral-900">
+            <h2 id="bill-included" className="text-lead font-semibold text-foreground">
               {t("billIncludedTitle")}
             </h2>
             {included.length > 0 ? (
-              <dl className="flex flex-col divide-y divide-neutral-50">
+              <dl className="flex flex-col divide-y divide-border">
                 {included.map((row) => (
-                  <div key={row.key} className="flex items-center justify-between gap-3 py-2 text-body-14">
+                  <div key={row.key} className="flex items-center justify-between gap-3 py-2 text-copy">
                     <dt className="text-neutral-700">{t(row.key)}</dt>
-                    <dd className="font-semibold text-neutral-900">{row.unlimited ? t("billUnlimited") : formatNumber(row.value, language)}</dd>
+                    <dd className="font-semibold text-foreground">{row.unlimited ? t("billUnlimited") : formatNumber(row.value, language)}</dd>
                   </div>
                 ))}
               </dl>
             ) : (
-              <p className="text-body-13 text-neutral-700">{t("billIncludedUnknown")}</p>
+              <p className="text-label text-neutral-700">{t("billIncludedUnknown")}</p>
             )}
           </section>
 
           <section aria-labelledby="bill-used" className="flex flex-col gap-3">
-            <h2 id="bill-used" className="text-body-16 font-semibold text-neutral-900">
+            <h2 id="bill-used" className="text-lead font-semibold text-foreground">
               {usage?.month ? t("billUsedMonth", { month: formatDate(`${usage.month}-01T12:00:00Z`, language, { month: "long", year: "numeric" }) }) : t("billUsedTitle")}
             </h2>
             {usage && usage.rows.length > 0 ? (
-              <dl className="flex flex-col divide-y divide-neutral-50">
+              <dl className="flex flex-col divide-y divide-border">
                 {(["aiReplies", "lines", "agents", "docs"] as const).map((key) => {
                   const row = usageByKey.get(key)
                   if (!row) return null
                   const used = row.used
                   const ratio = used !== null && row.limit && row.limit > 0 ? Math.min(1, used / row.limit) : null
                   return (
-                    <div key={key} className="flex flex-col gap-1.5 py-2 text-body-14">
+                    <div key={key} className="flex flex-col gap-1.5 py-2 text-copy">
                       <div className="flex items-center justify-between gap-3">
                         <dt className="text-neutral-700">{t(USAGE_KEY[key])}</dt>
-                        <dd className="font-semibold text-neutral-900">
+                        <dd className="font-semibold text-foreground">
                           {used === null
                             ? t("billUsageValueUnavailable")
                             : row.limit !== null
@@ -288,7 +289,7 @@ export function BillingView({ initial }: { initial: BillingLoad }) {
                         </dd>
                       </div>
                       {ratio !== null && (
-                        <div className="h-1.5 overflow-hidden rounded-full bg-neutral-10" aria-hidden>
+                        <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
                           <div className={cn("h-full rounded-full", ratio >= 1 ? "bg-warning" : "bg-primary")} style={{ width: `${Math.round(ratio * 100)}%` }} />
                         </div>
                       )}
@@ -297,7 +298,7 @@ export function BillingView({ initial }: { initial: BillingLoad }) {
                 })}
               </dl>
             ) : (
-              <p role="status" className="text-body-13 text-neutral-700">
+              <p role="status" className="text-label text-neutral-700">
                 {t("billUsageUnavailable")}
               </p>
             )}
@@ -305,7 +306,7 @@ export function BillingView({ initial }: { initial: BillingLoad }) {
         </div>
         {/* Only the rules the backend really applies (see docs/attende/entitlements-and-usage.md). */}
         {billing.status !== "none" && (
-          <ul className="flex list-disc flex-col gap-1 pl-5 text-body-12 text-neutral-700">
+          <ul className="flex list-disc flex-col gap-1 pl-5 text-caption text-neutral-700">
             <li>{t("billLimitRuleReplies")}</li>
             <li>{t("billLimitRuleCreate")}</li>
             {billing.status === "trialing" && billing.trialOutboundCap > 0 && <li>{t("billLimitRuleTrial", { cap: formatNumber(billing.trialOutboundCap, language) })}</li>}
@@ -316,8 +317,8 @@ export function BillingView({ initial }: { initial: BillingLoad }) {
       {attendeSub && !ended && (
         <PremiumCard className="flex flex-col gap-4 p-6">
           <div className="flex flex-col gap-1">
-            <h2 className="text-body-16 font-semibold text-neutral-900">{t("billManageTitle")}</h2>
-            <p className="text-body-13 text-neutral-700">{t("billManageBody")}</p>
+            <h2 className="text-lead font-semibold text-foreground">{t("billManageTitle")}</h2>
+            <p className="text-label text-neutral-700">{t("billManageBody")}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={actionClass()} disabled={busy !== null} aria-busy={busy === "change"} onClick={() => setChoosePlan(true)}>
@@ -348,10 +349,10 @@ export function BillingView({ initial }: { initial: BillingLoad }) {
       {!jsynqPlan && (
         <PremiumCard className="flex flex-col gap-4 p-6">
           <div className="flex flex-col gap-1">
-            <h2 className="text-body-16 font-semibold text-neutral-900">{t("billInvoices")}</h2>
-            <p className="text-body-12 text-neutral-700">{t("billInvoicesHint")}</p>
+            <h2 className="text-lead font-semibold text-foreground">{t("billInvoices")}</h2>
+            <p className="text-caption text-neutral-700">{t("billInvoicesHint")}</p>
           </div>
-          <BillingInvoices workspaceId={workspaceId} />
+          {invoicesSlot ?? <BillingInvoices workspaceId={workspaceId} />}
         </PremiumCard>
       )}
 
@@ -397,6 +398,7 @@ export function BillingView({ initial }: { initial: BillingLoad }) {
           <AlertDialogFooter>
             <AlertDialogCancel>{t("billCancelKeep")}</AlertDialogCancel>
             <AlertDialogAction
+              className={buttonVariants({ variant: "destructive" })}
               onClick={() => {
                 setConfirmCancel(false)
                 void act("cancel", cancelSubscriptionAction, t("billCancelDone"))

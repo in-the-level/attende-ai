@@ -23,7 +23,7 @@ function Avatar({ name, email, image }: { name: string; email: string; image?: s
     // eslint-disable-next-line @next/next/no-img-element
     <img src={image} alt="" onError={() => setFailed(true)} className="size-9 shrink-0 rounded-full object-cover" />
   ) : (
-    <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-clean text-body-12 font-semibold text-primary-dark">
+    <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-clean text-caption font-semibold text-primary-dark">
       {initialsOfName(name, email)}
     </span>
   )
@@ -59,7 +59,7 @@ function Chip({ tone, children }: { tone: "ok" | "info" | "warn"; children: Reac
   return (
     <span
       className={cn(
-        "inline-flex h-6 items-center rounded-full px-2.5 text-body-12 font-medium",
+        "inline-flex h-6 items-center rounded-full px-2.5 text-caption font-medium",
         tone === "ok" && "bg-primary-clean text-primary-dark",
         tone === "info" && "bg-info-clean text-info-darkest",
         tone === "warn" && "bg-warning-clean text-warning-darkest"
@@ -91,17 +91,17 @@ export function MemberRow({
     <li className="flex items-center gap-3 px-4 py-3">
       <Avatar name={member.name} email={member.email} image={member.image} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-body-14 font-semibold text-neutral-900">
+        <span className="truncate text-copy font-semibold text-foreground">
           {label}
-          {isYou && <span className="ml-2 text-body-12 font-medium text-neutral-400">{t("teamYou")}</span>}
+          {isYou && <span className="ml-2 text-caption font-medium text-muted-foreground">{t("teamYou")}</span>}
         </span>
-        {member.name && <span className="truncate text-body-12 text-neutral-500">{member.email}</span>}
+        {member.name && <span className="truncate text-caption text-muted-foreground">{member.email}</span>}
         {/* The role sits under the e-mail until there is room for its own column (custom role names can be long). */}
-        <span className="truncate text-body-12 text-neutral-700 xl:hidden">
+        <span className="truncate text-caption text-neutral-700 xl:hidden">
           <AccessLabel access={access} />
         </span>
       </div>
-      <span className="hidden max-w-48 truncate text-right text-body-13 text-neutral-500 xl:block">
+      <span className="hidden max-w-48 truncate text-right text-label text-muted-foreground xl:block">
         <AccessLabel access={access} />
       </span>
       <span className="hidden shrink-0 sm:block">
@@ -132,12 +132,12 @@ export function InviteRow({ invite, busy, onResend, onRevoke }: { invite: TeamIn
     <li className="flex items-center gap-3 px-4 py-3">
       <Avatar name="" email={invite.email} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-body-14 font-semibold text-neutral-900">{invite.email}</span>
-        <span className="truncate text-body-12 text-neutral-700 xl:hidden">
+        <span className="truncate text-copy font-semibold text-foreground">{invite.email}</span>
+        <span className="truncate text-caption text-neutral-700 xl:hidden">
           <InviteRoleLabel roleName={invite.roleName} />
         </span>
       </div>
-      <span className="hidden max-w-48 truncate text-right text-body-13 text-neutral-500 xl:block">
+      <span className="hidden max-w-48 truncate text-right text-label text-muted-foreground xl:block">
         <InviteRoleLabel roleName={invite.roleName} />
       </span>
       {/* The status always shows: it is what tells an invite apart from a member. */}

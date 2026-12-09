@@ -14,18 +14,18 @@ export function EmptyState({ title, description, icon, action, className }: Prop
   return (
     <div
       className={cn(
-        "bots-grid-light flex flex-col items-center justify-center gap-3 rounded-[14px] border border-dashed border-neutral-100 px-6 py-14 text-center",
+        "bots-grid-light flex flex-col items-center justify-center gap-3 rounded-card border border-dashed border-input px-6 py-14 text-center",
         className
       )}
       role="status"
     >
       {icon && (
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-white text-primary-dark shadow-[var(--bots-shadow-card)]">
+        <span className="flex size-12 items-center justify-center rounded-card bg-surface text-primary-dark shadow-[var(--bots-shadow-card)]">
           {icon}
         </span>
       )}
-      <h2 className="text-body-16 font-semibold text-neutral-900">{title}</h2>
-      {description && <p className="max-w-sm text-body-14 text-neutral-500">{description}</p>}
+      <h2 className="text-lead font-semibold text-foreground">{title}</h2>
+      {description && <p className="max-w-sm text-copy text-muted-foreground">{description}</p>}
       {action && <div className="mt-1">{action}</div>}
     </div>
   )

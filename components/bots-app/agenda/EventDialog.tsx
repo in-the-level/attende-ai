@@ -58,7 +58,7 @@ export function EventDialog(props: Props) {
       {/* No overflow-hidden: the people list renders inside the dialog (see AddPeoplePopover `inline`) and may reach past its edge. */}
       <DialogContent
         hideCloseButton
-        className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] flex-col gap-0 rounded-lg border-neutral-border bg-white p-0 pt-0 shadow-[0_20px_25px_-5px_rgba(23,22,30,0.10),0_8px_10px_-6px_rgba(23,22,30,0.08)] sm:max-w-[560px]"
+        className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] flex-col gap-0 p-0 pt-0 sm:max-w-[560px]"
       >
         <Body key={event?.id ?? "new"} {...props} />
       </DialogContent>
@@ -187,13 +187,13 @@ function Body({ onOpenChange, event, initialStart, initialEnd, initialAllDay, in
 
   const cancelDialog = event?.editable && (
     <AlertDialog open={confirming} onOpenChange={(next) => !busy && setConfirming(next)}>
-      <AlertDialogContent className="w-[calc(100vw-2rem)] max-w-sm rounded-lg border-neutral-border">
+      <AlertDialogContent className="w-[calc(100vw-2rem)] max-w-sm">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-body-16 font-semibold text-neutral-900">{t("agendaCancelEvent")}</AlertDialogTitle>
-          <AlertDialogDescription className="text-body-14 text-neutral-600">{t("agendaCancelConfirm")}</AlertDialogDescription>
+          <AlertDialogTitle>{t("agendaCancelEvent")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("agendaCancelConfirm")}</AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter className="gap-2 sm:space-x-0">
-          <AlertDialogCancel disabled={busy} className={actionClass({ variant: "secondary", size: "md", className: "mt-0 sm:mt-0" })}>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={busy} className={actionClass({ variant: "secondary", size: "md" })}>
             {t("agendaCancelConfirmNo")}
           </AlertDialogCancel>
           <AlertDialogAction
@@ -204,7 +204,7 @@ function Body({ onOpenChange, event, initialStart, initialEnd, initialAllDay, in
               e.preventDefault()
               void cancel()
             }}
-            className={actionClass({ variant: "primary", size: "md", className: "border-error-dark bg-error-dark hover:border-error-darkest hover:bg-error-darkest" })}
+            className={actionClass({ variant: "danger", size: "md" })}
           >
             {t("agendaCancelConfirmYes")}
           </AlertDialogAction>
@@ -242,7 +242,7 @@ function Body({ onOpenChange, event, initialStart, initialEnd, initialAllDay, in
           <div className="flex items-start gap-3">
             <span className="mt-1.5 size-3.5 shrink-0 rounded" style={{ backgroundColor: event.busyOnly ? BUSY_COLOR : colleagueColor(event.ownerId) }} aria-hidden />
             <div className="min-w-0">
-              <DialogTitle className="break-words text-body-18 font-semibold leading-snug text-neutral-900">{heading}</DialogTitle>
+              <DialogTitle className="break-words">{heading}</DialogTitle>
               <DialogDescription className="mt-1 text-body-14 text-neutral-500">{event.allDay ? `${when.format(day)} · ${t("agendaAllDay")}` : when.format(day)}</DialogDescription>
             </div>
           </div>
@@ -302,7 +302,7 @@ function Body({ onOpenChange, event, initialStart, initialEnd, initialAllDay, in
     <>
       <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col" noValidate>
         <HeaderBar onClose={close}>
-          <DialogTitle className="text-body-14 font-semibold text-neutral-500">{event ? t("agendaDialogEditTitle") : t("agendaDialogNewTitle")}</DialogTitle>
+          <DialogTitle>{event ? t("agendaDialogEditTitle") : t("agendaDialogNewTitle")}</DialogTitle>
           <DialogDescription className="sr-only">{t("agendaDialogDescription")}</DialogDescription>
         </HeaderBar>
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-6 pb-4 pt-2">

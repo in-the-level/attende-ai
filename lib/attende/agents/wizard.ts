@@ -1,7 +1,40 @@
 import { type FieldIssue, validateForm, validateStep } from "./form"
-import type { AgentActionError, AgentForm, AgentLine, AgentTemplate } from "./types"
+import type { AgentActionError, AgentForm, AgentLine, AgentTemplate, TemplateStep } from "./types"
 
-export type WizardStep = { kind: "schema"; key: string } | { kind: "lines" } | { kind: "documents" } | { kind: "review" } | { kind: "try" }
+export type WizardStep = { kind: "schema"; key: string } | { kind: "quick" } | { kind: "lines" } | { kind: "documents" } | { kind: "review" } | { kind: "try" }
+
+/** `quick`: one screen (the essentials and the channels), template defaults for the rest. `full`: every question, step by step. */
+export type WizardMode = "quick" | "full"
+
+/** The fields the quick screen asks for; everything else keeps the template's defaults (editable later in the agent's setup). */
+export const QUICK_FIELD_PATHS = ["businessName", "businessDescription"] as const
+
+/** The quick flow: the essentials, then the "try it" step (documents, test chat and turning it on). */
+export const buildQuickFlow = (): WizardStep[] => [{ kind: "quick" }, { kind: "try" }]
+
+/** The template step the quick screen renders: its fields, picked from the template's own descriptors (same labels and limits). */
+export function quickTemplateStep(template: AgentTemplate): TemplateStep {
+  const fields = QUICK_FIELD_PATHS.flatMap((path) => template.steps.flatMap((s) => s.fields).filter((f) => f.path === path))
+  return { key: "__quick", title: { pt: "", en: "", es: "" }, fields }
+}
+
+/** Problems on the quick screen: its own fields, plus any cross-field rule that one of them can fix (receptionist content). */
+function quickIssues(template: AgentTemplate, form: AgentForm): FieldIssue[] {
+  const own = validateStep(quickTemplateStep(template), form)
+  const cross = validateForm(template, form).filter((i) => i.code === "receptionistContent").map((i) => ({ ...i, path: "businessDescription" }))
+  return [...own, ...cross]
+}
+
+/**
+ * First step of the FULL flow with a problem the quick screen cannot show (a default the user never saw that the
+ * server or the rules reject), or -1. The wizard then switches to the full flow at that step.
+ */
+export function hiddenInvalidStep(template: AgentTemplate, form: AgentForm): number {
+  const shown = new Set<string>([...QUICK_FIELD_PATHS, "receptionist.faqs"])
+  const hidden = validateForm(template, form).filter((i) => !shown.has(i.path))
+  if (hidden.length === 0) return -1
+  return stepIndexForPath(buildFlow(template), template, hidden[0]!.path)
+}
 
 /** Setup questions come from the backend schema; the rest of the flow is fixed. The template pick happens before step 0. */
 export function buildFlow(template: AgentTemplate): WizardStep[] {
@@ -12,6 +45,7 @@ export const stepId = (step: WizardStep): string => (step.kind === "schema" ? `s
 
 /** Cross-field rules (receptionist needs content) belong to the step that asks for the field, or to the last question step. */
 export function issuesForStep(step: WizardStep, template: AgentTemplate, form: AgentForm): FieldIssue[] {
+  if (step.kind === "quick") return quickIssues(template, form)
   if (step.kind !== "schema") return []
   const schemaStep = template.steps.find((s) => s.key === step.key)
   if (!schemaStep) return []

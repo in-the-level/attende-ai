@@ -122,8 +122,8 @@ export function SignupFlow({ catalog, initialPlan, resumeAtCard = false }: Props
       {state.step === "account" && (
         <>
           <header className="flex flex-col gap-2">
-            <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-neutral-900">{t("signupTitle")}</h1>
-            <p className="text-body-14 text-neutral-500">{t("signupSubtitle")}</p>
+            <h1 className="text-display font-semibold leading-tight tracking-tight text-foreground">{t("signupTitle")}</h1>
+            <p className="text-copy text-muted-foreground">{t("signupSubtitle")}</p>
           </header>
           <SignupAccountStep
             plans={catalog.plans}
@@ -142,7 +142,7 @@ export function SignupFlow({ catalog, initialPlan, resumeAtCard = false }: Props
         <>
           <IconButton type="button" variant="ghost" size="medium" icon={<ArrowLeft size={16} />} onClick={() => dispatch({ type: "back_to_account" })} aria-label={t("otpChangeEmail")} className="-ml-2 self-start" />
           {error && (
-            <div role="alert" className="flex items-start gap-2.5 rounded-[10px] border border-error-lighter bg-error-clean px-3.5 py-3 text-body-13 text-error-darkest">
+            <div role="alert" className="flex items-start gap-2.5 rounded-control border border-error-lighter bg-error-clean px-3.5 py-3 text-label text-error-darkest">
               <Warning2 size={16} className="mt-0.5 shrink-0" aria-hidden />
               <span className="flex flex-col gap-2">
                 {error}
@@ -170,8 +170,8 @@ export function SignupFlow({ catalog, initialPlan, resumeAtCard = false }: Props
       {state.step === "card" && (
         <>
           <header className="flex flex-col gap-2">
-            <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-neutral-900">{t("cardTitle")}</h1>
-            <p className="text-body-14 text-neutral-500">{t("cardSubtitle")}</p>
+            <h1 className="text-display font-semibold leading-tight tracking-tight text-foreground">{t("cardTitle")}</h1>
+            <p className="text-copy text-muted-foreground">{t("cardSubtitle")}</p>
           </header>
           <SignupCardStep planSlug={planSlug} planName={planName} plan={plan} trial={catalog.trial} onStarted={trialStarted} />
         </>

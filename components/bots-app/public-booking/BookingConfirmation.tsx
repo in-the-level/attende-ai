@@ -26,23 +26,23 @@ export function BookingConfirmation({ page, slot, visitorTimeZone, visitorTimeZo
       </div>
 
       <div className="flex flex-col items-center gap-2">
-        <h1 className="text-heading-24 font-semibold text-neutral-900 sm:text-heading-32">{t("pbConfirmedTitle")}</h1>
-        <p className="text-body-16 text-neutral-500">{t("pbConfirmedHint")}</p>
-        <p className="break-all text-body-18 font-semibold text-success">{visitorEmail}</p>
+        <h1 className="text-headline font-semibold text-foreground sm:text-heading-32">{t("pbConfirmedTitle")}</h1>
+        <p className="text-lead text-muted-foreground">{t("pbConfirmedHint")}</p>
+        <p className="break-all text-title font-semibold text-success">{visitorEmail}</p>
       </div>
 
-      <div className="flex w-full max-w-lg flex-col gap-4 rounded-lg border border-neutral-50 bg-white px-4 py-4 text-left sm:px-6">
+      <div className="flex w-full max-w-lg flex-col gap-4 rounded-lg border border-border bg-white px-4 py-4 text-left sm:px-6">
         <div className="flex items-center gap-4 sm:gap-6">
           <CompanyAvatar logoUrl={page.company.logoUrl} size="lg" />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <p className="truncate text-body-14 font-semibold text-neutral-500">{page.company.name}</p>
-            <p className="text-body-18 font-bold text-neutral-700">{page.title}</p>
+            <p className="truncate text-copy font-semibold text-muted-foreground">{page.company.name}</p>
+            <p className="text-title font-bold text-neutral-700">{page.title}</p>
           </div>
         </div>
-        <dl className="flex flex-col gap-2 text-body-14">
+        <dl className="flex flex-col gap-2 text-copy">
           <div>
             <dt className="font-semibold text-neutral-600">{t("pbConfirmedWhen")}</dt>
-            <dd className="text-neutral-500">
+            <dd className="text-muted-foreground">
               <span className="first-letter:uppercase">{`${dayLabel}, ${timeRange}`}</span>
               <br />
               {visitorTimeZoneLabel}
@@ -50,7 +50,7 @@ export function BookingConfirmation({ page, slot, visitorTimeZone, visitorTimeZo
           </div>
           <div>
             <dt className="font-semibold text-neutral-600">{t("pbConfirmedWhere")}</dt>
-            <dd className="text-neutral-500">
+            <dd className="text-muted-foreground">
               <LocationText location={page.location} t={t} />
             </dd>
           </div>

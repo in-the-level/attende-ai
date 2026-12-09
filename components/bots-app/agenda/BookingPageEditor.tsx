@@ -35,7 +35,7 @@ export function BookingPageEditor(props: Props) {
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent
         hideCloseButton
-        className="flex h-[100dvh] max-h-none w-full max-w-none flex-col gap-0 overflow-hidden rounded-none border-neutral-border bg-white p-0 pt-[env(safe-area-inset-top)] shadow-[0px_8px_30px_-8px_rgba(29,29,38,0.2)] sm:h-auto sm:max-h-[744px] sm:max-w-[500px] sm:rounded-lg sm:pt-0"
+        className="flex h-[100dvh] max-h-none w-full max-w-none flex-col gap-0 overflow-hidden rounded-none p-0 pt-[env(safe-area-inset-top)] sm:h-auto sm:max-h-[744px] sm:max-w-[500px] sm:rounded-modal sm:pt-0"
       >
         <Body key={props.page?.id ?? "new"} {...props} />
       </DialogContent>
@@ -108,7 +108,7 @@ function Body({ onOpenChange, page, members, onSave }: Props) {
     >
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-neutral-50 px-6 py-4">
         <div className="min-w-0">
-          <DialogTitle className="truncate text-body-16 font-bold text-neutral-700">{page ? t("agendaPageEditorEditTitle") : t("agendaPageEditorNewTitle")}</DialogTitle>
+          <DialogTitle className="truncate">{page ? t("agendaPageEditorEditTitle") : t("agendaPageEditorNewTitle")}</DialogTitle>
           <DialogDescription className="text-body-12 text-neutral-500">{t("agendaPageStepOf", { step })}</DialogDescription>
         </div>
         <button type="button" onClick={() => onOpenChange(false)} aria-label={t("agendaClose")} className="flex size-8 shrink-0 items-center justify-center rounded hover:bg-neutral-10">

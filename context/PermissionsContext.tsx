@@ -1,7 +1,7 @@
 "use client"
 
 import { useSession } from "next-auth/react"
-import { createContext, useCallback, useContext, useEffect, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"
 import { IUserRole } from "app/_types/UserRole"
 import { getUserPermissions, type InitialPermissions } from "app/api/permissions"
 
@@ -28,6 +28,8 @@ export const PermissionsProvider: React.FC<{
   const [userRoles, setUserRoles] = useState<IUserRole[] | null>(initialPermissions?.roles ?? null)
   const [entityByPass, setEntityByPass] = useState<string[] | null>(initialPermissions?.entityByPass ?? null)
   const { data: session, status } = useSession()
+  // The server already read the permissions of this workspace: skip the first client read, refetch only on a switch.
+  const loadedFor = useRef<string | null | undefined>(initialPermissions ? session?.user?.workspaceId : undefined)
 
   const revalidatePermissions = useCallback(async () => {
     const data = await getUserPermissions()
@@ -44,6 +46,10 @@ export const PermissionsProvider: React.FC<{
     if (status !== "authenticated") {
       return
     }
+    if (loadedFor.current !== undefined && loadedFor.current === session?.user?.workspaceId) {
+      return
+    }
+    loadedFor.current = session?.user?.workspaceId
 
     void revalidatePermissions()
   }, [status, session?.user?.workspaceId, revalidatePermissions])

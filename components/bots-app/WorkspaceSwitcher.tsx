@@ -50,10 +50,10 @@ export function WorkspaceSwitcher({ variant = "compact", className }: Props) {
           disabled={switching}
           aria-label={`${t("workspaceSwitcherLabel")}: ${selectedWorkspace?.name ?? ""}`}
           className={cn(
-            "flex min-w-0 items-center gap-2 text-left font-medium text-neutral-900 transition-colors disabled:opacity-60",
+            "flex min-w-0 items-center gap-2 text-left font-medium text-foreground transition-colors disabled:opacity-60",
             variant === "block"
-              ? "w-full rounded-lg px-1.5 py-1.5 hover:bg-neutral-10"
-              : "h-10 max-w-full rounded-md px-1.5 hover:bg-neutral-10",
+              ? "w-full rounded-lg px-1.5 py-1.5 hover:bg-muted"
+              : "h-10 max-w-full rounded-md px-1.5 hover:bg-muted",
             className
           )}
         >
@@ -65,10 +65,10 @@ export function WorkspaceSwitcher({ variant = "compact", className }: Props) {
               <Building4 size={13} variant="Bold" />
             </span>
           )}
-          <span className={cn("min-w-0 flex-1 truncate", variant === "block" ? "text-body-13 font-semibold" : "text-body-14 font-semibold")}>
+          <span className={cn("min-w-0 flex-1 truncate", variant === "block" ? "text-label font-semibold" : "text-copy font-semibold")}>
             {switching ? t("workspaceSwitching") : selectedWorkspace?.name ?? t("workspaceSwitcherLabel")}
           </span>
-          <ArrowDown2 size={12} className="shrink-0 text-neutral-400" aria-hidden />
+          <ArrowDown2 size={12} className="shrink-0 text-muted-foreground" aria-hidden />
         </button>
       </DropdownTrigger>
       <MenuContent align="start" className="max-h-80 overflow-y-auto">
@@ -82,7 +82,7 @@ export function WorkspaceSwitcher({ variant = "compact", className }: Props) {
           )
         })}
         <MenuItem asChild>
-          <Link href={BOTS_ROUTES.workspaces} className="border-t border-neutral-50 text-neutral-500">
+          <Link href={BOTS_ROUTES.workspaces} className="border-t border-border text-muted-foreground">
             {t("workspaceSwitcherAll")}
           </Link>
         </MenuItem>

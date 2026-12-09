@@ -70,10 +70,10 @@ export function ActivityChart({ series, i18n }: Props) {
     <PremiumCard className="flex min-w-0 flex-col gap-4 p-4 sm:p-5" data-testid="activity-chart">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h2 className="text-body-16 font-semibold text-neutral-900">{t("trendTitle")}</h2>
-          <p className="text-body-13 text-neutral-700">{t("trendSubtitle")}</p>
+          <h2 className="text-lead font-semibold text-foreground">{t("trendTitle")}</h2>
+          <p className="text-label text-neutral-700">{t("trendSubtitle")}</p>
         </div>
-        <div role="group" aria-label={t("viewAria")} className="inline-flex gap-0.5 rounded-lg border border-neutral-50 bg-neutral-10 p-1">
+        <div role="group" aria-label={t("viewAria")} className="inline-flex gap-0.5 rounded-lg border border-border bg-muted p-1">
           {(["chart", "table"] as const).map((v) => (
             <button
               key={v}
@@ -81,8 +81,8 @@ export function ActivityChart({ series, i18n }: Props) {
               aria-pressed={view === v}
               onClick={() => setView(v)}
               className={cn(
-                "h-8 rounded-md px-3 text-body-12 font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
-                view === v ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-700 hover:text-neutral-900"
+                "h-8 rounded-md px-3 text-caption font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+                view === v ? "bg-white text-foreground shadow-sm" : "text-neutral-700 hover:text-foreground"
               )}
             >
               {t(v === "chart" ? "viewChart" : "viewTable")}
@@ -93,7 +93,7 @@ export function ActivityChart({ series, i18n }: Props) {
 
       {view === "chart" ? (
         <div className={cn("flex flex-col gap-3", COLORS)}>
-          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body-12 text-neutral-700">
+          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-neutral-700">
             {ACTIVITY_SERIES.map((key) => (
               <li key={key} className="flex items-center gap-1.5">
                 <svg width="26" height="8" aria-hidden>
@@ -158,13 +158,13 @@ export function ActivityChart({ series, i18n }: Props) {
             {activePoint && (
               <div
                 role="status"
-                className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded-lg border border-neutral-50 bg-white px-3 py-2 text-body-12 shadow-[var(--bots-shadow-lift)]"
+                className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded-lg border border-border bg-white px-3 py-2 text-caption shadow-[var(--bots-shadow-lift)]"
               >
-                <div className="mb-1 font-semibold text-neutral-900">{formatDay(activePoint.day, true)}</div>
+                <div className="mb-1 font-semibold text-foreground">{formatDay(activePoint.day, true)}</div>
                 {ACTIVITY_SERIES.map((key) => (
                   <div key={key} className="flex items-center justify-between gap-6 text-neutral-700">
                     <span>{t(META[key].label)}</span>
-                    <span className="font-medium tabular-nums text-neutral-900">{n(activePoint[key])}</span>
+                    <span className="font-medium tabular-nums text-foreground">{n(activePoint[key])}</span>
                   </div>
                 ))}
               </div>
@@ -176,10 +176,10 @@ export function ActivityChart({ series, i18n }: Props) {
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          <div className="max-h-[360px] overflow-auto rounded-lg border border-neutral-50" role="region" aria-label={t("trendTitle")} tabIndex={0}>
-            <table className="w-full min-w-[640px] text-left text-body-13 tabular-nums">
+          <div className="max-h-[360px] overflow-auto rounded-lg border border-border" role="region" aria-label={t("trendTitle")} tabIndex={0}>
+            <table className="w-full min-w-[640px] text-left text-label tabular-nums">
               <caption className="sr-only">{t("trendTitle")}</caption>
-              <thead className="sticky top-0 z-[2] bg-neutral-10 text-body-12 text-neutral-700">
+              <thead className="sticky top-0 z-[2] bg-muted text-caption text-neutral-700">
                 <tr>
                   {(["tableDay", "seriesConversations", "seriesCustomerMessages", "seriesAiReplies", "seriesHumanReplies", "seriesHandoffs", "seriesLeads"] as const).map((key) => (
                     <th key={key} scope="col" className="px-3 py-2 font-medium">
@@ -190,8 +190,8 @@ export function ActivityChart({ series, i18n }: Props) {
               </thead>
               <tbody>
                 {[...series].reverse().map((p) => (
-                  <tr key={p.day} className="border-t border-neutral-50 text-neutral-900">
-                    <th scope="row" className="sticky left-0 z-[1] whitespace-nowrap bg-white px-3 py-1.5 font-medium text-neutral-900">
+                  <tr key={p.day} className="border-t border-border text-foreground">
+                    <th scope="row" className="sticky left-0 z-[1] whitespace-nowrap bg-white px-3 py-1.5 font-medium text-foreground">
                       {formatDay(p.day, true)}
                     </th>
                     <td className="px-3 py-1.5">{n(p.conversations)}</td>
@@ -205,7 +205,7 @@ export function ActivityChart({ series, i18n }: Props) {
               </tbody>
             </table>
           </div>
-          <p className="text-body-12 text-neutral-700">{t("trendTableNote")}</p>
+          <p className="text-caption text-neutral-700">{t("trendTableNote")}</p>
         </div>
       )}
     </PremiumCard>

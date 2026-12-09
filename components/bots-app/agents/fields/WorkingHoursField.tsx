@@ -50,23 +50,23 @@ export function WorkingHoursField({ value, onChange, language, t, invalid }: Pro
             role="radio"
             aria-checked={active === key}
             onClick={() => choose(key)}
-            className={cn(chipClass, active === key ? "border-primary bg-primary-clean font-semibold text-primary-darkest" : "border-neutral-border bg-white text-neutral-700 hover:border-primary-lighter")}
+            className={cn(chipClass, active === key ? "border-primary bg-primary-clean font-semibold text-primary-darkest" : "border-border bg-white text-neutral-700 hover:border-primary-lighter")}
           >
             {t(label)}
           </button>
         ))}
       </div>
 
-      {value !== null && <p className="text-body-13 font-medium text-neutral-800">{summarizeHours(value, labels, t("hoursPresetAlways"))}</p>}
+      {value !== null && <p className="text-label font-medium text-foreground">{summarizeHours(value, labels, t("hoursPresetAlways"))}</p>}
 
       {showGrid && value && (
-        <div className={cn("flex flex-col gap-2 rounded-2xl border bg-neutral-10/60 p-3", invalid ? "border-error" : "border-neutral-border")}>
+        <div className={cn("flex flex-col gap-2 rounded-card border bg-muted/60 p-3", invalid ? "border-error" : "border-border")}>
           {DAY_ORDER.map((day) => {
             const open = isDayOpen(value, day)
             const window = dayWindow(value, day)
             return (
               <div key={day} className="flex flex-wrap items-center gap-3">
-                <label className="flex min-h-11 w-28 shrink-0 cursor-pointer items-center gap-2.5 text-body-14 font-medium text-neutral-800">
+                <label className="flex min-h-11 w-28 shrink-0 cursor-pointer items-center gap-2.5 text-copy font-medium text-foreground">
                   <input
                     type="checkbox"
                     checked={open}
@@ -85,7 +85,7 @@ export function WorkingHoursField({ value, onChange, language, t, invalid }: Pro
                       onChange={(e) => onChange(setDayTime(value, day, { open: e.target.value }))}
                       className={cn(controlClass, "w-32 py-2")}
                     />
-                    <span className="text-body-13 text-neutral-400" aria-hidden>
+                    <span className="text-label text-muted-foreground" aria-hidden>
                       –
                     </span>
                     <input
@@ -95,21 +95,21 @@ export function WorkingHoursField({ value, onChange, language, t, invalid }: Pro
                       onChange={(e) => onChange(setDayTime(value, day, { close: e.target.value }))}
                       className={cn(controlClass, "w-32 py-2")}
                     />
-                    <button type="button" onClick={() => onChange(applyToAllOpenDays(value, day))} className="hidden text-body-12 font-medium text-primary-dark underline-offset-2 hover:underline sm:inline">
+                    <button type="button" onClick={() => onChange(applyToAllOpenDays(value, day))} className="hidden text-caption font-medium text-primary-dark underline-offset-2 hover:underline sm:inline">
                       {t("hoursApplyAll")}
                     </button>
                   </div>
                 ) : (
-                  <span className="text-body-13 text-neutral-500">{t("hoursClosed")}</span>
+                  <span className="text-label text-muted-foreground">{t("hoursClosed")}</span>
                 )}
               </div>
             )
           })}
-          <p className="pt-1 text-body-12 text-neutral-600">{value.timezone === browserTimezone() ? t("hoursTimezoneBrowser", { zone: value.timezone }) : t("hoursTimezoneValue", { zone: value.timezone })}</p>
+          <p className="pt-1 text-caption text-neutral-600">{value.timezone === browserTimezone() ? t("hoursTimezoneBrowser", { zone: value.timezone }) : t("hoursTimezoneValue", { zone: value.timezone })}</p>
         </div>
       )}
 
-      <p className="rounded-xl bg-neutral-10 px-3.5 py-3 text-body-13 text-neutral-700">{t("hoursTeamNote")}</p>
+      <p className="rounded-control bg-muted px-3.5 py-3 text-label text-neutral-700">{t("hoursTeamNote")}</p>
     </div>
   )
 }

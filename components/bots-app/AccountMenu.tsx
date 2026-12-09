@@ -30,12 +30,12 @@ export function AccountMenu({ variant = "avatar" }: { variant?: "avatar" | "row"
           <button
             type="button"
             aria-label={t("accountMenu")}
-            className="flex w-full min-w-0 items-center gap-2.5 rounded-md p-1.5 text-left transition-colors hover:bg-neutral-10"
+            className="flex w-full min-w-0 items-center gap-2.5 rounded-md p-1.5 text-left transition-colors hover:bg-muted"
           >
-            <UserAvatar src={photo} initials={initials} className="size-8 text-body-12" />
+            <UserAvatar src={photo} initials={initials} className="size-8 text-caption" />
             <span className="flex min-w-0 flex-col">
-              <span className="truncate text-body-13 font-semibold text-neutral-900">{user?.name}</span>
-              <span className="truncate text-body-12 text-neutral-400">{user?.email}</span>
+              <span className="truncate text-label font-semibold text-foreground">{user?.name}</span>
+              <span className="truncate text-caption text-muted-foreground">{user?.email}</span>
             </span>
           </button>
         ) : (
@@ -44,14 +44,14 @@ export function AccountMenu({ variant = "avatar" }: { variant?: "avatar" | "row"
             aria-label={t("accountMenu")}
             className="shrink-0 rounded-full ring-2 ring-white transition-transform hover:scale-105 motion-reduce:transform-none"
           >
-            <UserAvatar src={photo} initials={initials} className="size-9 text-body-12" />
+            <UserAvatar src={photo} initials={initials} className="size-9 text-caption" />
           </button>
         )}
       </DropdownTrigger>
       <MenuContent align={variant === "row" ? "start" : "end"} side={variant === "row" ? "top" : undefined}>
         <div className="flex flex-col gap-0.5 px-2.5 pb-2 pt-1.5">
-          <span className="truncate text-body-13 font-semibold text-neutral-900">{user?.name}</span>
-          <span className="truncate text-body-12 text-neutral-400">{user?.email}</span>
+          <span className="truncate text-label font-semibold text-foreground">{user?.name}</span>
+          <span className="truncate text-caption text-muted-foreground">{user?.email}</span>
         </div>
         <MenuItem asChild>
           <Link href={BOTS_ROUTES.me}>
@@ -65,7 +65,7 @@ export function AccountMenu({ variant = "avatar" }: { variant?: "avatar" | "row"
             {t("accountBackToJsynq")}
           </a>
         </MenuItem>
-        <p className="mt-1 border-t border-neutral-50 px-2.5 pb-1 pt-2 text-body-11 font-semibold text-neutral-400">{translateLocale(language, "languageLabel")}</p>
+        <p className="mt-1 border-t border-border px-2.5 pb-1 pt-2 text-body-11 font-semibold text-muted-foreground">{translateLocale(language, "languageLabel")}</p>
         {APP_LANGUAGES.map((option) => (
           <MenuItem key={option.id} onSelect={() => setUserLanguage(option.id)} aria-checked={language === option.id} role="menuitemradio">
             <span lang={option.htmlLang} className="flex-1">
@@ -74,7 +74,7 @@ export function AccountMenu({ variant = "avatar" }: { variant?: "avatar" | "row"
             {language === option.id && <TickCircle size={16} variant="Bold" className="shrink-0 text-primary" aria-hidden />}
           </MenuItem>
         ))}
-        <div className="my-1 border-t border-neutral-50" role="separator" />
+        <div className="my-1 border-t border-border" role="separator" />
         <MenuItem danger onSelect={() => void signOut({ callbackUrl: BOTS_ROUTES.login })}>
           <LogoutCurve size={16} aria-hidden />
           {t("accountSignOut")}

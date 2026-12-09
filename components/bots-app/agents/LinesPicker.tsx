@@ -70,15 +70,15 @@ export function LinesPicker({ lines, channels, selected, onChange, onConnect, lo
                 aria-disabled={!on && atMax ? true : undefined}
                 onClick={() => toggle(line)}
                 className={cn(
-                  "flex min-h-11 w-full items-center gap-3 rounded-2xl border bg-white p-4 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
-                  on ? "border-primary-dark bg-primary-clean/50 ring-2 ring-primary/20" : "border-neutral-border hover:border-primary-lighter",
+                  "flex min-h-11 w-full items-center gap-3 rounded-card border bg-white p-4 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+                  on ? "border-primary-dark bg-primary-clean/50 ring-2 ring-primary/20" : "border-border hover:border-primary-lighter",
                   !on && atMax && "cursor-not-allowed opacity-60"
                 )}
               >
                 <ChannelGlyph channel={line.channel} />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate text-body-14 font-semibold text-neutral-900">{line.label || t("lineUnnamed")}</span>
-                  <span className="flex min-w-0 gap-1.5 text-body-13 text-neutral-600">
+                  <span className="truncate text-copy font-semibold text-foreground">{line.label || t("lineUnnamed")}</span>
+                  <span className="flex min-w-0 gap-1.5 text-label text-neutral-600">
                     <span className="shrink-0">{t(CHANNEL_KEY[line.channel])}</span>
                     {line.identifier && (
                       <>
@@ -87,7 +87,7 @@ export function LinesPicker({ lines, channels, selected, onChange, onConnect, lo
                       </>
                     )}
                   </span>
-                  <span className={cn("text-body-12 font-medium", connected ? "text-success-darkest" : "text-warning-darkest")}>{t(CHANNEL_STATE_KEY[line.status])}</span>
+                  <span className={cn("text-caption font-medium", connected ? "text-success-darkest" : "text-warning-darkest")}>{t(CHANNEL_STATE_KEY[line.status])}</span>
                 </span>
                 <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full border", on ? "border-primary-dark bg-primary-dark text-white" : "border-neutral-200 text-transparent")} aria-hidden>
                   <Check className="size-4" />
@@ -99,8 +99,8 @@ export function LinesPicker({ lines, channels, selected, onChange, onConnect, lo
       </ul>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5" aria-live="polite">
-          <p className="text-body-13 text-neutral-600">{plural(selected.length, appLanguage, { zero: t("linesSelectedZero"), one: t("linesSelectedOne"), other: t("linesSelectedOther") })}</p>
-          {atMax && <p className="text-body-13 text-neutral-600">{t("channelsMax", { limit: MAX_AGENT_LINES })}</p>}
+          <p className="text-label text-neutral-600">{plural(selected.length, appLanguage, { zero: t("linesSelectedZero"), one: t("linesSelectedOne"), other: t("linesSelectedOther") })}</p>
+          {atMax && <p className="text-label text-neutral-600">{t("channelsMax", { limit: MAX_AGENT_LINES })}</p>}
         </div>
         {onConnect ? (
           <button type="button" onClick={onConnect} className={actionClass({ variant: "ghost", size: "sm" })}>
@@ -109,7 +109,7 @@ export function LinesPicker({ lines, channels, selected, onChange, onConnect, lo
           </button>
         ) : null}
       </div>
-      {hasBeta && <p className="rounded-xl bg-neutral-10 p-3 text-body-13 text-neutral-600">{t("linesBetaNote")}</p>}
+      {hasBeta && <p className="rounded-control bg-muted p-3 text-label text-neutral-600">{t("linesBetaNote")}</p>}
     </div>
   )
 }

@@ -92,9 +92,9 @@ function StageRow({ stage, index, stages, count, busy, forbidden, t, tn, languag
   const nameId = `${uid}-name`
 
   return (
-    <li className="flex flex-col gap-2 rounded-lg border border-neutral-50 bg-white p-3" data-testid="stage-row">
+    <li className="flex flex-col gap-2 rounded-lg border border-border bg-white p-3" data-testid="stage-row">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="w-6 shrink-0 text-center text-body-12 tabular-nums text-neutral-500" aria-hidden>
+        <span className="w-6 shrink-0 text-center text-caption tabular-nums text-muted-foreground" aria-hidden>
           {formatNumber(index + 1, language)}
         </span>
         <label htmlFor={nameId} className="sr-only">
@@ -141,7 +141,7 @@ function StageRow({ stage, index, stages, count, busy, forbidden, t, tn, languag
         </span>
       </div>
       {invalid && (
-        <p id={`${nameId}-error`} className="text-body-12 text-error-dark">
+        <p id={`${nameId}-error`} className="text-caption text-error-dark">
           {t("stageNameInvalid", { max: formatNumber(STAGE_NAME_MAX, language) })}
         </p>
       )}
@@ -155,10 +155,10 @@ function StageRow({ stage, index, stages, count, busy, forbidden, t, tn, languag
             void onDelete(moveTo).then((ok) => ok && setRemoving(false))
           }}
         >
-          <p className="text-body-12 font-medium text-error-darkest">
+          <p className="text-caption font-medium text-error-darkest">
             {count == null ? t("stageRemoveDealsUnknown", { name: label }) : tn("stageRemoveDealsOne", "stageRemoveDealsOther", count, { name: label })}
           </p>
-          <label htmlFor={`${uid}-move`} className="text-body-12 text-neutral-900">
+          <label htmlFor={`${uid}-move`} className="text-caption text-foreground">
             {t("stageRemoveMoveTo")}
           </label>
           <select id={`${uid}-move`} required value={moveTo} disabled={busy} onChange={(e) => setMoveTo(e.target.value)} className={cn(INPUT_CLASS, "h-9")}>
@@ -170,10 +170,10 @@ function StageRow({ stage, index, stages, count, busy, forbidden, t, tn, languag
             ))}
           </select>
           <span className="flex flex-wrap justify-end gap-2">
-            <button type="button" onClick={() => setRemoving(false)} className="h-8 rounded-md px-3 text-body-12 font-semibold text-neutral-700 hover:bg-white">
+            <button type="button" onClick={() => setRemoving(false)} className="h-8 rounded-md px-3 text-caption font-semibold text-neutral-700 hover:bg-white">
               {t("cancel")}
             </button>
-            <button type="submit" disabled={!moveTo || busy || forbidden.delete} className="h-8 rounded-md bg-error-dark px-3 text-body-12 font-semibold text-white hover:bg-error-darkest disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="submit" disabled={!moveTo || busy || forbidden.delete} className="h-8 rounded-control bg-destructive px-3 text-caption font-semibold text-destructive-foreground hover:bg-destructive/90 disabled:cursor-not-allowed disabled:opacity-50">
               {t("stageRemoveYes")}
             </button>
           </span>
@@ -313,16 +313,16 @@ export function StageManager({ open, onOpenChange, counts, t, tn, language, onCh
       <SheetContent
         side="right"
         hideCloseButton
-        className="flex w-full flex-col gap-0 overflow-y-auto border-neutral-50 bg-white p-0 text-neutral-900 dark:bg-white sm:max-w-screen-xs"
+        className="flex w-full flex-col gap-0 overflow-y-auto p-0 sm:max-w-screen-xs"
         onEscapeKeyDown={(e) => {
           if ((e.target as HTMLElement | null)?.closest?.("[data-escape-local]")) e.preventDefault()
         }}
       >
-        <SheetHeader className="sticky top-0 z-10 gap-0 border-b border-neutral-50 bg-white px-5 py-4 text-left sm:px-6">
+        <SheetHeader className="sticky top-0 z-10 gap-0 border-b border-border bg-surface px-5 py-4 text-left sm:px-6">
           <div className="flex items-start gap-3">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <SheetTitle className="text-body-16 font-semibold text-neutral-900">{t("stagesManageTitle")}</SheetTitle>
-              <SheetDescription className="text-body-13 text-neutral-500">{t("stagesManageHint")}</SheetDescription>
+              <SheetTitle>{t("stagesManageTitle")}</SheetTitle>
+              <SheetDescription>{t("stagesManageHint")}</SheetDescription>
             </div>
             <IconAction label={t("stagesManageClose")} onClick={() => onOpenChange(false)}>
               <CloseSquare size={18} aria-hidden />
@@ -332,29 +332,29 @@ export function StageManager({ open, onOpenChange, counts, t, tn, language, onCh
 
         <div className="flex flex-1 flex-col gap-4 p-5 sm:px-6">
           {status && (
-            <p role={status.kind === "error" ? "alert" : "status"} className={cn("text-body-13", status.kind === "error" ? "text-error-dark" : "text-neutral-700")}>
+            <p role={status.kind === "error" ? "alert" : "status"} className={cn("text-label", status.kind === "error" ? "text-error-dark" : "text-neutral-700")}>
               {status.text}
             </p>
           )}
           {loadError === "forbidden" ? (
-            <p role="alert" className="text-body-14 text-neutral-700">
+            <p role="alert" className="text-copy text-neutral-700">
               {t("stagesForbidden")}
             </p>
           ) : loadError ? (
             <div className="flex flex-col items-start gap-3">
-              <p className="text-body-14 text-neutral-700">{t("stagesLoadFailed")}</p>
+              <p className="text-copy text-neutral-700">{t("stagesLoadFailed")}</p>
               <button type="button" className={actionClass({ variant: "secondary", size: "sm" })} onClick={() => void load()}>
                 {t("retry")}
               </button>
             </div>
           ) : stages === null ? (
-            <p className="text-body-13 text-neutral-500" aria-live="polite">
+            <p className="text-label text-muted-foreground" aria-live="polite">
               {t("loading")}
             </p>
           ) : (
             <>
               {stages.length === 0 ? (
-                <p className="text-body-13 text-neutral-500">{t("stagesNone")}</p>
+                <p className="text-label text-muted-foreground">{t("stagesNone")}</p>
               ) : (
                 <ol className="flex flex-col gap-2" aria-label={t("stagesManageTitle")}>
                   {stages.map((s, i) => (
@@ -377,10 +377,10 @@ export function StageManager({ open, onOpenChange, counts, t, tn, language, onCh
                   ))}
                 </ol>
               )}
-              {stages.length === 1 && <p className="text-body-12 text-neutral-500">{t("stageRemoveLast")}</p>}
+              {stages.length === 1 && <p className="text-caption text-muted-foreground">{t("stageRemoveLast")}</p>}
 
-              <form onSubmit={add} className="flex flex-col gap-2 border-t border-neutral-50 pt-4" noValidate>
-                <h3 className="text-body-13 font-semibold text-neutral-900">{t("stageAddTitle")}</h3>
+              <form onSubmit={add} className="flex flex-col gap-2 border-t border-border pt-4" noValidate>
+                <h3 className="text-label font-semibold text-foreground">{t("stageAddTitle")}</h3>
                 <div className="flex flex-wrap items-center gap-2">
                   <label htmlFor={`${uid}-new`} className="sr-only">
                     {t("stageNewName")}
@@ -407,11 +407,11 @@ export function StageManager({ open, onOpenChange, counts, t, tn, language, onCh
                   </button>
                 </div>
                 {newInvalid && (
-                  <p id={`${uid}-new-error`} className="text-body-12 text-error-dark">
+                  <p id={`${uid}-new-error`} className="text-caption text-error-dark">
                     {t("stageNameInvalid", { max: formatNumber(STAGE_NAME_MAX, language) })}
                   </p>
                 )}
-                <p className="text-body-12 text-neutral-500">{t("stageKindHint")}</p>
+                <p className="text-caption text-muted-foreground">{t("stageKindHint")}</p>
               </form>
             </>
           )}

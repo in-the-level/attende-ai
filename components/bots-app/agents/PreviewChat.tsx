@@ -83,27 +83,27 @@ export function PreviewChat({ agentId, onResult, run = testAttendeAgentAction }:
   return (
     <section aria-labelledby="agent-try-heading" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="agent-try-heading" className="text-body-18 font-semibold text-neutral-900">
+        <h2 id="agent-try-heading" className="text-title font-semibold text-foreground">
           {t("tryTitle")}
         </h2>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-info-clean px-3 py-1 text-body-12 font-semibold text-info-darkest">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-info-clean px-3 py-1 text-caption font-semibold text-info-darkest">
           <FlaskConical className="size-3.5" aria-hidden />
           {t("trySimulation")}
         </span>
       </div>
-      <p className="text-body-14 text-neutral-600">{t("diagnosticsHint")}</p>
+      <p className="text-copy text-neutral-600">{t("diagnosticsHint")}</p>
 
       {/* A list of rule checks, not a chat: nothing here was written by the AI. */}
       <ul className="flex flex-col gap-2" aria-live="polite" aria-label={t("tryResultLabel")}>
-        {turns.length === 0 && <li className="rounded-2xl border border-dashed border-neutral-border p-4 text-center text-body-14 text-neutral-600">{t("tryEmpty")}</li>}
+        {turns.length === 0 && <li className="rounded-card border border-dashed border-border p-4 text-center text-copy text-neutral-600">{t("tryEmpty")}</li>}
         {turns.map((turn) => (
-          <li key={turn.id} className={cn("flex flex-col gap-1 rounded-xl border px-3.5 py-2.5 text-body-14", turn.result.wouldReply ? "border-neutral-border bg-white" : "border-warning-lighter bg-warning-clean")}>
-            <span className="flex items-center gap-1 text-body-12 font-semibold text-neutral-600">
+          <li key={turn.id} className={cn("flex flex-col gap-1 rounded-control border px-3.5 py-2.5 text-copy", turn.result.wouldReply ? "border-border bg-white" : "border-warning-lighter bg-warning-clean")}>
+            <span className="flex items-center gap-1 text-caption font-semibold text-neutral-600">
               <FlaskConical className="size-3.5" aria-hidden />
               {t("tryResultLabel")}
             </span>
-            {turn.message && <span className="break-words text-body-13 text-neutral-700">{t("tryMessageLabel", { message: turn.message })}</span>}
-            <span className="text-neutral-900">{reasonText(turn.result, t)}</span>
+            {turn.message && <span className="break-words text-label text-neutral-700">{t("tryMessageLabel", { message: turn.message })}</span>}
+            <span className="text-foreground">{reasonText(turn.result, t)}</span>
           </li>
         ))}
       </ul>
@@ -121,9 +121,9 @@ export function PreviewChat({ agentId, onResult, run = testAttendeAgentAction }:
 
       <ErrorNotice error={error} onRetry={() => void execute(lastSent.current)} />
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-neutral-border bg-white p-4">
+      <div className="flex flex-col gap-3 rounded-card border border-border bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-body-14 font-semibold text-neutral-900">{t("tryChecksTitle")}</h3>
+          <h3 className="text-copy font-semibold text-foreground">{t("tryChecksTitle")}</h3>
           <button type="button" disabled={busy} onClick={() => void execute("")} className={actionClass({ variant: "secondary", size: "sm" })}>
             {latest ? t("testAgain") : t("runCheck")}
           </button>
@@ -132,7 +132,7 @@ export function PreviewChat({ agentId, onResult, run = testAttendeAgentAction }:
           <>
             <ul className="flex flex-col gap-2">
               {latest.checks.map((check) => (
-                <li key={check.key} className="flex items-start gap-2.5 text-body-14 text-neutral-800">
+                <li key={check.key} className="flex items-start gap-2.5 text-copy text-foreground">
                   {check.ok ? (
                     <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success-dark" aria-hidden />
                   ) : check.severity === "blocking" ? (
@@ -143,18 +143,18 @@ export function PreviewChat({ agentId, onResult, run = testAttendeAgentAction }:
                   <span className="flex flex-col">
                     <span>
                       {CHECK_KEY[check.key] ? t(CHECK_KEY[check.key]!) : t("checkOther")}
-                      {!check.ok && <span className={cn("ml-1.5 text-body-12 font-semibold", check.severity === "blocking" ? "text-error-darkest" : "text-warning-darkest")}>({check.severity === "blocking" ? t("checkBlocking") : t("checkInfo")})</span>}
+                      {!check.ok && <span className={cn("ml-1.5 text-caption font-semibold", check.severity === "blocking" ? "text-error-darkest" : "text-warning-darkest")}>({check.severity === "blocking" ? t("checkBlocking") : t("checkInfo")})</span>}
                       {check.ok && <span className="sr-only"> ({t("checkOk")})</span>}
                     </span>
-                    {!check.ok && check.detail && <span className="text-body-13 text-neutral-600">{check.detail}</span>}
+                    {!check.ok && check.detail && <span className="text-label text-neutral-600">{check.detail}</span>}
                   </span>
                 </li>
               ))}
             </ul>
-            <p className={cn("rounded-xl px-3 py-2 text-body-13 font-semibold", latest.passed ? "bg-success-clean text-success-darkest" : "bg-warning-clean text-warning-darkest")}>{latest.passed ? t("testPassed") : t("testNotPassed")}</p>
+            <p className={cn("rounded-control px-3 py-2 text-label font-semibold", latest.passed ? "bg-success-clean text-success-darkest" : "bg-warning-clean text-warning-darkest")}>{latest.passed ? t("testPassed") : t("testNotPassed")}</p>
           </>
         ) : (
-          <p className="text-body-13 text-neutral-400">{t("checksEmpty")}</p>
+          <p className="text-label text-muted-foreground">{t("checksEmpty")}</p>
         )}
       </div>
     </section>

@@ -34,13 +34,13 @@ export function InsightsStrip({ insights, i18n }: { insights: Insight[]; i18n: R
   if (insights.length === 0) return null
   return (
     <PremiumCard className="flex flex-col gap-3 p-4 sm:p-5" data-testid="insights">
-      <h2 className="flex items-center gap-2 text-body-16 font-semibold text-neutral-900">
+      <h2 className="flex items-center gap-2 text-lead font-semibold text-foreground">
         <Lamp size={18} className="text-primary-dark" aria-hidden />
         {i18n.t("insightsTitle")}
       </h2>
       <ul className="grid gap-2 md:grid-cols-2">
         {insights.map((insight) => (
-          <li key={insight.key} className="rounded-lg bg-neutral-10 px-3.5 py-2.5 text-body-13 leading-relaxed text-neutral-900">
+          <li key={insight.key} className="rounded-lg bg-muted px-3.5 py-2.5 text-label leading-relaxed text-foreground">
             {insightText(insight, i18n)}
           </li>
         ))}

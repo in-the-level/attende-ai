@@ -88,13 +88,13 @@ export function WorkspacePicker({ workspaces, currentWorkspaceId, loadFailed = f
               disabled={Boolean(pendingId)}
               aria-current={current ? "true" : undefined}
               aria-label={`${t("workspacesOpen")}: ${workspace.name}`}
-              className="group block w-full rounded-[14px] text-left disabled:cursor-wait"
+              className="group block w-full rounded-card text-left disabled:cursor-wait"
             >
               <PremiumCard
                 interactive
                 className={cn("flex items-center gap-4 p-5", current && "border-primary-lighter", pending && "opacity-70")}
               >
-                <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary-clean text-primary-dark">
+                <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-control bg-primary-clean text-primary-dark">
                   {workspace.logo ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={workspace.logo} alt="" className="size-full object-cover" />
@@ -103,8 +103,8 @@ export function WorkspacePicker({ workspaces, currentWorkspaceId, loadFailed = f
                   )}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate text-body-16 font-semibold text-neutral-900">{workspace.name}</span>
-                  <span className="text-body-12 text-neutral-400">
+                  <span className="truncate text-lead font-semibold text-foreground">{workspace.name}</span>
+                  <span className="text-caption text-muted-foreground">
                     {plural(workspace.members?.length ?? 0, language, {
                       one: t("workspacesMembersOne", { count: workspace.members?.length ?? 0 }),
                       other: t("workspacesMembers", { count: workspace.members?.length ?? 0 }),
@@ -112,7 +112,7 @@ export function WorkspacePicker({ workspaces, currentWorkspaceId, loadFailed = f
                   </span>
                 </span>
                 {current ? (
-                  <span className="rounded-full bg-primary-clean px-2 py-0.5 text-body-12 font-semibold text-primary-dark">
+                  <span className="rounded-full bg-primary-clean px-2 py-0.5 text-caption font-semibold text-primary-dark">
                     {t("workspacesCurrent")}
                   </span>
                 ) : (
