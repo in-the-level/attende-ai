@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react"
 import { loadAgendaEventsAction } from "actions/attende/calendar"
 import type { AgendaEvent } from "lib/attende/calendar/types"
-import { useAgendaData } from "./useAgendaData"
+import { AGENDA_LOAD_TIMEOUT_MS, useAgendaData } from "./useAgendaData"
 
 jest.mock("actions/attende/calendar", () => ({ loadAgendaEventsAction: jest.fn() }))
 const load = loadAgendaEventsAction as jest.MockedFunction<typeof loadAgendaEventsAction>
@@ -127,4 +127,26 @@ describe("useAgendaData", () => {
     act(() => result.current.replaceEvent(ev("b", "Moved")))
     expect(result.current.events.map((e) => e.title)).toEqual(["a", "Moved"])
   })
+
+  it("gives up after the timeout so the screen can offer a retry, and ignores the late answer", async () => {
+    jest.useFakeTimers()
+    try {
+      const slow = deferred<Awaited<ReturnType<typeof loadAgendaEventsAction>>>()
+      load.mockReturnValueOnce(slow.promise)
+      const { result } = renderHook(() => useAgendaData({ from: "F", to: "T" }))
+      expect(result.current.loading).toBe(true)
+      await act(async () => {
+        jest.advanceTimersByTime(AGENDA_LOAD_TIMEOUT_MS)
+      })
+      expect(result.current.loading).toBe(false)
+      expect(result.current.failed).toBe(true)
+      await act(async () => {
+        slow.resolve({ success: true, data: [ev("late")] })
+      })
+      expect(result.current.events).toEqual([])
+    } finally {
+      jest.useRealTimers()
+    }
+  })
 })
+
