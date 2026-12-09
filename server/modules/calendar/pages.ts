@@ -6,7 +6,7 @@ import { JsynqError, type UserClient } from '../../lib/jsynq';
 import type { JsynqBookingPage } from '../../lib/jsynq/calendarTypes';
 import { pageLocationFromJsynq, pageLocationToJsynq, type CalendarLocation } from './location';
 import { AgentSetupModel } from '../agents/models';
-import { BookingPageRegistryModel } from './models';
+import { BookingPageRegistryModel, type IBookingPageRegistry } from './models';
 import { CALENDAR_ERROR_CODES, type AgendaBookingPage } from './types';
 
 export type PageCrm = { projectId: string; boardId: string; columnId: string };
@@ -63,7 +63,11 @@ export const pageFromJsynq = (p: JsynqBookingPage, registry: { token: string }):
 
 const notFound = () => codedError(404, CALENDAR_ERROR_CODES.PAGE_NOT_FOUND, 'Booking page not found');
 
-/** Booking pages of the workspace, only the ones the Attende registered. JSYNQ keeps the pages; the registry keeps the tokens. */
+/**
+ * Booking pages of the workspace. JSYNQ keeps the pages; the registry keeps the tokens `/agendar/<token>` serves.
+ * Pages made in JSYNQ itself are registered the first time they are listed, so they show here like the ones the
+ * Attende created.
+ */
 export class PagesService {
   constructor(private readonly o: { client: UserClient; userId: string; workspaceId: string }) {}
 
@@ -72,11 +76,37 @@ export class PagesService {
   }
 
   async list(): Promise<AgendaBookingPage[]> {
-    const rows = await BookingPageRegistryModel.find({ workspaceId: this.o.workspaceId }).lean();
-    if (!rows.length) return [];
-    const byId = new Map(rows.map((r) => [r.bookingPageId, r]));
-    const pages = await this.o.client.listBookingPages();
+    // JSYNQ scopes `GET /api/booking-pages` to the workspace of the caller's token and to the pages they may see.
+    const pages = (await this.o.client.listBookingPages()).filter((p) => p._id);
+    if (!pages.length) return [];
+    const ids = pages.map((p) => String(p._id));
+    const rows = await this.adopt(pages, await BookingPageRegistryModel.find({ bookingPageId: { $in: ids } }).lean<IBookingPageRegistry[]>());
+    // A row of another workspace means the id is not this workspace's to show; leave the page out.
+    const byId = new Map(rows.filter((r) => r.workspaceId === this.o.workspaceId).map((r) => [r.bookingPageId, r]));
     return pages.filter((p) => byId.has(String(p._id))).map((p) => pageFromJsynq(p, byId.get(String(p._id))!));
+  }
+
+  /** Registers the listed pages that have no row yet (made in JSYNQ, not through the Attende), with JSYNQ's token. */
+  private async adopt(pages: JsynqBookingPage[], rows: IBookingPageRegistry[]): Promise<IBookingPageRegistry[]> {
+    const known = new Set(rows.map((r) => r.bookingPageId));
+    const missing = pages.filter((p) => !known.has(String(p._id)) && p.token);
+    if (!missing.length) return rows;
+    try {
+      await BookingPageRegistryModel.bulkWrite(
+        missing.map((p) => ({
+          updateOne: {
+            filter: { bookingPageId: String(p._id) },
+            update: { $setOnInsert: { token: String(p.token), bookingPageId: String(p._id), workspaceId: this.o.workspaceId, createdBy: this.o.userId } },
+            upsert: true,
+          },
+        })),
+        { ordered: false }
+      );
+    } catch (error) {
+      // A concurrent list registering the same page, or a token clash: the pages that did register still show.
+      log.warn('calendar.page_adopt_failed', { workspaceId: this.o.workspaceId, error: errMessage(error) });
+    }
+    return BookingPageRegistryModel.find({ bookingPageId: { $in: pages.map((p) => String(p._id)) } }).lean<IBookingPageRegistry[]>();
   }
 
   async create(input: PageInput): Promise<AgendaBookingPage> {

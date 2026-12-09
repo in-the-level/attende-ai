@@ -300,7 +300,7 @@ changes. The Attende keeps no copy of events and never writes to the JSYNQ datab
 | Members' calendar books (company calendar) | `GET /api/meetings/calendar-books` | user JWT |
 | Share a member's book once (`defaultAccessLevel: 'details'`, only when it is `'none'`) | `GET /api/meetings/calendar-books` then `PATCH /api/meetings/calendar-books/:bookId` `{defaultAccessLevel}` | **per-member service token**, minted server side with `AUTH_SECRET` for that member (`serviceToken`, `events.ts`): a book can only be changed by its owner. Never the signed-in user's JWT |
 | Workspace members (filter, names on events) | `GET /api/users/workspaces/:workspaceId` | user JWT |
-| Booking pages | `GET /api/booking-pages`, `POST /api/booking-pages` (always with `fields`: full name, e-mail, required `phone` "WhatsApp"), `GET/PUT/DELETE /api/booking-pages/:id` | user JWT |
+| Booking pages | `GET /api/booking-pages`, `POST /api/booking-pages` (always with `fields`: full name, e-mail, required `phone` "WhatsApp"), `GET/PUT/DELETE /api/booking-pages/:id`. The list shows every page JSYNQ returns for the workspace: a page made in JSYNQ itself is registered (its JSYNQ `token`) the first time it is listed, so its `/agendar/<token>` link works too. Pages made in JSYNQ keep their own form, which may have no phone field | user JWT |
 | Company name and logo on the public page | `GET /api/workspaces/:workspaceId` (`companyName`/`name`, `logo`/`logoUrl`; cached 5 min) | the workspace owner's server-minted token (`workspaceClient`) |
 | Public page data | `GET /api/public/booking-pages/:token` | none |
 | Public free slots | `GET /api/public/booking-pages/:token/slots` | none |

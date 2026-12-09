@@ -118,12 +118,43 @@ describe('booking pages API', () => {
     expect(jsynq.calendar.pages[0]).toMatchObject({ calendarOwnerId: ana, availabilityMemberIds: [me, ana] });
   });
 
-  it('list hides JSYNQ pages not created by Attende', async () => {
+  /** A page made in JSYNQ itself (not through the Attende), so the registry has no row for it. */
+  const jsynqOnlyPage = (over: Record<string, unknown> = {}) => {
+    const p = { _id: 'd'.repeat(24), token: 'foreign', workspaceId, owner: me, isActive: true, title: 'Made in JSYNQ', locationType: 'jsynq-video', durationMinutes: 30, timezone: 'UTC', availability: [], maxAdvance: { value: 1, unit: 'days' }, ...over };
+    jsynq.calendar.pages.push(p);
+    return p;
+  };
+
+  it('list shows the pages the workspace already has in JSYNQ and registers their tokens', async () => {
     await create({ title: 'Mine' });
-    jsynq.calendar.pages.push({ _id: 'd'.repeat(24), token: 'foreign', workspaceId, owner: me, isActive: true, title: 'Foreign', locationType: 'jsynq-video', durationMinutes: 30, timezone: 'UTC', availability: [], maxAdvance: { value: 1, unit: 'days' } });
+    jsynqOnlyPage();
     const res = await auth(request(app).get('/api/attende/calendar/pages'));
     expect(res.status).toBe(200);
-    expect(res.body.data.pages.map((p: { title: string }) => p.title)).toEqual(['Mine']);
+    expect(res.body.data.pages.map((p: { title: string }) => p.title).sort()).toEqual(['Made in JSYNQ', 'Mine']);
+    const adopted = res.body.data.pages.find((p: { title: string }) => p.title === 'Made in JSYNQ');
+    expect(adopted).toMatchObject({ id: 'd'.repeat(24), token: 'foreign', publicUrl: 'http://app.test/agendar/foreign', ownerId: me });
+    expect(await BookingPageRegistryModel.findOne({ bookingPageId: 'd'.repeat(24) }).lean()).toMatchObject({ token: 'foreign', workspaceId, createdBy: me });
+    // Once registered it behaves like an Attende page: open, editable, and its public link works.
+    expect((await auth(request(app).get(`/api/attende/calendar/pages/${'d'.repeat(24)}`))).status).toBe(200);
+    expect((await auth(request(app).patch(`/api/attende/calendar/pages/${'d'.repeat(24)}`)).send({ title: 'Renamed' })).body.data.page.title).toBe('Renamed');
+    expect((await request(app).get('/api/attende/public/booking/foreign').set('x-forwarded-for', '10.77.0.2')).status).toBe(200);
+  });
+
+  it('listing twice keeps one registry row per JSYNQ page', async () => {
+    jsynqOnlyPage();
+    await auth(request(app).get('/api/attende/calendar/pages'));
+    const res = await auth(request(app).get('/api/attende/calendar/pages'));
+    expect(res.body.data.pages).toHaveLength(1);
+    expect(await BookingPageRegistryModel.countDocuments({ bookingPageId: 'd'.repeat(24) })).toBe(1);
+  });
+
+  it("list leaves out a JSYNQ page whose id is registered to another workspace", async () => {
+    await BookingPageRegistryModel.create({ token: 'foreign', bookingPageId: 'd'.repeat(24), workspaceId: 'f'.repeat(24), createdBy: ana });
+    jsynqOnlyPage();
+    const res = await auth(request(app).get('/api/attende/calendar/pages'));
+    expect(res.status).toBe(200);
+    expect(res.body.data.pages).toEqual([]);
+    expect(await BookingPageRegistryModel.findOne({ bookingPageId: 'd'.repeat(24) }).lean()).toMatchObject({ workspaceId: 'f'.repeat(24) });
   });
 
   it('create removes the JSYNQ page when the registry insert fails', async () => {
