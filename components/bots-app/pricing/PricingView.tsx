@@ -1,22 +1,12 @@
 "use client"
 
-import { TickCircle } from "iconsax-react"
 import Link from "next/link"
-import { cn } from "@/lib/utils"
-import { ATTENDE_TIERS, AttendeTier } from "lib/attende/plans"
-import { formatSignupPrice, pickMonthlyPrice, preferredCurrency, type SignupPlan } from "lib/attende/signup/plans"
+import { type SignupPlan } from "lib/attende/signup/plans"
 import { BOTS_BRAND, BOTS_ROUTES } from "../brand"
 import { BrandMark } from "../BrandMark"
 import { BookDemoButton } from "../nav/BookDemoButton"
 import { AttendeTranslationKey, useAttendeT } from "../nav/useAttendeT"
-
-const LOCALES = { english: "en-US", portuguese: "pt-BR", spanish: "es" } as const
-
-const TIER_KEYS = {
-  essencial: { name: "tierEssencial", forWho: "tierEssencialFor" },
-  profissional: { name: "tierProfissional", forWho: "tierProfissionalFor" },
-  escala: { name: "tierEscala", forWho: "tierEscalaFor" },
-} as const satisfies Record<AttendeTier["id"], { name: AttendeTranslationKey; forWho: AttendeTranslationKey }>
+import { PlanCards } from "./PlanCards"
 
 const FAQ: { q: AttendeTranslationKey; a: AttendeTranslationKey }[] = [
   { q: "faqTrialQ", a: "faqTrialA" },
@@ -30,30 +20,23 @@ type Props = { plans?: SignupPlan[] }
 
 /** Public marketing page: three tiers, the free trial, a FAQ and the two CTAs (start trial / book a demo). */
 export function PricingView({ plans = [] }: Props) {
-  const { t, language } = useAttendeT()
-  const locale = LOCALES[language] ?? "en-US"
-  const n = (value: number) => value.toLocaleString(locale)
-
-  const limitLines = (tier: AttendeTier): string[] => {
-    const { lines, agents, aiRepliesPerMonth, seats, docs } = tier.limits
-    return [
-      lines === 1 ? t("limitLine") : t("limitLines", { count: n(lines) }),
-      agents === 1 ? t("limitAgent") : t("limitAgents", { count: n(agents) }),
-      t("limitReplies", { count: n(aiRepliesPerMonth) }),
-      t("limitSeats", { count: n(seats) }),
-      t("limitDocs", { count: n(docs) }),
-    ]
-  }
-
+  const { t } = useAttendeT()
   return (
     <div className="min-h-screen bg-muted">
       <header className="border-b border-border bg-white">
         <div className="mx-auto flex h-16 w-full max-w-[1120px] items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href={BOTS_ROUTES.pricing} className="flex items-center gap-2.5 no-underline" aria-label={BOTS_BRAND.name}>
+          <Link
+            href={BOTS_ROUTES.pricing}
+            className="flex items-center gap-2.5 no-underline"
+            aria-label={BOTS_BRAND.name}
+          >
             <BrandMark size={30} />
           </Link>
           <div className="flex items-center gap-3">
-            <Link href={BOTS_ROUTES.login} className="text-copy font-medium text-muted-foreground hover:text-foreground">
+            <Link
+              href={BOTS_ROUTES.login}
+              className="text-copy font-medium text-muted-foreground hover:text-foreground"
+            >
               {t("pricingSignIn")}
             </Link>
             <Link
@@ -71,73 +54,13 @@ export function PricingView({ plans = [] }: Props) {
           <span className="inline-flex h-7 items-center rounded-full bg-primary-clean px-3 text-caption font-semibold text-primary-dark">
             {t("pricingTrialBadge")}
           </span>
-          <h1 className="text-[34px] font-semibold leading-tight tracking-tight text-foreground sm:text-[42px]">{t("pricingTitle")}</h1>
+          <h1 className="text-[34px] font-semibold leading-tight tracking-tight text-foreground sm:text-[42px]">
+            {t("pricingTitle")}
+          </h1>
           <p className="text-lead text-muted-foreground">{t("pricingSubtitle")}</p>
         </section>
 
-        <section aria-label={t("pricingTitle")} className="grid gap-5 md:grid-cols-3">
-          {ATTENDE_TIERS.map((tier) => {
-            const price = pickMonthlyPrice(
-              plans.find((plan) => plan.tier === tier.id),
-              preferredCurrency(language)
-            )
-            const keys = TIER_KEYS[tier.id]
-            return (
-              <article
-                key={tier.id}
-                data-tier={tier.id}
-                className={cn(
-                  "relative flex flex-col gap-5 rounded-card border bg-white p-6",
-                  tier.popular ? "border-primary shadow-[0_24px_48px_-24px_rgb(31_122_90/0.45)]" : "border-border shadow-[var(--bots-shadow-card)]"
-                )}
-              >
-                {tier.popular && (
-                  <span className="absolute -top-3 left-6 inline-flex h-6 items-center rounded-full bg-primary px-3 text-caption font-semibold text-white">
-                    {t("tierPopular")}
-                  </span>
-                )}
-                <div className="flex flex-col gap-1">
-                  <h2 className="text-title font-semibold text-foreground">{t(keys.name)}</h2>
-                  <p className="text-label text-muted-foreground">{t(keys.forWho)}</p>
-                </div>
-
-                <div className="min-h-[52px]" data-testid={`price-${tier.id}`}>
-                  {price ? (
-                    <p className="flex items-baseline gap-1.5">
-                      <span className="text-[32px] font-semibold tracking-tight text-foreground">{formatSignupPrice(price, locale)}</span>
-                      <span className="text-copy text-muted-foreground">{t("perMonth")}</span>
-                    </p>
-                  ) : (
-                    <p className="pt-2 text-copy font-medium text-muted-foreground">{t("pricePending")}</p>
-                  )}
-                </div>
-
-                <Link
-                  href={`${BOTS_ROUTES.signup}?plan=${tier.id}`}
-                  className={cn(
-                    "inline-flex h-11 items-center justify-center rounded-control px-4 text-copy font-semibold no-underline transition-colors",
-                    tier.popular ? "bg-primary text-white hover:bg-primary-dark" : "border border-neutral-100 bg-white text-foreground hover:bg-muted"
-                  )}
-                >
-                  {t("startTrial")}
-                </Link>
-
-                <ul className="flex flex-col gap-2.5 border-t border-border pt-5">
-                  {limitLines(tier).map((line) => (
-                    <li key={line} className="flex items-start gap-2.5 text-copy text-foreground">
-                      <TickCircle size={18} variant="Bold" className="mt-0.5 shrink-0 text-primary" aria-hidden />
-                      {line}
-                    </li>
-                  ))}
-                  <li className="flex items-start gap-2.5 text-label text-muted-foreground">
-                    <TickCircle size={18} className="mt-0.5 shrink-0 text-neutral-300" aria-hidden />
-                    {t("includedAll")}
-                  </li>
-                </ul>
-              </article>
-            )
-          })}
-        </section>
+        <PlanCards plans={plans} label={t("pricingTitle")} />
 
         <p className="-mt-8 text-center text-label text-muted-foreground">{t("pricingTrialNote")}</p>
 

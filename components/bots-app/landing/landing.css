@@ -1,0 +1,181 @@
+/*
+ * Landing page only (scoped to .lp). Colors still come from the app tokens (bots-theme.css), so light and dark
+ * both work; this file adds the display type, the paper/ink grounds and the motion of the product mockups.
+ */
+[data-app="bots"] .lp {
+  --lp-paper: 250 250 247;
+  --lp-line: 23 22 30;
+  --lp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  background: rgb(var(--lp-paper));
+  color: rgb(var(--foreground));
+}
+[data-app="bots"][data-theme="dark"] .lp {
+  --lp-paper: 12 14 16;
+  --lp-line: 236 238 242;
+}
+
+[data-app="bots"] .lp-display {
+  font-family: var(--font-lp-display), "Inter", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+[data-app="bots"] .lp-rule {
+  border-color: rgb(var(--lp-line) / 0.1);
+}
+
+/* Ink band: the one dark surface of the page, same in both themes. */
+[data-app="bots"] .lp-ink {
+  --color-white: 255 255 255;
+  background: rgb(var(--bots-ink));
+  color: #fff;
+}
+
+/* The app window frame around the mockups. */
+[data-app="bots"] .lp-window {
+  border: 1px solid rgb(var(--lp-line) / 0.12);
+  box-shadow:
+    0 1px 1px rgb(23 22 30 / 0.04),
+    0 24px 60px -24px rgb(23 22 30 / 0.28),
+    0 60px 120px -60px rgb(31 122 90 / 0.18);
+}
+[data-app="bots"][data-theme="dark"] .lp-window {
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.8);
+}
+
+/* Entrances. Everything has a static end state, so reduced motion just shows it. */
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lp-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lp-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+@keyframes lp-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes lp-scan {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(150px);
+  }
+}
+
+[data-app="bots"] .lp-rise {
+  animation: lp-rise 0.55s var(--lp-ease) both;
+}
+[data-app="bots"] .lp-pop {
+  animation: lp-pop 0.6s var(--lp-ease) both;
+}
+[data-app="bots"] .lp-dot {
+  animation: lp-dot 1.2s ease-in-out infinite;
+}
+[data-app="bots"] .lp-progress {
+  transform-origin: left;
+  animation: lp-progress linear both;
+}
+[data-app="bots"] .lp-scan {
+  animation: lp-scan 2.4s ease-in-out infinite;
+}
+
+/* Scroll reveal: only elements that start below the fold get hidden (set by Reveal on mount). */
+[data-app="bots"] .lp-reveal {
+  transition:
+    opacity 0.7s var(--lp-ease),
+    transform 0.7s var(--lp-ease);
+}
+[data-app="bots"] .lp-reveal[data-state="hidden"] {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+/* FAQ: animated height with grid rows. */
+[data-app="bots"] .lp-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s var(--lp-ease);
+}
+[data-app="bots"] .lp-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+/* Plan slider. */
+[data-app="bots"] .lp-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    rgb(var(--color-primary-dark)) var(--lp-fill, 0%),
+    rgb(var(--lp-line) / 0.14) var(--lp-fill, 0%)
+  );
+}
+[data-app="bots"] .lp-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid rgb(var(--lp-line) / 0.2);
+  box-shadow: 0 2px 8px rgb(23 22 30 / 0.18);
+  cursor: grab;
+}
+[data-app="bots"] .lp-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid rgb(var(--lp-line) / 0.2);
+  box-shadow: 0 2px 8px rgb(23 22 30 / 0.18);
+  cursor: grab;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-app="bots"] .lp *,
+  [data-app="bots"] .lp *::before,
+  [data-app="bots"] .lp *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  [data-app="bots"] .lp-reveal[data-state="hidden"] {
+    opacity: 1;
+    transform: none;
+  }
+}
