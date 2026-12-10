@@ -23,7 +23,7 @@ export function PrimaryNav({ className, variant = "sidebar", onNavigate }: Props
     <nav aria-label={t("navMain")} className={cn("flex flex-col", className)}>
       {NAV_GROUPS.map((group, index) => (
         <div key={group} className="flex flex-col gap-0.5">
-          {index > 0 && <div className="mx-2.5 my-2 h-px bg-neutral-50 [[data-sidebar=collapsed]_&]:mx-1" role="separator" />}
+          {index > 0 && <div className="mx-2.5 my-3 h-px bg-border [[data-sidebar=collapsed]_&]:mx-1" role="separator" />}
           {NAV_ITEMS.filter((item) => item.group === group).map((item) => {
             const active = isNavActive(pathname, item.href)
             const Icon = item.icon
@@ -35,9 +35,11 @@ export function PrimaryNav({ className, variant = "sidebar", onNavigate }: Props
                 title={t(item.labelKey)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-md px-2.5 font-medium no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+                  "flex items-center gap-2.5 rounded-control px-2.5 font-medium no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
                   variant === "sidebar" ? "h-[34px] text-copy" : "h-11 text-lead",
-                  active ? "bg-primary-clean font-semibold text-primary-dark" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  active
+                    ? "bg-surface font-semibold text-foreground shadow-[0_1px_2px_rgb(23_22_30/0.06),0_0_0_1px_rgb(var(--border))]"
+                    : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground"
                 )}
               >
                 <Icon size={17} variant={active ? "Bold" : "Linear"} aria-hidden className="shrink-0" />

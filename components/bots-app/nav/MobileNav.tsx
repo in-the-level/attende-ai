@@ -30,7 +30,7 @@ export function MobileNav({ className, footer }: Props) {
   return (
     <nav
       aria-label={t("navMain")}
-      className={cn("fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-white pb-[env(safe-area-inset-bottom)] shadow-top-sm", className)}
+      className={cn("fixed inset-x-0 bottom-0 z-40 flex border-t border-border/70 bg-background/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] shadow-top-sm", className)}
     >
       {tabs.map((item) => {
         const active = isNavActive(pathname, item.href)
@@ -40,7 +40,7 @@ export function MobileNav({ className, footer }: Props) {
             key={item.id}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={cn(TAB, active ? "font-semibold text-primary-dark" : "text-muted-foreground")}
+            className={cn(TAB, active ? "font-semibold text-foreground" : "text-muted-foreground")}
           >
             <Icon size={22} variant={active ? "Bold" : "Linear"} aria-hidden />
             {t(item.labelKey)}
@@ -49,7 +49,7 @@ export function MobileNav({ className, footer }: Props) {
       })}
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
-          <button type="button" aria-label={t("navOpenMenu")} className={cn(TAB, moreActive ? "font-semibold text-primary-dark" : "text-muted-foreground")}>
+          <button type="button" aria-label={t("navOpenMenu")} className={cn(TAB, moreActive ? "font-semibold text-foreground" : "text-muted-foreground")}>
             <More size={22} aria-hidden />
             {t("navMore")}
           </button>

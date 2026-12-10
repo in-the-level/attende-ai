@@ -23,12 +23,12 @@ type Props = {
 export function PageLayout({ title, subtitle, actions, toolbar, width = "wide", className, children }: Props) {
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-14 z-30 border-b border-border bg-surface/90 backdrop-blur-md lg:top-0">
-        <div className="flex min-h-[64px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
+      <header className="sticky top-14 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md lg:top-0">
+        <div className="flex min-h-[72px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8 lg:pt-5">
           {/* basis: the title keeps a readable width; when it can't, the actions wrap to the next line. */}
           <div className="min-w-0 flex-1 basis-56">
-            <h1 className="truncate text-title font-semibold text-foreground">{title}</h1>
-            {subtitle && <p className="mt-0.5 truncate text-label text-muted-foreground">{subtitle}</p>}
+            <h1 className="truncate font-display text-headline font-semibold tracking-[-0.02em] text-foreground">{title}</h1>
+            {subtitle && <p className="mt-1 truncate text-copy text-muted-foreground">{subtitle}</p>}
           </div>
           {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
         </div>
