@@ -164,6 +164,8 @@
 /* Brand panels are always dark ink with white text, in both themes. */
 [data-app="bots"] .bots-ink-panel {
   --color-white: 255 255 255;
+  /* The dark theme darkens primary-light for light-on-dark text elsewhere; on ink it stays the bright brand tint. */
+  --color-primary-light: 143 206 178;
 }
 
 [data-app="bots"] ::selection {
