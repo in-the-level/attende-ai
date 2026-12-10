@@ -12,13 +12,14 @@ const BASE =
   "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50"
 
 /*
- * Every pair here holds 4.5:1 in both themes: `primary-dark` is the deep emerald in light mode and the
- * pale one in dark mode, and `text-white` resolves to the raised surface in dark mode.
+ * Every pair here holds 4.5:1 in both themes. The main action is ink (`foreground` on `background`), like the
+ * landing page: near-black on paper in light mode, near-white on graphite in dark mode. The emerald is kept
+ * for selection, status and progress, so one accent never competes with the call to action.
  */
 const VARIANT: Record<Variant, string> = {
   primary:
-    "border border-primary-dark bg-primary-dark text-primary-foreground shadow-sm " +
-    "hover:border-primary-darkest hover:bg-primary-darkest hover:shadow-md active:shadow-none",
+    "border border-foreground bg-foreground text-background shadow-sm " +
+    "hover:border-foreground/85 hover:bg-foreground/85 hover:shadow-md active:shadow-none",
   secondary:
     "border border-input bg-surface text-foreground shadow-sm " +
     "hover:border-neutral-200 hover:bg-muted active:bg-muted",

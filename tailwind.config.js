@@ -34,16 +34,16 @@ module.exports = {
       },
       colors: {
         // Semantic design tokens (styles/bots-theme.css, docs/design-tokens.md). Fallbacks are the light values.
-        background: "rgb(var(--background, 246 246 250) / <alpha-value>)",
+        background: "rgb(var(--background, 250 250 247) / <alpha-value>)",
         foreground: "rgb(var(--foreground, 23 22 30) / <alpha-value>)",
         surface: "rgb(var(--surface, 255 255 255) / <alpha-value>)",
         card: { DEFAULT: "rgb(var(--surface, 255 255 255) / <alpha-value>)", foreground: "rgb(var(--foreground, 23 22 30) / <alpha-value>)" },
         popover: { DEFAULT: "rgb(var(--surface, 255 255 255) / <alpha-value>)", foreground: "rgb(var(--foreground, 23 22 30) / <alpha-value>)" },
         muted: {
-          DEFAULT: "rgb(var(--muted, 241 242 246) / <alpha-value>)",
+          DEFAULT: "rgb(var(--muted, 243 243 239) / <alpha-value>)",
           foreground: "rgb(var(--muted-foreground, 96 94 112) / <alpha-value>)",
         },
-        input: "rgb(var(--input, 208 210 219) / <alpha-value>)",
+        input: "rgb(var(--input, 212 211 205) / <alpha-value>)",
         ring: "rgb(var(--ring, 69 173 126) / <alpha-value>)",
         overlay: "rgb(var(--overlay, 7 12 11) / var(--overlay-alpha, 0.44))",
         destructive: {
@@ -90,7 +90,7 @@ module.exports = {
           transparent: "rgba(238, 247, 243, 0.10);",
         },
         border: {
-          DEFAULT: "rgb(var(--border, 228 229 235) / <alpha-value>)",
+          DEFAULT: "rgb(var(--border, 232 231 226) / <alpha-value>)",
           request: "rgba(255, 255, 255, 0.20)",
         },
         warning: {
@@ -153,6 +153,8 @@ module.exports = {
       fontFamily: {
         body: ["Inter", "sans-serif"],
         sans: ["Inter", "sans-serif"],
+        /* Page titles of the Attende app (Inter Tight, loaded by components/bots-app/fonts.ts). */
+        display: ["var(--font-display)", "Inter", "sans-serif"],
       },
       height: {
         "navbar-safe": "calc(100vh - 45px)",

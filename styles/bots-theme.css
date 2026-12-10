@@ -2,6 +2,9 @@
  * Theme layer of the standalone bots app. Scoped to [data-app="bots"] (set on <html> by the bots root
  * layout), so nothing here can reach the main JSYNQ app. The accent stays the JSYNQ emerald (it is a
  * Tailwind token backed by --color-primary*); this layer adds the "ink" surfaces, glow, grid and motion.
+ *
+ * Identity (shared with the landing page): a warm "paper" ground, white cards, ink for the main action,
+ * the emerald only for selection, status and progress, and Inter Tight for page titles (`font-display`).
  */
 [data-app="bots"] {
   --bots-ink: 7 12 11;
@@ -9,7 +12,8 @@
   --bots-ink-line: 255 255 255;
   --bots-glow: 69 173 126;
   --bots-glow-cool: 56 189 248;
-  --bots-surface: 246 246 250;
+  /* Paper ground, same as the landing page (--lp-paper). */
+  --bots-surface: 250 250 247;
   --bots-radius: 14px;
   --bots-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --bots-shadow-card: 0 1px 2px rgb(23 22 30 / 0.04), 0 8px 24px -12px rgb(23 22 30 / 0.12);
@@ -38,14 +42,14 @@
   /* Raised surfaces: cards, modals, sheets, menus, popovers, inputs. */
   --surface: var(--color-white, 255 255 255);
   /* Inset panels, hovers, table heads, skeletons. */
-  --muted: 241 242 246;
+  --muted: 243 243 239;
   --foreground: 23 22 30;
   /* Secondary text, hints, placeholders (>= 4.5:1 on surface and muted). */
-  --muted-foreground: 96 94 112;
+  --muted-foreground: 98 96 106;
   /* Hairlines between and around surfaces. */
-  --border: 228 229 235;
+  --border: 232 231 226;
   /* Edges of form controls: one step stronger than --border. */
-  --input: 208 210 219;
+  --input: 212 211 205;
   /* Focus ring: the brand glow. */
   --ring: 69 173 126;
   /* Behind modals and sheets: brand ink, not pure black. */
@@ -76,7 +80,7 @@
  */
 [data-app="bots"][data-theme="dark"] {
   color-scheme: dark;
-  --bots-surface: 14 16 19;
+  --bots-surface: 12 14 16;
   --bots-shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
   --bots-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -16px rgb(0 0 0 / 0.6);
 

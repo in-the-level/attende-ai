@@ -9,6 +9,7 @@ import type { Language } from "lib/i18n/translations/profile"
 import { statsigAdapter } from "lib/statsig/jsynqStatsigAdapter"
 import "styles/bots-theme.css"
 import { BotsProviders } from "./BotsProviders"
+import { displayFont } from "./fonts"
 import { getCurrentWorkspace } from "./server/currentWorkspace"
 import { THEME_BOOT_SCRIPT } from "./themeScript"
 
@@ -43,7 +44,7 @@ export async function BotsRootLayout({ children }: { children: ReactNode }) {
   const datafile = Statsig.getClientInitializeResponse(botsFlagUser(session), { hash: "djb2" })
 
   return (
-    <html lang={APP_LANGUAGES.find((option) => option.id === initialLanguage)?.htmlLang ?? "en"} translate="no" data-app="bots" data-theme="light" suppressHydrationWarning>
+    <html lang={APP_LANGUAGES.find((option) => option.id === initialLanguage)?.htmlLang ?? "en"} translate="no" className={displayFont.variable} data-app="bots" data-theme="light" suppressHydrationWarning>
       <head>
         {/* Applies the saved (or system) theme before the first paint. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />

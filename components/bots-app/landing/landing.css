@@ -15,7 +15,7 @@
 }
 
 [data-app="bots"] .lp-display {
-  font-family: var(--font-lp-display), "Inter", sans-serif;
+  font-family: var(--font-display), "Inter", sans-serif;
   font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1.02;
